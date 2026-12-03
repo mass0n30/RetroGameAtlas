@@ -1,8 +1,8 @@
 import { Skeleton, Stack, Box } from "@mui/material";
 import styles from '../styles/components/details.module.css';
 import { FileX } from "lucide-react";
-const skeletonBg = "#1a1e27";
-const skeletonBgTransparent = "#1a1e2777";       
+const skeletonBg = "#0b4eebff";
+const skeletonBgTransparent = "#074be977";       
 const skeletonBgAlt = "#1a2b29ad";
 const border = "#2c3d3bc4"
 const skeletonHighlight = "#00aaff75"; 
@@ -81,7 +81,6 @@ export function DashBoardContainerSkeleton() {
       width={'100%'} 
       height={'100%'} 
       animation="wave"
-      borderRadius={12}
       padding={12}
       sx={{ bgcolor: skeletonBg, border: '2px solid', bordercolor: skeletonBgAlt,
         boxShadow: `0 0 10px ${skeletonHighlight}`,

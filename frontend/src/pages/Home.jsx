@@ -37,6 +37,8 @@ function Home() {
     index: 0,
   });
 
+  const [dashboardGame, setDashboardGame] = useState(null);
+
   // temporary
   const limit = 20;
 
@@ -51,11 +53,14 @@ function Home() {
   // used for scroll resoration, navigation
   const [ui, setUi] = useState({
     open: new Set(),
+    activeButton: null,
     activeImage: null,
     screenshotMode: false,
     mount: true,
     toggle: false,
   });
+
+  const [activeButton, setActiveButton] = useState(null);
 
   const token = localStorage.getItem('usertoken');
   const navigate = useNavigate();
@@ -123,6 +128,7 @@ function Home() {
      }
   }, [token]);
 
+  // DEFAULT MOUNT
   async function fetchGuestMode() {
       try {
         const response = await fetch(`${import.meta.env.VITE_API_URL}/home/guest`, {
@@ -145,6 +151,7 @@ function Home() {
           categoryData: result.categoryData,
         }));
 
+        setDashboardGame(result.dashboardGame);
         // reset boolean fetch after updated posts fetch
       } catch (error) {
         setStatus(prev => ({ ...prev, error: error }));
@@ -207,7 +214,7 @@ function Home() {
       )}
 
       {/* sidebar */}
-      <Sidebar/>
+      <Sidebar activeButton={activeButton} setActiveButton={setActiveButton} />
 
       {/* page content */}
       <div className="min-h-screen flex flex-1 flex-col md:pl-60">
@@ -225,7 +232,7 @@ function Home() {
         />
 
         <main className="min-h-screen max-w-screen-2xl px-md pb-8 pt-24 md:px-lg">
-          <Outlet context={{session, query, limit, filters, gameData, setGameData, ui, setSession, setUi, status, setFilters, setStatus }} />
+          <Outlet context={{session, query, limit, filters, gameData, setGameData, ui, setSession, setUi, status, setFilters, setStatus, activeButton, setActiveButton, dashboardGame, setDashboardGame }} />
         </main>
       </div>
     </div>

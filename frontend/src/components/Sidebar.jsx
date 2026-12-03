@@ -12,13 +12,11 @@ import {
   Heart
 } from "lucide-react";
 
-const Sidebar = () => {
+const Sidebar = ({ activeButton, setActiveButton }) => {
   const navigate = useNavigate();
   const buttonClass =
     "flex items-center gap-3 rounded-lg px-md py-3 text-left bg-backgroundAlt hover:bg-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-backgroundAlt";
   const iconClass = "h-5 w-5 shrink-0";
-
-  const [activeButton, setActiveButton] = useState("dashboard");
 
   return (
       <aside style={{ borderRight: "2px solid var(--color-border-subtle)" }} className="fixed inset-y-0 left-0 w-60 flex-col justify-between bg-backgroundAlt p-lg pt-md md:flex">      

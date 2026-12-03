@@ -14,12 +14,17 @@ import { SearchX, Info } from 'lucide-react';
 
 
 function DiscoverSection() {
-  const {session, query, limit, filters, gameData, setGameData, ui, setUi, status} = useOutletContext();
+  const {session, query, limit, filters, gameData, setGameData, ui, setUi, status, setActiveButton} = useOutletContext();
 
   // InfiniteScroll state var
   const [hasMore, setHasMore] = useState(true);
   
   const stableId = useId();
+
+  useEffect(() => {
+    setActiveButton("discover");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
 
   // fetch more logic for Infinite Scroll
   // Loader logic or Load more ?????
@@ -44,13 +49,6 @@ function DiscoverSection() {
   };
 
 
-    if (status.loading) {
-    return (
-      <div style={{ display: "flex", flex: 1, alignItems: "center", justifyContent: "center"}} className='loadingContainer'>
-        <CustomSpinner/>
-      </div>
-    );
-  }
 
    if (status.noResult === true) {
     return (

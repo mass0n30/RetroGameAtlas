@@ -9,7 +9,7 @@ const stableId = 'dashboard_game_card';
 
 
 function DashboardSection() {
-  const { session, gameData } = useOutletContext();
+  const { session, dashboardGame, gameData, activeButton, setActiveButton } = useOutletContext();
 
   const [loading, setLoading] = useState(true);
 
@@ -17,6 +17,7 @@ function DashboardSection() {
     const timer = setTimeout(() => {
       setLoading(false);
     }, 1000);
+    setActiveButton("dashboard");
 
     window.scrollTo({ top: 0, behavior: "smooth" });
 
@@ -37,7 +38,7 @@ function DashboardSection() {
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,2.15fr)_minmax(300px,1fr)]">
         {/* Left column */}
         <div className="min-w-0 space-y-7">
-          <DashboardBanner gameData={gameData} />
+          <DashboardBanner gameData={dashboardGame} />
 
           <ExploreSection />
         </div>
@@ -54,8 +55,7 @@ function DashboardSection() {
 }
 
 function DashboardBanner({ gameData }) {
-  const selectedGame = gameData?.games?.[0];
-  const featuredGame = normalizeGameData(selectedGame);
+  const featuredGame = normalizeGameData(gameData?.gameDetails);
 
   return (
     <section className="relative isolate flex min-h-[300px] w-full items-center overflow-hidden rounded-xl border border-solid border-white/10 bg-[#0d1017] sm:min-h-[320px]">

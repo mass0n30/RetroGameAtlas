@@ -356,9 +356,9 @@ async function handleGetGameOriginalPlatform(originalPlatform) {
 const {getGenre} = require( "../services/twitch.js");
 
 
-async function handleGetGameDetails(req, res, next) {
+async function handleGetGameDetails(req, res, next, igdbId) {
 
-  const gameIgdbId = parseInt(req.params.gameIgdbId);
+  const gameIgdbId = parseInt(req.params.gameId || igdbId);
 
   const genres = await getGenre(gameIgdbId);
 
@@ -423,5 +423,23 @@ async function handleGetGameData(req, res, next) {
 
 };
 
+const classicIGDDBIDs = [  1074];
 
-module.exports = {getUserProfile,handleGetGames, handleGetGameDetails, handleGetGameData, getAllCategoryData};
+async function handleGetDashboardGame(req, res, next) {
+
+  const randomIndex = Math.floor(Math.random() * classicIGDDBIDs.length);
+  const randomIGDBId = classicIGDDBIDs[randomIndex];
+
+  try {
+    const gameDetails = await handleGetGameDetails(req, res, next, randomIGDBId);
+    const gameArtwork = await getGameArtwork(randomIGDBId);
+
+    return {gameDetails, gameArtwork};
+
+  } catch (error) {
+    next(error);
+  }
+
+};
+
+module.exports = {getUserProfile,handleGetGames, handleGetGameDetails, handleGetDashboardGame, handleGetGameData, getAllCategoryData};

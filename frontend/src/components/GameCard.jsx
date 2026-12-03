@@ -26,6 +26,9 @@ function GameCard(props) {
       setMount(false);
    }
 
+   const baseCover = coverUrl?.replace('.jpg', '.webp');
+   const retinaCover = baseCover?.replace('t_cover_big', 't_cover_big_2x');
+   
    return (
 
 
@@ -34,11 +37,22 @@ function GameCard(props) {
       { loading ? (
          <CardSkeleton/>
       ) : (
-         <button onClick={(() => handleNavigate())} style={mount ? { animationDelay: `${index * 0.24}s` }: {}}>
-            <div>
-               <img loading='lazy' decoding='async' src={coverUrl?.replace('t_cover_big', 't_cover_big')}></img>
-            </div>
-         </button>
+      <button
+      onClick={() => handleNavigate()}
+      style={mount ? { animationDelay: `${index * 0.24}s` } : {}}
+      >
+      <div>
+         <img
+            src={baseCover}
+            srcSet={`${baseCover} 1x, ${retinaCover} 2x`}
+            width={264}
+            height={374}
+            loading="lazy"
+            decoding="async"
+            alt={'Unavailable Cover?'}
+         />
+      </div>
+      </button>
       )}
       </div>
    </>
