@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef} from 'react';
 import { useOutletContext, Outlet } from 'react-router-dom';
 import normalizeGameData from '../helpers';
 import CustomSpinner from '../components/Spinner';
@@ -54,21 +54,51 @@ function DashboardSection() {
   );
 }
 
+import { Link } from "react-router-dom";
+// Keep your existing normalizeGameData import.
+
 function DashboardBanner({ gameData }) {
-  const featuredGame = normalizeGameData(gameData?.gameDetails);
+  const [artworkSeed] = useState(() => Math.random());
+
+  const featuredGame = normalizeGameData(
+    gameData?.gameDetails?.gameDetails
+  );
+
+  const summary =
+    featuredGame?.summary ||
+    "Rediscover a timeless adventure, explore its world, and see what made it a classic.";
+
+  const characterLimit = 220;
+  const isLongSummary = summary.length > characterLimit;
+
+  const displayedSummary = isLongSummary
+    ? `${summary.slice(0, characterLimit).trimEnd()}…`
+    : summary;
+
+  const artwork = gameData?.gameArtwork ?? [];
+  const randomArtworkIndex = Math.floor(artworkSeed * artwork.length);
+
+  const featuredBannerImg =
+    (
+      artwork[randomArtworkIndex] ||
+      featuredGame?.screenshots?.[0]?.url
+    )?.replace(/\/t_[^/]+\//, "/t_original/") || null;
+
+  const bannerSources = [
+    ...artwork,
+    ...(featuredGame?.screenshots ?? []).map((shot) => shot.url),
+  ]
+    .filter(Boolean)
+    .map((url) => url.replace(/\/t_[^/]+\//, "/t_original/"));
 
   return (
-    <section className="relative isolate flex min-h-[300px] w-full items-center overflow-hidden rounded-xl border border-solid border-white/10 bg-[#0d1017] sm:min-h-[320px]">
-      {/* Screenshot */}
-      {featuredGame?.randomScreenshot?.url && (
-        <img
-          src={featuredGame.randomScreenshot.url}
-          alt=""
-          className="absolute inset-0 h-full w-full object-cover object-center"
-        />
-      )}
+    <section className="relative isolate flex min-h-[340px] w-full items-center overflow-hidden rounded-xl border border-solid border-white/10 bg-[#0d1017] sm:min-h-[500px]">
+      <BannerArtwork
+        primarySrc={featuredBannerImg}
+        sources={bannerSources}
+      />
 
-      {/* Dark left side for text, fading toward the screenshot */}
+      {/* Dark overlay for readable text */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
@@ -79,7 +109,7 @@ function DashboardBanner({ gameData }) {
               rgba(10, 13, 19, 0.98) 0%,
               rgba(10, 13, 19, 0.94) 28%,
               rgba(10, 13, 19, 0.80) 46%,
-              rgba(10, 13, 19, 0.38) 68%,
+              rgba(10, 13, 19, 0.21) 68%,
               rgba(10, 13, 19, 0.08) 100%
             ),
             linear-gradient(
@@ -91,7 +121,6 @@ function DashboardBanner({ gameData }) {
         }}
       />
 
-      {/* Featured content */}
       <div className="relative z-10 w-full p-6 sm:max-w-[75%] sm:p-8 lg:max-w-[65%]">
         <span className="inline-flex rounded-md border border-solid border-blue-400/50 bg-[#0d1017]/70 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-blue-400">
           Featured classic
@@ -106,34 +135,146 @@ function DashboardBanner({ gameData }) {
           {featuredGame?.name || "Your next classic awaits"}
         </h2>
 
-        {/* Platform / year / genre placeholders */}
         <div className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm font-medium text-slate-200">
           <span>{featuredGame?.originalPlatform || "Platform"}</span>
+
           <span aria-hidden="true" className="text-slate-500">
             •
           </span>
-          <span>{featuredGame?.firstReleaseDate || "Year"}</span>
+
+          <span>{new Date(featuredGame?.releaseDate).toLocaleDateString() || " "}</span>
+
           <span aria-hidden="true" className="text-slate-500">
             •
           </span>
-          <span>{featuredGame?.genre || "Genre"}</span>
+
+          <span>{featuredGame?.developer?.name || " "}</span>
         </div>
 
-        {/* Description placeholder */}
         <p className="mt-3 max-w-[360px] text-sm leading-6 text-slate-300">
-          Rediscover a timeless adventure, explore its world, and see what
-          made it a classic.
+          {displayedSummary}
         </p>
 
-        <a
-          href="#browse-games"
-          className="mt-5 inline-flex min-h-11 items-center justify-center gap-3 rounded-lg bg-blue-500 px-5 py-2.5 text-sm font-semibold text-white no-underline transition-colors hover:bg-blue-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-400"
-        >
-          Explore the library
-          <ArrowRight size={17} aria-hidden="true" />
-        </a>
+        {isLongSummary && featuredGame?.igdbId != null && (
+          <Link
+            to={`/home/details/${featuredGame.igdbId}`}
+            className="mt-1 inline-block text-sm font-medium text-blue-400 hover:text-blue-300"
+          >
+            Continue reading
+          </Link>
+        )}
+
+        <div>
+          <a
+            href="#browse-games"
+            className="mt-5 inline-flex min-h-11 items-center justify-center gap-3 rounded-lg bg-blue-500 px-5 py-2.5 text-sm font-semibold text-white no-underline transition-colors hover:bg-blue-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-400"
+          >
+            Explore the library
+            <ArrowRight size={17} aria-hidden="true" />
+          </a>
+        </div>
       </div>
     </section>
+  );
+}
+
+function BannerArtwork({ primarySrc, sources = [] }) {
+  const containerRef = useRef(null);
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  const [loadedImage, setLoadedImage] = useState(null);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const observer = new ResizeObserver(([entry]) => {
+      setSize({
+        width: entry.contentRect.width,
+        height: entry.contentRect.height,
+      });
+    });
+
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!primarySrc) return;
+
+    let cancelled = false;
+    const image = new Image();
+
+    image.onload = () => {
+      if (cancelled) return;
+
+      setLoadedImage({
+        src: primarySrc,
+        width: image.naturalWidth,
+        height: image.naturalHeight,
+      });
+    };
+
+    image.src = primarySrc;
+
+    return () => {
+      cancelled = true;
+      image.onload = null;
+    };
+  }, [primarySrc]);
+
+  const ready =
+    loadedImage?.src === primarySrc &&
+    size.width > 0 &&
+    size.height > 0;
+
+  const fitsBanner =
+    ready &&
+    loadedImage.width >= size.width &&
+    loadedImage.height >= size.height;
+
+  const images = [...new Set([primarySrc, ...sources].filter(Boolean))];
+
+  const panelCount = Math.max(
+    2,
+    Math.ceil(size.width / Math.max(size.height * 1.4, 1))
+  );
+
+  return (
+    <div
+      ref={containerRef}
+      aria-hidden="true"
+      className="absolute inset-0 overflow-hidden"
+    >
+      {primarySrc && (
+        <img
+          src={primarySrc}
+          alt=""
+          className="absolute inset-0 h-full w-full scale-110 object-cover blur-xl"
+        />
+      )}
+
+      {ready && fitsBanner && (
+        <img
+          src={primarySrc}
+          alt=""
+          className="absolute inset-0 h-full w-full object-contain object-right transition-opacity duration-200"
+        />
+      )}
+
+      {ready && !fitsBanner && images.length > 0 && (
+        <div className="absolute inset-0 flex">
+          {Array.from({ length: panelCount }, (_, index) => (
+            <div key={index} className="relative h-full min-w-0 flex-1">
+              <img
+                src={images[index % images.length]}
+                alt=""
+                className="absolute inset-0 h-full w-full object-contain"
+              />
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 

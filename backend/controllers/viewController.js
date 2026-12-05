@@ -423,7 +423,27 @@ async function handleGetGameData(req, res, next) {
 
 };
 
-const classicIGDDBIDs = [  1074];
+const classicIGDDBIDs = [
+  1352, // Journey
+  1271, // Ōkami
+  1983, // Bastion
+  981,  // Rayman Origins
+  2207, // Shadow of the Colossus
+  1033, // The Legend of Zelda: The Wind Waker
+  20,   // BioShock
+  1804, // Chrono Cross
+  1339, // Psychonauts
+  1051, // Mirror's Edge
+  72,   // Portal 2
+  434,  // Red Dead Redemption
+  233,  // Half-Life 2
+  7170, // Ico
+  180,  // Full Throttle
+  472,  // The Elder Scrolls V: Skyrim
+  2437, // Prince of Persia: The Two Thrones
+  427,  // Final Fantasy VII
+  1074, // Super Mario 64
+];
 
 async function handleGetDashboardGame(req, res, next) {
 
