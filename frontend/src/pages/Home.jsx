@@ -186,11 +186,12 @@ function Home() {
           setStatus(prev => ({ ...prev, noResult: false }));
         }
         setGameData(prev => ({ ...prev, games: res.data.games }));
+
       })
       .catch((err) => console.log(err));
 
 
-  }, [ query, filters.genre, filters.platform, filters.year.min, filters.year.max, filters.developer, filters.order.data, filters.order.order, filters.discover ]);
+  }, [ query, filters.genre, filters.platform, filters.year.min, filters.year.max, filters.developer, filters.order.data, filters.order.order, filters.discover, filters.search ]);
 
   if (status.error) {
     return (<div>Error: {status.error.message}</div>);
@@ -229,6 +230,7 @@ function Home() {
           gameData={gameData}
           setGameData={setGameData}
           setStatus={setStatus}
+          setActiveButton={setActiveButton}
         />
 
         <main className="min-h-screen max-w-screen-2xl px-md pb-8 pt-24 md:px-lg">

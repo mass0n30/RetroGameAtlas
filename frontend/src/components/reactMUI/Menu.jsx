@@ -32,13 +32,40 @@ export default function NavMenu({setMount, guest}) {
 
   function handleLogOut() {
     localStorage.removeItem("usertoken");
-    navigate("/");
+    navigate("/log-in");
   };
 
-  return (
-    <>
 
-    </>
+return (
+    <Menu.Root>
+      <Menu.Trigger className="cursor-pointer rounded-full p-2 hover:bg-zinc-800">
+        <Ellipsis size={24} />
+      </Menu.Trigger>
+
+      <Menu.Portal>
+        <Menu.Positioner align="end" sideOffset={8} className="z-50">
+          <Menu.Popup className="min-w-40 rounded-lg border border-zinc-700 bg-zinc-900 p-1 text-sm text-white shadow-xl">
+
+            {!guest && (
+              <Menu.Item
+                onClick={handleSettingsNav}
+                className="cursor-pointer rounded-md px-4 py-2 outline-none data-[highlighted]:bg-zinc-800"
+              >
+                Settings
+              </Menu.Item>
+            )}
+
+            <Menu.Item
+              onClick={guest ? () => navigate("/log-in") : handleLogOut}
+              className="cursor-pointer rounded-md px-4 py-2 outline-none data-[highlighted]:bg-zinc-800"
+            >
+              {guest ? "Sign In" : "Sign Out"}
+            </Menu.Item>
+
+          </Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
   );
 }
 

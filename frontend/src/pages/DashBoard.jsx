@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef} from 'react';
-import { useOutletContext, Outlet } from 'react-router-dom';
+import { useOutletContext,useNavigate} from 'react-router-dom';
 import normalizeGameData from '../helpers';
 import CustomSpinner from '../components/Spinner';
 import { DashBoardContainerSkeleton } from '../components/Skeleton';
@@ -60,6 +60,12 @@ import { Link } from "react-router-dom";
 function DashboardBanner({ gameData }) {
   const [artworkSeed] = useState(() => Math.random());
 
+  const navigate = useNavigate();
+
+  const handleNavigate = () => {
+    navigate(`/home/details/${featuredGame.igdbId}` );
+  }
+
   const featuredGame = normalizeGameData(
     gameData?.gameDetails?.gameDetails
   );
@@ -75,7 +81,7 @@ function DashboardBanner({ gameData }) {
     ? `${summary.slice(0, characterLimit).trimEnd()}…`
     : summary;
 
-  const artwork = gameData?.gameArtwork ?? [];
+  const artwork = gameData?.gameArtwork ? gameData.gameArtwork.map((art) => art.url) : [];
   const randomArtworkIndex = Math.floor(artworkSeed * artwork.length);
 
   const featuredBannerImg =
@@ -92,7 +98,7 @@ function DashboardBanner({ gameData }) {
     .map((url) => url.replace(/\/t_[^/]+\//, "/t_original/"));
 
   return (
-    <section className="relative isolate flex min-h-[340px] w-full items-center overflow-hidden rounded-xl border border-solid border-white/10 bg-[#0d1017] sm:min-h-[500px]">
+    <section className="relative isolate flex min-h-[340px] w-full items-center overflow-hidden rounded-xl border border-solid border-white/10 bg-[#0d1017] sm:min-h-[400px]">
       <BannerArtwork
         primarySrc={featuredBannerImg}
         sources={bannerSources}
@@ -121,13 +127,12 @@ function DashboardBanner({ gameData }) {
         }}
       />
 
-      <div className="relative z-10 w-full p-6 sm:max-w-[75%] sm:p-8 lg:max-w-[65%]">
-        <span className="inline-flex rounded-md border border-solid border-blue-400/50 bg-[#0d1017]/70 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-blue-400">
-          Featured classic
-        </span>
-
+      <div className="relative z-10 w-full px-6 sm:max-w-[75%] sm:p-8 lg:max-w-[65%]">
+      <span className="rounded-md border border-solid border-blue-400/50 bg-[#0d1017]/70 pb-3 text-[11px] font-bold uppercase tracking-wider text-blue-400">
+        Featured classic
+      </span>
         <h2
-          className="mt-3 break-words text-3xl font-bold leading-[1.1] tracking-tight text-white sm:text-4xl"
+          className="mt-3 break-words text-3xl font-bold leading-[1.1] tracking-tight text-white sm:text-[40px] lg:text-5xl"
           style={{
             textShadow: "0 2px 12px rgba(0, 0, 0, 0.45)",
           }}
@@ -156,12 +161,12 @@ function DashboardBanner({ gameData }) {
         </p>
 
         {isLongSummary && featuredGame?.igdbId != null && (
-          <Link
-            to={`/home/details/${featuredGame.igdbId}`}
+          <button
+            onClick={handleNavigate}
             className="mt-1 inline-block text-sm font-medium text-blue-400 hover:text-blue-300"
           >
             Continue reading
-          </Link>
+          </button>
         )}
 
         <div>

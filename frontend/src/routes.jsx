@@ -6,6 +6,7 @@ import Signup from "./pages/Signup";
 import DiscoverSection from "./pages/Discover";
 import GameDetails from "./pages/GameDetails";
 import Collection from "./pages/Collection";
+import Watchlist from "./pages/Watchlist"
 import DashboardSection from "./pages/DashBoard";
 import SettingsPage from "./pages/SettingsPage";
 
@@ -25,6 +26,10 @@ const routes = [
       {
         path: "login",
         element: <Navigate to="/home"/>
+      },
+      {
+        path: "log-in",
+        element: <Login />
       },
       {
         path: "sign-up",
@@ -51,9 +56,13 @@ const routes = [
             element: <Collection/>
           },
           {
+            path: "watchlist",
+            element: <Watchlist/>
+          },
+          {
             path: "settings",
             element: <SettingsPage/>
-          }
+          },
         ]
       },
     ]
