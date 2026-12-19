@@ -114,6 +114,8 @@ function Home() {
           categoryData: result.categoryData,
         }));
 
+        setDashboardGame(result.dashboardGame); // PERSONALIZED RECOMMENDATIONS? 
+
         // reset boolean fetch after updated posts fetch
       } catch (error) {
         setStatus(prev => ({ ...prev, error: error }));

@@ -14,7 +14,7 @@ homeRouter.get('/', passport.authenticate('jwt', { session: false }), async (req
 
   const categoryData = await getAllCategoryData(req, res, next);
   const userProfile = await getUserProfile(req, res, next, req.user.id)
-  // const dashboardGame = await handleGetDashboardGame(req, res, next); (PERSONALIZED RECOMMENDATIONS?)
+  const dashboardGame = await handleGetDashboardGame(req, res, next); //(PERSONALIZED RECOMMENDATIONS?)
 
   // req.user from passport callback authentication
   res.json({
@@ -26,7 +26,7 @@ homeRouter.get('/', passport.authenticate('jwt', { session: false }), async (req
     },
    userProfile: userProfile,
    categoryData: categoryData,
-   // dashboardGame: dashboardGame
+   dashboardGame: dashboardGame
   });
 });
 

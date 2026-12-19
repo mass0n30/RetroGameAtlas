@@ -436,7 +436,6 @@ const classicIGDDBIDs = [
   1051, // Mirror's Edge
   72,   // Portal 2
   434,  // Red Dead Redemption
-  233,  // Half-Life 2
   7170, // Ico
   180,  // Full Throttle
   472,  // The Elder Scrolls V: Skyrim

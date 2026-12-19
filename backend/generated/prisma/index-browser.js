@@ -142,6 +142,25 @@ exports.Prisma.UserProfileScalarFieldEnum = {
   userId: 'userId'
 };
 
+exports.Prisma.UserGameScalarFieldEnum = {
+  profileId: 'profileId',
+  gameId: 'gameId',
+  isSaved: 'isSaved',
+  isPlaying: 'isPlaying',
+  isCompleted: 'isCompleted',
+  inCollection: 'inCollection',
+  lastViewedAt: 'lastViewedAt'
+};
+
+exports.Prisma.UserContentScalarFieldEnum = {
+  profileId: 'profileId',
+  gameId: 'gameId',
+  type: 'type',
+  externalId: 'externalId',
+  savedAt: 'savedAt',
+  lastViewedAt: 'lastViewedAt'
+};
+
 exports.Prisma.GameScalarFieldEnum = {
   id: 'id',
   name: 'name',
@@ -226,12 +245,19 @@ exports.Prisma.NullsOrder = {
   first: 'first',
   last: 'last'
 };
-
+exports.ContentType = exports.$Enums.ContentType = {
+  EBAY_LISTING: 'EBAY_LISTING',
+  SPEEDRUN: 'SPEEDRUN',
+  YOUTUBE: 'YOUTUBE',
+  TWITCH: 'TWITCH'
+};
 
 exports.Prisma.ModelName = {
   Session: 'Session',
   User: 'User',
   UserProfile: 'UserProfile',
+  UserGame: 'UserGame',
+  UserContent: 'UserContent',
   Game: 'Game',
   GameRating: 'GameRating',
   Platform: 'Platform',

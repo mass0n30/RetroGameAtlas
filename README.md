@@ -1,8 +1,23 @@
 
 // TO DO
+- Update schema adding explicit relation tables for recently viewed and watchlist/saved user content
+- Incorporate User Logic to watchlist, save games (login/signup route redirects)
+- Add default Explore, Watchlist, Jump back in items
+- Add ebay tracking service to find price changes / newly listed for dashboard (if User have watchlist, map those first)
+    * Add Watchlist column to a table ** (remember! this is required prisma changes to deployed service as well)
+- Adjust Speedrun & ebay service to save ID's of instances to tables for recommendations and user saved content
+- Add explore by era/library section on Dashboard? (reference generated inspo)
+- Collection has saved games/games in collection (estimated value calculated + progress/completed & time) 
+  * Consider implementing the PriceChart or other recommended price API for correct median data?
 
+C# & .NET ???
+- Add tables to track user preferences for Continue explore section on dashboard?
+
+Done
 - remove explore games from dashboard mount. Routes adjusted, finish UI
 - add handleGetGameData to initial dashboard mount displaying game art?
+
+Note (12/5/26: Overall, after completing the second iteration, getting UI design completed and getting feedback on it, from there we can consider populating newer games past 2012 even to now, filtering the 3rd party filler games could be a challenge)
 
 RetroGamingAtlas
 A full-stack game discovery and collection platform for exploring 25k+ titles with fast filtering, rich game detail pages, and user features and libraries (Saved / Completed).
@@ -13,6 +28,8 @@ Github: https://github.com/mass0n30
 Live: https://retro-game-atlas.vercel.app/
 
 Add Project screenshots eventually: https://www.reddit.com/r/github/comments/15crgsq/how_do_i_add_images_into_my_readme_and_keep_them/
+
+Twitch API Guide: https://dev.twitch.tv/docs/api/guide
 
 ### Discovery
 - Browse **25k+ games** with limitless filters (platform, genre, year range, developer, etc.)

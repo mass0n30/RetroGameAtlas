@@ -27,11 +27,52 @@ model User {
 }
 
 model UserProfile {
-  id         Int    @id @default(autoincrement())
-  userId     Int    @unique
-  user       User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  savedGames Game[] @relation("UserSavedGames")
-  completedGames Game[] @relation("UserCompletedGames")
+  id      Int           @id @default(autoincrement())
+  userId  Int           @unique
+  user    User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  games   UserGame[]
+  content UserContent[]
+}
+
+model UserGame {
+  profileId    Int
+  gameId       Int
+  isSaved      Boolean   @default(false)
+  isPlaying    Boolean   @default(false)
+  isCompleted  Boolean   @default(false)
+  inCollection Boolean   @default(false)
+  lastViewedAt DateTime?
+
+  profile UserProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  game    Game        @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@id([profileId, gameId])
+  @@index([profileId, lastViewedAt])
+  @@index([gameId])
+}
+
+enum ContentType {
+  EBAY_LISTING
+  SPEEDRUN
+  YOUTUBE
+  TWITCH
+}
+
+model UserContent {
+  profileId    Int
+  gameId       Int
+  type         ContentType
+  externalId   String
+  savedAt      DateTime?
+  lastViewedAt DateTime?
+
+  profile UserProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  game    Game        @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@id([profileId, type, externalId])
+  @@index([profileId, lastViewedAt])
+  @@index([profileId, type, savedAt])
+  @@index([gameId])
 }
 
 model Game {
@@ -52,13 +93,14 @@ model Game {
   ageRatingId      Int?
   developerId      Int?
   covers           Cover[]
-  ageRating        GameRating?   @relation("GameRatingRelation", fields: [ageRatingId], references: [id], onDelete: Cascade)
+  ageRating        GameRating?   @relation("GameRatingRelation", fields: [ageRatingId], references: [id], onDelete: SetNull)
   developer        Developers?   @relation("GameDevelopers", fields: [developerId], references: [id])
   screenshots      Screenshot[]
   genres           Genre[]       @relation("GameGenres")
   platforms        Platform[]    @relation("GamePlatforms")
-  savedByUsers     UserProfile[] @relation("UserSavedGames")
-  completedByUsers UserProfile[] @relation("UserCompletedGames")
+
+  userGames   UserGame[]
+  userContent UserContent[]
 }
 
 model GameRating {

@@ -29,6 +29,16 @@ export type User = $Result.DefaultSelection<Prisma.$UserPayload>
  */
 export type UserProfile = $Result.DefaultSelection<Prisma.$UserProfilePayload>
 /**
+ * Model UserGame
+ * 
+ */
+export type UserGame = $Result.DefaultSelection<Prisma.$UserGamePayload>
+/**
+ * Model UserContent
+ * 
+ */
+export type UserContent = $Result.DefaultSelection<Prisma.$UserContentPayload>
+/**
  * Model Game
  * 
  */
@@ -63,6 +73,25 @@ export type Cover = $Result.DefaultSelection<Prisma.$CoverPayload>
  * 
  */
 export type Screenshot = $Result.DefaultSelection<Prisma.$ScreenshotPayload>
+
+/**
+ * Enums
+ */
+export namespace $Enums {
+  export const ContentType: {
+  EBAY_LISTING: 'EBAY_LISTING',
+  SPEEDRUN: 'SPEEDRUN',
+  YOUTUBE: 'YOUTUBE',
+  TWITCH: 'TWITCH'
+};
+
+export type ContentType = (typeof ContentType)[keyof typeof ContentType]
+
+}
+
+export type ContentType = $Enums.ContentType
+
+export const ContentType: typeof $Enums.ContentType
 
 /**
  * ##  Prisma Client ʲˢ
@@ -211,6 +240,26 @@ export class PrismaClient<
     * ```
     */
   get userProfile(): Prisma.UserProfileDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.userGame`: Exposes CRUD operations for the **UserGame** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more UserGames
+    * const userGames = await prisma.userGame.findMany()
+    * ```
+    */
+  get userGame(): Prisma.UserGameDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.userContent`: Exposes CRUD operations for the **UserContent** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more UserContents
+    * const userContents = await prisma.userContent.findMany()
+    * ```
+    */
+  get userContent(): Prisma.UserContentDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.game`: Exposes CRUD operations for the **Game** model.
@@ -724,6 +773,8 @@ export namespace Prisma {
     Session: 'Session',
     User: 'User',
     UserProfile: 'UserProfile',
+    UserGame: 'UserGame',
+    UserContent: 'UserContent',
     Game: 'Game',
     GameRating: 'GameRating',
     Platform: 'Platform',
@@ -749,7 +800,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "session" | "user" | "userProfile" | "game" | "gameRating" | "platform" | "developers" | "genre" | "cover" | "screenshot"
+      modelProps: "session" | "user" | "userProfile" | "userGame" | "userContent" | "game" | "gameRating" | "platform" | "developers" | "genre" | "cover" | "screenshot"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -972,6 +1023,154 @@ export namespace Prisma {
           count: {
             args: Prisma.UserProfileCountArgs<ExtArgs>
             result: $Utils.Optional<UserProfileCountAggregateOutputType> | number
+          }
+        }
+      }
+      UserGame: {
+        payload: Prisma.$UserGamePayload<ExtArgs>
+        fields: Prisma.UserGameFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.UserGameFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserGamePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.UserGameFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserGamePayload>
+          }
+          findFirst: {
+            args: Prisma.UserGameFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserGamePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.UserGameFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserGamePayload>
+          }
+          findMany: {
+            args: Prisma.UserGameFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserGamePayload>[]
+          }
+          create: {
+            args: Prisma.UserGameCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserGamePayload>
+          }
+          createMany: {
+            args: Prisma.UserGameCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.UserGameCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserGamePayload>[]
+          }
+          delete: {
+            args: Prisma.UserGameDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserGamePayload>
+          }
+          update: {
+            args: Prisma.UserGameUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserGamePayload>
+          }
+          deleteMany: {
+            args: Prisma.UserGameDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.UserGameUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.UserGameUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserGamePayload>[]
+          }
+          upsert: {
+            args: Prisma.UserGameUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserGamePayload>
+          }
+          aggregate: {
+            args: Prisma.UserGameAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateUserGame>
+          }
+          groupBy: {
+            args: Prisma.UserGameGroupByArgs<ExtArgs>
+            result: $Utils.Optional<UserGameGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.UserGameCountArgs<ExtArgs>
+            result: $Utils.Optional<UserGameCountAggregateOutputType> | number
+          }
+        }
+      }
+      UserContent: {
+        payload: Prisma.$UserContentPayload<ExtArgs>
+        fields: Prisma.UserContentFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.UserContentFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserContentPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.UserContentFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserContentPayload>
+          }
+          findFirst: {
+            args: Prisma.UserContentFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserContentPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.UserContentFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserContentPayload>
+          }
+          findMany: {
+            args: Prisma.UserContentFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserContentPayload>[]
+          }
+          create: {
+            args: Prisma.UserContentCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserContentPayload>
+          }
+          createMany: {
+            args: Prisma.UserContentCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.UserContentCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserContentPayload>[]
+          }
+          delete: {
+            args: Prisma.UserContentDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserContentPayload>
+          }
+          update: {
+            args: Prisma.UserContentUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserContentPayload>
+          }
+          deleteMany: {
+            args: Prisma.UserContentDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.UserContentUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.UserContentUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserContentPayload>[]
+          }
+          upsert: {
+            args: Prisma.UserContentUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserContentPayload>
+          }
+          aggregate: {
+            args: Prisma.UserContentAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateUserContent>
+          }
+          groupBy: {
+            args: Prisma.UserContentGroupByArgs<ExtArgs>
+            result: $Utils.Optional<UserContentGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.UserContentCountArgs<ExtArgs>
+            result: $Utils.Optional<UserContentCountAggregateOutputType> | number
           }
         }
       }
@@ -1592,6 +1791,8 @@ export namespace Prisma {
     session?: SessionOmit
     user?: UserOmit
     userProfile?: UserProfileOmit
+    userGame?: UserGameOmit
+    userContent?: UserContentOmit
     game?: GameOmit
     gameRating?: GameRatingOmit
     platform?: PlatformOmit
@@ -1679,13 +1880,13 @@ export namespace Prisma {
    */
 
   export type UserProfileCountOutputType = {
-    savedGames: number
-    completedGames: number
+    games: number
+    content: number
   }
 
   export type UserProfileCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    savedGames?: boolean | UserProfileCountOutputTypeCountSavedGamesArgs
-    completedGames?: boolean | UserProfileCountOutputTypeCountCompletedGamesArgs
+    games?: boolean | UserProfileCountOutputTypeCountGamesArgs
+    content?: boolean | UserProfileCountOutputTypeCountContentArgs
   }
 
   // Custom InputTypes
@@ -1702,15 +1903,15 @@ export namespace Prisma {
   /**
    * UserProfileCountOutputType without action
    */
-  export type UserProfileCountOutputTypeCountSavedGamesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: GameWhereInput
+  export type UserProfileCountOutputTypeCountGamesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: UserGameWhereInput
   }
 
   /**
    * UserProfileCountOutputType without action
    */
-  export type UserProfileCountOutputTypeCountCompletedGamesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: GameWhereInput
+  export type UserProfileCountOutputTypeCountContentArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: UserContentWhereInput
   }
 
 
@@ -1723,8 +1924,8 @@ export namespace Prisma {
     screenshots: number
     genres: number
     platforms: number
-    savedByUsers: number
-    completedByUsers: number
+    userGames: number
+    userContent: number
   }
 
   export type GameCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -1732,8 +1933,8 @@ export namespace Prisma {
     screenshots?: boolean | GameCountOutputTypeCountScreenshotsArgs
     genres?: boolean | GameCountOutputTypeCountGenresArgs
     platforms?: boolean | GameCountOutputTypeCountPlatformsArgs
-    savedByUsers?: boolean | GameCountOutputTypeCountSavedByUsersArgs
-    completedByUsers?: boolean | GameCountOutputTypeCountCompletedByUsersArgs
+    userGames?: boolean | GameCountOutputTypeCountUserGamesArgs
+    userContent?: boolean | GameCountOutputTypeCountUserContentArgs
   }
 
   // Custom InputTypes
@@ -1778,15 +1979,15 @@ export namespace Prisma {
   /**
    * GameCountOutputType without action
    */
-  export type GameCountOutputTypeCountSavedByUsersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: UserProfileWhereInput
+  export type GameCountOutputTypeCountUserGamesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: UserGameWhereInput
   }
 
   /**
    * GameCountOutputType without action
    */
-  export type GameCountOutputTypeCountCompletedByUsersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: UserProfileWhereInput
+  export type GameCountOutputTypeCountUserContentArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: UserContentWhereInput
   }
 
 
@@ -4202,8 +4403,8 @@ export namespace Prisma {
     id?: boolean
     userId?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
-    savedGames?: boolean | UserProfile$savedGamesArgs<ExtArgs>
-    completedGames?: boolean | UserProfile$completedGamesArgs<ExtArgs>
+    games?: boolean | UserProfile$gamesArgs<ExtArgs>
+    content?: boolean | UserProfile$contentArgs<ExtArgs>
     _count?: boolean | UserProfileCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["userProfile"]>
 
@@ -4227,8 +4428,8 @@ export namespace Prisma {
   export type UserProfileOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId", ExtArgs["result"]["userProfile"]>
   export type UserProfileInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | UserDefaultArgs<ExtArgs>
-    savedGames?: boolean | UserProfile$savedGamesArgs<ExtArgs>
-    completedGames?: boolean | UserProfile$completedGamesArgs<ExtArgs>
+    games?: boolean | UserProfile$gamesArgs<ExtArgs>
+    content?: boolean | UserProfile$contentArgs<ExtArgs>
     _count?: boolean | UserProfileCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type UserProfileIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -4242,8 +4443,8 @@ export namespace Prisma {
     name: "UserProfile"
     objects: {
       user: Prisma.$UserPayload<ExtArgs>
-      savedGames: Prisma.$GamePayload<ExtArgs>[]
-      completedGames: Prisma.$GamePayload<ExtArgs>[]
+      games: Prisma.$UserGamePayload<ExtArgs>[]
+      content: Prisma.$UserContentPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: number
@@ -4643,8 +4844,8 @@ export namespace Prisma {
   export interface Prisma__UserProfileClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-    savedGames<T extends UserProfile$savedGamesArgs<ExtArgs> = {}>(args?: Subset<T, UserProfile$savedGamesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GamePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-    completedGames<T extends UserProfile$completedGamesArgs<ExtArgs> = {}>(args?: Subset<T, UserProfile$completedGamesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GamePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    games<T extends UserProfile$gamesArgs<ExtArgs> = {}>(args?: Subset<T, UserProfile$gamesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserGamePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    content<T extends UserProfile$contentArgs<ExtArgs> = {}>(args?: Subset<T, UserProfile$contentArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserContentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -5072,51 +5273,51 @@ export namespace Prisma {
   }
 
   /**
-   * UserProfile.savedGames
+   * UserProfile.games
    */
-  export type UserProfile$savedGamesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type UserProfile$gamesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the Game
+     * Select specific fields to fetch from the UserGame
      */
-    select?: GameSelect<ExtArgs> | null
+    select?: UserGameSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the Game
+     * Omit specific fields from the UserGame
      */
-    omit?: GameOmit<ExtArgs> | null
+    omit?: UserGameOmit<ExtArgs> | null
     /**
      * Choose, which related nodes to fetch as well
      */
-    include?: GameInclude<ExtArgs> | null
-    where?: GameWhereInput
-    orderBy?: GameOrderByWithRelationInput | GameOrderByWithRelationInput[]
-    cursor?: GameWhereUniqueInput
+    include?: UserGameInclude<ExtArgs> | null
+    where?: UserGameWhereInput
+    orderBy?: UserGameOrderByWithRelationInput | UserGameOrderByWithRelationInput[]
+    cursor?: UserGameWhereUniqueInput
     take?: number
     skip?: number
-    distinct?: GameScalarFieldEnum | GameScalarFieldEnum[]
+    distinct?: UserGameScalarFieldEnum | UserGameScalarFieldEnum[]
   }
 
   /**
-   * UserProfile.completedGames
+   * UserProfile.content
    */
-  export type UserProfile$completedGamesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type UserProfile$contentArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the Game
+     * Select specific fields to fetch from the UserContent
      */
-    select?: GameSelect<ExtArgs> | null
+    select?: UserContentSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the Game
+     * Omit specific fields from the UserContent
      */
-    omit?: GameOmit<ExtArgs> | null
+    omit?: UserContentOmit<ExtArgs> | null
     /**
      * Choose, which related nodes to fetch as well
      */
-    include?: GameInclude<ExtArgs> | null
-    where?: GameWhereInput
-    orderBy?: GameOrderByWithRelationInput | GameOrderByWithRelationInput[]
-    cursor?: GameWhereUniqueInput
+    include?: UserContentInclude<ExtArgs> | null
+    where?: UserContentWhereInput
+    orderBy?: UserContentOrderByWithRelationInput | UserContentOrderByWithRelationInput[]
+    cursor?: UserContentWhereUniqueInput
     take?: number
     skip?: number
-    distinct?: GameScalarFieldEnum | GameScalarFieldEnum[]
+    distinct?: UserContentScalarFieldEnum | UserContentScalarFieldEnum[]
   }
 
   /**
@@ -5135,6 +5336,2253 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: UserProfileInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model UserGame
+   */
+
+  export type AggregateUserGame = {
+    _count: UserGameCountAggregateOutputType | null
+    _avg: UserGameAvgAggregateOutputType | null
+    _sum: UserGameSumAggregateOutputType | null
+    _min: UserGameMinAggregateOutputType | null
+    _max: UserGameMaxAggregateOutputType | null
+  }
+
+  export type UserGameAvgAggregateOutputType = {
+    profileId: number | null
+    gameId: number | null
+  }
+
+  export type UserGameSumAggregateOutputType = {
+    profileId: number | null
+    gameId: number | null
+  }
+
+  export type UserGameMinAggregateOutputType = {
+    profileId: number | null
+    gameId: number | null
+    isSaved: boolean | null
+    isPlaying: boolean | null
+    isCompleted: boolean | null
+    inCollection: boolean | null
+    lastViewedAt: Date | null
+  }
+
+  export type UserGameMaxAggregateOutputType = {
+    profileId: number | null
+    gameId: number | null
+    isSaved: boolean | null
+    isPlaying: boolean | null
+    isCompleted: boolean | null
+    inCollection: boolean | null
+    lastViewedAt: Date | null
+  }
+
+  export type UserGameCountAggregateOutputType = {
+    profileId: number
+    gameId: number
+    isSaved: number
+    isPlaying: number
+    isCompleted: number
+    inCollection: number
+    lastViewedAt: number
+    _all: number
+  }
+
+
+  export type UserGameAvgAggregateInputType = {
+    profileId?: true
+    gameId?: true
+  }
+
+  export type UserGameSumAggregateInputType = {
+    profileId?: true
+    gameId?: true
+  }
+
+  export type UserGameMinAggregateInputType = {
+    profileId?: true
+    gameId?: true
+    isSaved?: true
+    isPlaying?: true
+    isCompleted?: true
+    inCollection?: true
+    lastViewedAt?: true
+  }
+
+  export type UserGameMaxAggregateInputType = {
+    profileId?: true
+    gameId?: true
+    isSaved?: true
+    isPlaying?: true
+    isCompleted?: true
+    inCollection?: true
+    lastViewedAt?: true
+  }
+
+  export type UserGameCountAggregateInputType = {
+    profileId?: true
+    gameId?: true
+    isSaved?: true
+    isPlaying?: true
+    isCompleted?: true
+    inCollection?: true
+    lastViewedAt?: true
+    _all?: true
+  }
+
+  export type UserGameAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which UserGame to aggregate.
+     */
+    where?: UserGameWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UserGames to fetch.
+     */
+    orderBy?: UserGameOrderByWithRelationInput | UserGameOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: UserGameWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UserGames from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UserGames.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned UserGames
+    **/
+    _count?: true | UserGameCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: UserGameAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: UserGameSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: UserGameMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: UserGameMaxAggregateInputType
+  }
+
+  export type GetUserGameAggregateType<T extends UserGameAggregateArgs> = {
+        [P in keyof T & keyof AggregateUserGame]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateUserGame[P]>
+      : GetScalarType<T[P], AggregateUserGame[P]>
+  }
+
+
+
+
+  export type UserGameGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: UserGameWhereInput
+    orderBy?: UserGameOrderByWithAggregationInput | UserGameOrderByWithAggregationInput[]
+    by: UserGameScalarFieldEnum[] | UserGameScalarFieldEnum
+    having?: UserGameScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: UserGameCountAggregateInputType | true
+    _avg?: UserGameAvgAggregateInputType
+    _sum?: UserGameSumAggregateInputType
+    _min?: UserGameMinAggregateInputType
+    _max?: UserGameMaxAggregateInputType
+  }
+
+  export type UserGameGroupByOutputType = {
+    profileId: number
+    gameId: number
+    isSaved: boolean
+    isPlaying: boolean
+    isCompleted: boolean
+    inCollection: boolean
+    lastViewedAt: Date | null
+    _count: UserGameCountAggregateOutputType | null
+    _avg: UserGameAvgAggregateOutputType | null
+    _sum: UserGameSumAggregateOutputType | null
+    _min: UserGameMinAggregateOutputType | null
+    _max: UserGameMaxAggregateOutputType | null
+  }
+
+  type GetUserGameGroupByPayload<T extends UserGameGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<UserGameGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof UserGameGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], UserGameGroupByOutputType[P]>
+            : GetScalarType<T[P], UserGameGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type UserGameSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    profileId?: boolean
+    gameId?: boolean
+    isSaved?: boolean
+    isPlaying?: boolean
+    isCompleted?: boolean
+    inCollection?: boolean
+    lastViewedAt?: boolean
+    profile?: boolean | UserProfileDefaultArgs<ExtArgs>
+    game?: boolean | GameDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["userGame"]>
+
+  export type UserGameSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    profileId?: boolean
+    gameId?: boolean
+    isSaved?: boolean
+    isPlaying?: boolean
+    isCompleted?: boolean
+    inCollection?: boolean
+    lastViewedAt?: boolean
+    profile?: boolean | UserProfileDefaultArgs<ExtArgs>
+    game?: boolean | GameDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["userGame"]>
+
+  export type UserGameSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    profileId?: boolean
+    gameId?: boolean
+    isSaved?: boolean
+    isPlaying?: boolean
+    isCompleted?: boolean
+    inCollection?: boolean
+    lastViewedAt?: boolean
+    profile?: boolean | UserProfileDefaultArgs<ExtArgs>
+    game?: boolean | GameDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["userGame"]>
+
+  export type UserGameSelectScalar = {
+    profileId?: boolean
+    gameId?: boolean
+    isSaved?: boolean
+    isPlaying?: boolean
+    isCompleted?: boolean
+    inCollection?: boolean
+    lastViewedAt?: boolean
+  }
+
+  export type UserGameOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"profileId" | "gameId" | "isSaved" | "isPlaying" | "isCompleted" | "inCollection" | "lastViewedAt", ExtArgs["result"]["userGame"]>
+  export type UserGameInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    profile?: boolean | UserProfileDefaultArgs<ExtArgs>
+    game?: boolean | GameDefaultArgs<ExtArgs>
+  }
+  export type UserGameIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    profile?: boolean | UserProfileDefaultArgs<ExtArgs>
+    game?: boolean | GameDefaultArgs<ExtArgs>
+  }
+  export type UserGameIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    profile?: boolean | UserProfileDefaultArgs<ExtArgs>
+    game?: boolean | GameDefaultArgs<ExtArgs>
+  }
+
+  export type $UserGamePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "UserGame"
+    objects: {
+      profile: Prisma.$UserProfilePayload<ExtArgs>
+      game: Prisma.$GamePayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      profileId: number
+      gameId: number
+      isSaved: boolean
+      isPlaying: boolean
+      isCompleted: boolean
+      inCollection: boolean
+      lastViewedAt: Date | null
+    }, ExtArgs["result"]["userGame"]>
+    composites: {}
+  }
+
+  type UserGameGetPayload<S extends boolean | null | undefined | UserGameDefaultArgs> = $Result.GetResult<Prisma.$UserGamePayload, S>
+
+  type UserGameCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<UserGameFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: UserGameCountAggregateInputType | true
+    }
+
+  export interface UserGameDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['UserGame'], meta: { name: 'UserGame' } }
+    /**
+     * Find zero or one UserGame that matches the filter.
+     * @param {UserGameFindUniqueArgs} args - Arguments to find a UserGame
+     * @example
+     * // Get one UserGame
+     * const userGame = await prisma.userGame.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends UserGameFindUniqueArgs>(args: SelectSubset<T, UserGameFindUniqueArgs<ExtArgs>>): Prisma__UserGameClient<$Result.GetResult<Prisma.$UserGamePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one UserGame that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {UserGameFindUniqueOrThrowArgs} args - Arguments to find a UserGame
+     * @example
+     * // Get one UserGame
+     * const userGame = await prisma.userGame.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends UserGameFindUniqueOrThrowArgs>(args: SelectSubset<T, UserGameFindUniqueOrThrowArgs<ExtArgs>>): Prisma__UserGameClient<$Result.GetResult<Prisma.$UserGamePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first UserGame that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserGameFindFirstArgs} args - Arguments to find a UserGame
+     * @example
+     * // Get one UserGame
+     * const userGame = await prisma.userGame.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends UserGameFindFirstArgs>(args?: SelectSubset<T, UserGameFindFirstArgs<ExtArgs>>): Prisma__UserGameClient<$Result.GetResult<Prisma.$UserGamePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first UserGame that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserGameFindFirstOrThrowArgs} args - Arguments to find a UserGame
+     * @example
+     * // Get one UserGame
+     * const userGame = await prisma.userGame.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends UserGameFindFirstOrThrowArgs>(args?: SelectSubset<T, UserGameFindFirstOrThrowArgs<ExtArgs>>): Prisma__UserGameClient<$Result.GetResult<Prisma.$UserGamePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more UserGames that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserGameFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all UserGames
+     * const userGames = await prisma.userGame.findMany()
+     * 
+     * // Get first 10 UserGames
+     * const userGames = await prisma.userGame.findMany({ take: 10 })
+     * 
+     * // Only select the `profileId`
+     * const userGameWithProfileIdOnly = await prisma.userGame.findMany({ select: { profileId: true } })
+     * 
+     */
+    findMany<T extends UserGameFindManyArgs>(args?: SelectSubset<T, UserGameFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserGamePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a UserGame.
+     * @param {UserGameCreateArgs} args - Arguments to create a UserGame.
+     * @example
+     * // Create one UserGame
+     * const UserGame = await prisma.userGame.create({
+     *   data: {
+     *     // ... data to create a UserGame
+     *   }
+     * })
+     * 
+     */
+    create<T extends UserGameCreateArgs>(args: SelectSubset<T, UserGameCreateArgs<ExtArgs>>): Prisma__UserGameClient<$Result.GetResult<Prisma.$UserGamePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many UserGames.
+     * @param {UserGameCreateManyArgs} args - Arguments to create many UserGames.
+     * @example
+     * // Create many UserGames
+     * const userGame = await prisma.userGame.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends UserGameCreateManyArgs>(args?: SelectSubset<T, UserGameCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many UserGames and returns the data saved in the database.
+     * @param {UserGameCreateManyAndReturnArgs} args - Arguments to create many UserGames.
+     * @example
+     * // Create many UserGames
+     * const userGame = await prisma.userGame.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many UserGames and only return the `profileId`
+     * const userGameWithProfileIdOnly = await prisma.userGame.createManyAndReturn({
+     *   select: { profileId: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends UserGameCreateManyAndReturnArgs>(args?: SelectSubset<T, UserGameCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserGamePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a UserGame.
+     * @param {UserGameDeleteArgs} args - Arguments to delete one UserGame.
+     * @example
+     * // Delete one UserGame
+     * const UserGame = await prisma.userGame.delete({
+     *   where: {
+     *     // ... filter to delete one UserGame
+     *   }
+     * })
+     * 
+     */
+    delete<T extends UserGameDeleteArgs>(args: SelectSubset<T, UserGameDeleteArgs<ExtArgs>>): Prisma__UserGameClient<$Result.GetResult<Prisma.$UserGamePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one UserGame.
+     * @param {UserGameUpdateArgs} args - Arguments to update one UserGame.
+     * @example
+     * // Update one UserGame
+     * const userGame = await prisma.userGame.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends UserGameUpdateArgs>(args: SelectSubset<T, UserGameUpdateArgs<ExtArgs>>): Prisma__UserGameClient<$Result.GetResult<Prisma.$UserGamePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more UserGames.
+     * @param {UserGameDeleteManyArgs} args - Arguments to filter UserGames to delete.
+     * @example
+     * // Delete a few UserGames
+     * const { count } = await prisma.userGame.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends UserGameDeleteManyArgs>(args?: SelectSubset<T, UserGameDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more UserGames.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserGameUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many UserGames
+     * const userGame = await prisma.userGame.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends UserGameUpdateManyArgs>(args: SelectSubset<T, UserGameUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more UserGames and returns the data updated in the database.
+     * @param {UserGameUpdateManyAndReturnArgs} args - Arguments to update many UserGames.
+     * @example
+     * // Update many UserGames
+     * const userGame = await prisma.userGame.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more UserGames and only return the `profileId`
+     * const userGameWithProfileIdOnly = await prisma.userGame.updateManyAndReturn({
+     *   select: { profileId: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends UserGameUpdateManyAndReturnArgs>(args: SelectSubset<T, UserGameUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserGamePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one UserGame.
+     * @param {UserGameUpsertArgs} args - Arguments to update or create a UserGame.
+     * @example
+     * // Update or create a UserGame
+     * const userGame = await prisma.userGame.upsert({
+     *   create: {
+     *     // ... data to create a UserGame
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the UserGame we want to update
+     *   }
+     * })
+     */
+    upsert<T extends UserGameUpsertArgs>(args: SelectSubset<T, UserGameUpsertArgs<ExtArgs>>): Prisma__UserGameClient<$Result.GetResult<Prisma.$UserGamePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of UserGames.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserGameCountArgs} args - Arguments to filter UserGames to count.
+     * @example
+     * // Count the number of UserGames
+     * const count = await prisma.userGame.count({
+     *   where: {
+     *     // ... the filter for the UserGames we want to count
+     *   }
+     * })
+    **/
+    count<T extends UserGameCountArgs>(
+      args?: Subset<T, UserGameCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], UserGameCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a UserGame.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserGameAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends UserGameAggregateArgs>(args: Subset<T, UserGameAggregateArgs>): Prisma.PrismaPromise<GetUserGameAggregateType<T>>
+
+    /**
+     * Group by UserGame.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserGameGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends UserGameGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: UserGameGroupByArgs['orderBy'] }
+        : { orderBy?: UserGameGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, UserGameGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetUserGameGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the UserGame model
+   */
+  readonly fields: UserGameFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for UserGame.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__UserGameClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    profile<T extends UserProfileDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserProfileDefaultArgs<ExtArgs>>): Prisma__UserProfileClient<$Result.GetResult<Prisma.$UserProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    game<T extends GameDefaultArgs<ExtArgs> = {}>(args?: Subset<T, GameDefaultArgs<ExtArgs>>): Prisma__GameClient<$Result.GetResult<Prisma.$GamePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the UserGame model
+   */
+  interface UserGameFieldRefs {
+    readonly profileId: FieldRef<"UserGame", 'Int'>
+    readonly gameId: FieldRef<"UserGame", 'Int'>
+    readonly isSaved: FieldRef<"UserGame", 'Boolean'>
+    readonly isPlaying: FieldRef<"UserGame", 'Boolean'>
+    readonly isCompleted: FieldRef<"UserGame", 'Boolean'>
+    readonly inCollection: FieldRef<"UserGame", 'Boolean'>
+    readonly lastViewedAt: FieldRef<"UserGame", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * UserGame findUnique
+   */
+  export type UserGameFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserGame
+     */
+    select?: UserGameSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserGame
+     */
+    omit?: UserGameOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserGameInclude<ExtArgs> | null
+    /**
+     * Filter, which UserGame to fetch.
+     */
+    where: UserGameWhereUniqueInput
+  }
+
+  /**
+   * UserGame findUniqueOrThrow
+   */
+  export type UserGameFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserGame
+     */
+    select?: UserGameSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserGame
+     */
+    omit?: UserGameOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserGameInclude<ExtArgs> | null
+    /**
+     * Filter, which UserGame to fetch.
+     */
+    where: UserGameWhereUniqueInput
+  }
+
+  /**
+   * UserGame findFirst
+   */
+  export type UserGameFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserGame
+     */
+    select?: UserGameSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserGame
+     */
+    omit?: UserGameOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserGameInclude<ExtArgs> | null
+    /**
+     * Filter, which UserGame to fetch.
+     */
+    where?: UserGameWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UserGames to fetch.
+     */
+    orderBy?: UserGameOrderByWithRelationInput | UserGameOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for UserGames.
+     */
+    cursor?: UserGameWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UserGames from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UserGames.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of UserGames.
+     */
+    distinct?: UserGameScalarFieldEnum | UserGameScalarFieldEnum[]
+  }
+
+  /**
+   * UserGame findFirstOrThrow
+   */
+  export type UserGameFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserGame
+     */
+    select?: UserGameSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserGame
+     */
+    omit?: UserGameOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserGameInclude<ExtArgs> | null
+    /**
+     * Filter, which UserGame to fetch.
+     */
+    where?: UserGameWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UserGames to fetch.
+     */
+    orderBy?: UserGameOrderByWithRelationInput | UserGameOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for UserGames.
+     */
+    cursor?: UserGameWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UserGames from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UserGames.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of UserGames.
+     */
+    distinct?: UserGameScalarFieldEnum | UserGameScalarFieldEnum[]
+  }
+
+  /**
+   * UserGame findMany
+   */
+  export type UserGameFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserGame
+     */
+    select?: UserGameSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserGame
+     */
+    omit?: UserGameOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserGameInclude<ExtArgs> | null
+    /**
+     * Filter, which UserGames to fetch.
+     */
+    where?: UserGameWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UserGames to fetch.
+     */
+    orderBy?: UserGameOrderByWithRelationInput | UserGameOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing UserGames.
+     */
+    cursor?: UserGameWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UserGames from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UserGames.
+     */
+    skip?: number
+    distinct?: UserGameScalarFieldEnum | UserGameScalarFieldEnum[]
+  }
+
+  /**
+   * UserGame create
+   */
+  export type UserGameCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserGame
+     */
+    select?: UserGameSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserGame
+     */
+    omit?: UserGameOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserGameInclude<ExtArgs> | null
+    /**
+     * The data needed to create a UserGame.
+     */
+    data: XOR<UserGameCreateInput, UserGameUncheckedCreateInput>
+  }
+
+  /**
+   * UserGame createMany
+   */
+  export type UserGameCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many UserGames.
+     */
+    data: UserGameCreateManyInput | UserGameCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * UserGame createManyAndReturn
+   */
+  export type UserGameCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserGame
+     */
+    select?: UserGameSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserGame
+     */
+    omit?: UserGameOmit<ExtArgs> | null
+    /**
+     * The data used to create many UserGames.
+     */
+    data: UserGameCreateManyInput | UserGameCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserGameIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * UserGame update
+   */
+  export type UserGameUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserGame
+     */
+    select?: UserGameSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserGame
+     */
+    omit?: UserGameOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserGameInclude<ExtArgs> | null
+    /**
+     * The data needed to update a UserGame.
+     */
+    data: XOR<UserGameUpdateInput, UserGameUncheckedUpdateInput>
+    /**
+     * Choose, which UserGame to update.
+     */
+    where: UserGameWhereUniqueInput
+  }
+
+  /**
+   * UserGame updateMany
+   */
+  export type UserGameUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update UserGames.
+     */
+    data: XOR<UserGameUpdateManyMutationInput, UserGameUncheckedUpdateManyInput>
+    /**
+     * Filter which UserGames to update
+     */
+    where?: UserGameWhereInput
+    /**
+     * Limit how many UserGames to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * UserGame updateManyAndReturn
+   */
+  export type UserGameUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserGame
+     */
+    select?: UserGameSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserGame
+     */
+    omit?: UserGameOmit<ExtArgs> | null
+    /**
+     * The data used to update UserGames.
+     */
+    data: XOR<UserGameUpdateManyMutationInput, UserGameUncheckedUpdateManyInput>
+    /**
+     * Filter which UserGames to update
+     */
+    where?: UserGameWhereInput
+    /**
+     * Limit how many UserGames to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserGameIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * UserGame upsert
+   */
+  export type UserGameUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserGame
+     */
+    select?: UserGameSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserGame
+     */
+    omit?: UserGameOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserGameInclude<ExtArgs> | null
+    /**
+     * The filter to search for the UserGame to update in case it exists.
+     */
+    where: UserGameWhereUniqueInput
+    /**
+     * In case the UserGame found by the `where` argument doesn't exist, create a new UserGame with this data.
+     */
+    create: XOR<UserGameCreateInput, UserGameUncheckedCreateInput>
+    /**
+     * In case the UserGame was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<UserGameUpdateInput, UserGameUncheckedUpdateInput>
+  }
+
+  /**
+   * UserGame delete
+   */
+  export type UserGameDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserGame
+     */
+    select?: UserGameSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserGame
+     */
+    omit?: UserGameOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserGameInclude<ExtArgs> | null
+    /**
+     * Filter which UserGame to delete.
+     */
+    where: UserGameWhereUniqueInput
+  }
+
+  /**
+   * UserGame deleteMany
+   */
+  export type UserGameDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which UserGames to delete
+     */
+    where?: UserGameWhereInput
+    /**
+     * Limit how many UserGames to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * UserGame without action
+   */
+  export type UserGameDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserGame
+     */
+    select?: UserGameSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserGame
+     */
+    omit?: UserGameOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserGameInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model UserContent
+   */
+
+  export type AggregateUserContent = {
+    _count: UserContentCountAggregateOutputType | null
+    _avg: UserContentAvgAggregateOutputType | null
+    _sum: UserContentSumAggregateOutputType | null
+    _min: UserContentMinAggregateOutputType | null
+    _max: UserContentMaxAggregateOutputType | null
+  }
+
+  export type UserContentAvgAggregateOutputType = {
+    profileId: number | null
+    gameId: number | null
+  }
+
+  export type UserContentSumAggregateOutputType = {
+    profileId: number | null
+    gameId: number | null
+  }
+
+  export type UserContentMinAggregateOutputType = {
+    profileId: number | null
+    gameId: number | null
+    type: $Enums.ContentType | null
+    externalId: string | null
+    savedAt: Date | null
+    lastViewedAt: Date | null
+  }
+
+  export type UserContentMaxAggregateOutputType = {
+    profileId: number | null
+    gameId: number | null
+    type: $Enums.ContentType | null
+    externalId: string | null
+    savedAt: Date | null
+    lastViewedAt: Date | null
+  }
+
+  export type UserContentCountAggregateOutputType = {
+    profileId: number
+    gameId: number
+    type: number
+    externalId: number
+    savedAt: number
+    lastViewedAt: number
+    _all: number
+  }
+
+
+  export type UserContentAvgAggregateInputType = {
+    profileId?: true
+    gameId?: true
+  }
+
+  export type UserContentSumAggregateInputType = {
+    profileId?: true
+    gameId?: true
+  }
+
+  export type UserContentMinAggregateInputType = {
+    profileId?: true
+    gameId?: true
+    type?: true
+    externalId?: true
+    savedAt?: true
+    lastViewedAt?: true
+  }
+
+  export type UserContentMaxAggregateInputType = {
+    profileId?: true
+    gameId?: true
+    type?: true
+    externalId?: true
+    savedAt?: true
+    lastViewedAt?: true
+  }
+
+  export type UserContentCountAggregateInputType = {
+    profileId?: true
+    gameId?: true
+    type?: true
+    externalId?: true
+    savedAt?: true
+    lastViewedAt?: true
+    _all?: true
+  }
+
+  export type UserContentAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which UserContent to aggregate.
+     */
+    where?: UserContentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UserContents to fetch.
+     */
+    orderBy?: UserContentOrderByWithRelationInput | UserContentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: UserContentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UserContents from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UserContents.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned UserContents
+    **/
+    _count?: true | UserContentCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: UserContentAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: UserContentSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: UserContentMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: UserContentMaxAggregateInputType
+  }
+
+  export type GetUserContentAggregateType<T extends UserContentAggregateArgs> = {
+        [P in keyof T & keyof AggregateUserContent]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateUserContent[P]>
+      : GetScalarType<T[P], AggregateUserContent[P]>
+  }
+
+
+
+
+  export type UserContentGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: UserContentWhereInput
+    orderBy?: UserContentOrderByWithAggregationInput | UserContentOrderByWithAggregationInput[]
+    by: UserContentScalarFieldEnum[] | UserContentScalarFieldEnum
+    having?: UserContentScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: UserContentCountAggregateInputType | true
+    _avg?: UserContentAvgAggregateInputType
+    _sum?: UserContentSumAggregateInputType
+    _min?: UserContentMinAggregateInputType
+    _max?: UserContentMaxAggregateInputType
+  }
+
+  export type UserContentGroupByOutputType = {
+    profileId: number
+    gameId: number
+    type: $Enums.ContentType
+    externalId: string
+    savedAt: Date | null
+    lastViewedAt: Date | null
+    _count: UserContentCountAggregateOutputType | null
+    _avg: UserContentAvgAggregateOutputType | null
+    _sum: UserContentSumAggregateOutputType | null
+    _min: UserContentMinAggregateOutputType | null
+    _max: UserContentMaxAggregateOutputType | null
+  }
+
+  type GetUserContentGroupByPayload<T extends UserContentGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<UserContentGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof UserContentGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], UserContentGroupByOutputType[P]>
+            : GetScalarType<T[P], UserContentGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type UserContentSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    profileId?: boolean
+    gameId?: boolean
+    type?: boolean
+    externalId?: boolean
+    savedAt?: boolean
+    lastViewedAt?: boolean
+    profile?: boolean | UserProfileDefaultArgs<ExtArgs>
+    game?: boolean | GameDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["userContent"]>
+
+  export type UserContentSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    profileId?: boolean
+    gameId?: boolean
+    type?: boolean
+    externalId?: boolean
+    savedAt?: boolean
+    lastViewedAt?: boolean
+    profile?: boolean | UserProfileDefaultArgs<ExtArgs>
+    game?: boolean | GameDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["userContent"]>
+
+  export type UserContentSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    profileId?: boolean
+    gameId?: boolean
+    type?: boolean
+    externalId?: boolean
+    savedAt?: boolean
+    lastViewedAt?: boolean
+    profile?: boolean | UserProfileDefaultArgs<ExtArgs>
+    game?: boolean | GameDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["userContent"]>
+
+  export type UserContentSelectScalar = {
+    profileId?: boolean
+    gameId?: boolean
+    type?: boolean
+    externalId?: boolean
+    savedAt?: boolean
+    lastViewedAt?: boolean
+  }
+
+  export type UserContentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"profileId" | "gameId" | "type" | "externalId" | "savedAt" | "lastViewedAt", ExtArgs["result"]["userContent"]>
+  export type UserContentInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    profile?: boolean | UserProfileDefaultArgs<ExtArgs>
+    game?: boolean | GameDefaultArgs<ExtArgs>
+  }
+  export type UserContentIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    profile?: boolean | UserProfileDefaultArgs<ExtArgs>
+    game?: boolean | GameDefaultArgs<ExtArgs>
+  }
+  export type UserContentIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    profile?: boolean | UserProfileDefaultArgs<ExtArgs>
+    game?: boolean | GameDefaultArgs<ExtArgs>
+  }
+
+  export type $UserContentPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "UserContent"
+    objects: {
+      profile: Prisma.$UserProfilePayload<ExtArgs>
+      game: Prisma.$GamePayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      profileId: number
+      gameId: number
+      type: $Enums.ContentType
+      externalId: string
+      savedAt: Date | null
+      lastViewedAt: Date | null
+    }, ExtArgs["result"]["userContent"]>
+    composites: {}
+  }
+
+  type UserContentGetPayload<S extends boolean | null | undefined | UserContentDefaultArgs> = $Result.GetResult<Prisma.$UserContentPayload, S>
+
+  type UserContentCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<UserContentFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: UserContentCountAggregateInputType | true
+    }
+
+  export interface UserContentDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['UserContent'], meta: { name: 'UserContent' } }
+    /**
+     * Find zero or one UserContent that matches the filter.
+     * @param {UserContentFindUniqueArgs} args - Arguments to find a UserContent
+     * @example
+     * // Get one UserContent
+     * const userContent = await prisma.userContent.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends UserContentFindUniqueArgs>(args: SelectSubset<T, UserContentFindUniqueArgs<ExtArgs>>): Prisma__UserContentClient<$Result.GetResult<Prisma.$UserContentPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one UserContent that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {UserContentFindUniqueOrThrowArgs} args - Arguments to find a UserContent
+     * @example
+     * // Get one UserContent
+     * const userContent = await prisma.userContent.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends UserContentFindUniqueOrThrowArgs>(args: SelectSubset<T, UserContentFindUniqueOrThrowArgs<ExtArgs>>): Prisma__UserContentClient<$Result.GetResult<Prisma.$UserContentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first UserContent that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserContentFindFirstArgs} args - Arguments to find a UserContent
+     * @example
+     * // Get one UserContent
+     * const userContent = await prisma.userContent.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends UserContentFindFirstArgs>(args?: SelectSubset<T, UserContentFindFirstArgs<ExtArgs>>): Prisma__UserContentClient<$Result.GetResult<Prisma.$UserContentPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first UserContent that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserContentFindFirstOrThrowArgs} args - Arguments to find a UserContent
+     * @example
+     * // Get one UserContent
+     * const userContent = await prisma.userContent.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends UserContentFindFirstOrThrowArgs>(args?: SelectSubset<T, UserContentFindFirstOrThrowArgs<ExtArgs>>): Prisma__UserContentClient<$Result.GetResult<Prisma.$UserContentPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more UserContents that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserContentFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all UserContents
+     * const userContents = await prisma.userContent.findMany()
+     * 
+     * // Get first 10 UserContents
+     * const userContents = await prisma.userContent.findMany({ take: 10 })
+     * 
+     * // Only select the `profileId`
+     * const userContentWithProfileIdOnly = await prisma.userContent.findMany({ select: { profileId: true } })
+     * 
+     */
+    findMany<T extends UserContentFindManyArgs>(args?: SelectSubset<T, UserContentFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserContentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a UserContent.
+     * @param {UserContentCreateArgs} args - Arguments to create a UserContent.
+     * @example
+     * // Create one UserContent
+     * const UserContent = await prisma.userContent.create({
+     *   data: {
+     *     // ... data to create a UserContent
+     *   }
+     * })
+     * 
+     */
+    create<T extends UserContentCreateArgs>(args: SelectSubset<T, UserContentCreateArgs<ExtArgs>>): Prisma__UserContentClient<$Result.GetResult<Prisma.$UserContentPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many UserContents.
+     * @param {UserContentCreateManyArgs} args - Arguments to create many UserContents.
+     * @example
+     * // Create many UserContents
+     * const userContent = await prisma.userContent.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends UserContentCreateManyArgs>(args?: SelectSubset<T, UserContentCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many UserContents and returns the data saved in the database.
+     * @param {UserContentCreateManyAndReturnArgs} args - Arguments to create many UserContents.
+     * @example
+     * // Create many UserContents
+     * const userContent = await prisma.userContent.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many UserContents and only return the `profileId`
+     * const userContentWithProfileIdOnly = await prisma.userContent.createManyAndReturn({
+     *   select: { profileId: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends UserContentCreateManyAndReturnArgs>(args?: SelectSubset<T, UserContentCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserContentPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a UserContent.
+     * @param {UserContentDeleteArgs} args - Arguments to delete one UserContent.
+     * @example
+     * // Delete one UserContent
+     * const UserContent = await prisma.userContent.delete({
+     *   where: {
+     *     // ... filter to delete one UserContent
+     *   }
+     * })
+     * 
+     */
+    delete<T extends UserContentDeleteArgs>(args: SelectSubset<T, UserContentDeleteArgs<ExtArgs>>): Prisma__UserContentClient<$Result.GetResult<Prisma.$UserContentPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one UserContent.
+     * @param {UserContentUpdateArgs} args - Arguments to update one UserContent.
+     * @example
+     * // Update one UserContent
+     * const userContent = await prisma.userContent.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends UserContentUpdateArgs>(args: SelectSubset<T, UserContentUpdateArgs<ExtArgs>>): Prisma__UserContentClient<$Result.GetResult<Prisma.$UserContentPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more UserContents.
+     * @param {UserContentDeleteManyArgs} args - Arguments to filter UserContents to delete.
+     * @example
+     * // Delete a few UserContents
+     * const { count } = await prisma.userContent.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends UserContentDeleteManyArgs>(args?: SelectSubset<T, UserContentDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more UserContents.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserContentUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many UserContents
+     * const userContent = await prisma.userContent.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends UserContentUpdateManyArgs>(args: SelectSubset<T, UserContentUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more UserContents and returns the data updated in the database.
+     * @param {UserContentUpdateManyAndReturnArgs} args - Arguments to update many UserContents.
+     * @example
+     * // Update many UserContents
+     * const userContent = await prisma.userContent.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more UserContents and only return the `profileId`
+     * const userContentWithProfileIdOnly = await prisma.userContent.updateManyAndReturn({
+     *   select: { profileId: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends UserContentUpdateManyAndReturnArgs>(args: SelectSubset<T, UserContentUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserContentPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one UserContent.
+     * @param {UserContentUpsertArgs} args - Arguments to update or create a UserContent.
+     * @example
+     * // Update or create a UserContent
+     * const userContent = await prisma.userContent.upsert({
+     *   create: {
+     *     // ... data to create a UserContent
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the UserContent we want to update
+     *   }
+     * })
+     */
+    upsert<T extends UserContentUpsertArgs>(args: SelectSubset<T, UserContentUpsertArgs<ExtArgs>>): Prisma__UserContentClient<$Result.GetResult<Prisma.$UserContentPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of UserContents.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserContentCountArgs} args - Arguments to filter UserContents to count.
+     * @example
+     * // Count the number of UserContents
+     * const count = await prisma.userContent.count({
+     *   where: {
+     *     // ... the filter for the UserContents we want to count
+     *   }
+     * })
+    **/
+    count<T extends UserContentCountArgs>(
+      args?: Subset<T, UserContentCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], UserContentCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a UserContent.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserContentAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends UserContentAggregateArgs>(args: Subset<T, UserContentAggregateArgs>): Prisma.PrismaPromise<GetUserContentAggregateType<T>>
+
+    /**
+     * Group by UserContent.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserContentGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends UserContentGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: UserContentGroupByArgs['orderBy'] }
+        : { orderBy?: UserContentGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, UserContentGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetUserContentGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the UserContent model
+   */
+  readonly fields: UserContentFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for UserContent.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__UserContentClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    profile<T extends UserProfileDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserProfileDefaultArgs<ExtArgs>>): Prisma__UserProfileClient<$Result.GetResult<Prisma.$UserProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    game<T extends GameDefaultArgs<ExtArgs> = {}>(args?: Subset<T, GameDefaultArgs<ExtArgs>>): Prisma__GameClient<$Result.GetResult<Prisma.$GamePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the UserContent model
+   */
+  interface UserContentFieldRefs {
+    readonly profileId: FieldRef<"UserContent", 'Int'>
+    readonly gameId: FieldRef<"UserContent", 'Int'>
+    readonly type: FieldRef<"UserContent", 'ContentType'>
+    readonly externalId: FieldRef<"UserContent", 'String'>
+    readonly savedAt: FieldRef<"UserContent", 'DateTime'>
+    readonly lastViewedAt: FieldRef<"UserContent", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * UserContent findUnique
+   */
+  export type UserContentFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserContent
+     */
+    select?: UserContentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserContent
+     */
+    omit?: UserContentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserContentInclude<ExtArgs> | null
+    /**
+     * Filter, which UserContent to fetch.
+     */
+    where: UserContentWhereUniqueInput
+  }
+
+  /**
+   * UserContent findUniqueOrThrow
+   */
+  export type UserContentFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserContent
+     */
+    select?: UserContentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserContent
+     */
+    omit?: UserContentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserContentInclude<ExtArgs> | null
+    /**
+     * Filter, which UserContent to fetch.
+     */
+    where: UserContentWhereUniqueInput
+  }
+
+  /**
+   * UserContent findFirst
+   */
+  export type UserContentFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserContent
+     */
+    select?: UserContentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserContent
+     */
+    omit?: UserContentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserContentInclude<ExtArgs> | null
+    /**
+     * Filter, which UserContent to fetch.
+     */
+    where?: UserContentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UserContents to fetch.
+     */
+    orderBy?: UserContentOrderByWithRelationInput | UserContentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for UserContents.
+     */
+    cursor?: UserContentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UserContents from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UserContents.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of UserContents.
+     */
+    distinct?: UserContentScalarFieldEnum | UserContentScalarFieldEnum[]
+  }
+
+  /**
+   * UserContent findFirstOrThrow
+   */
+  export type UserContentFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserContent
+     */
+    select?: UserContentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserContent
+     */
+    omit?: UserContentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserContentInclude<ExtArgs> | null
+    /**
+     * Filter, which UserContent to fetch.
+     */
+    where?: UserContentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UserContents to fetch.
+     */
+    orderBy?: UserContentOrderByWithRelationInput | UserContentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for UserContents.
+     */
+    cursor?: UserContentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UserContents from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UserContents.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of UserContents.
+     */
+    distinct?: UserContentScalarFieldEnum | UserContentScalarFieldEnum[]
+  }
+
+  /**
+   * UserContent findMany
+   */
+  export type UserContentFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserContent
+     */
+    select?: UserContentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserContent
+     */
+    omit?: UserContentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserContentInclude<ExtArgs> | null
+    /**
+     * Filter, which UserContents to fetch.
+     */
+    where?: UserContentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UserContents to fetch.
+     */
+    orderBy?: UserContentOrderByWithRelationInput | UserContentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing UserContents.
+     */
+    cursor?: UserContentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UserContents from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UserContents.
+     */
+    skip?: number
+    distinct?: UserContentScalarFieldEnum | UserContentScalarFieldEnum[]
+  }
+
+  /**
+   * UserContent create
+   */
+  export type UserContentCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserContent
+     */
+    select?: UserContentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserContent
+     */
+    omit?: UserContentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserContentInclude<ExtArgs> | null
+    /**
+     * The data needed to create a UserContent.
+     */
+    data: XOR<UserContentCreateInput, UserContentUncheckedCreateInput>
+  }
+
+  /**
+   * UserContent createMany
+   */
+  export type UserContentCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many UserContents.
+     */
+    data: UserContentCreateManyInput | UserContentCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * UserContent createManyAndReturn
+   */
+  export type UserContentCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserContent
+     */
+    select?: UserContentSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserContent
+     */
+    omit?: UserContentOmit<ExtArgs> | null
+    /**
+     * The data used to create many UserContents.
+     */
+    data: UserContentCreateManyInput | UserContentCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserContentIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * UserContent update
+   */
+  export type UserContentUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserContent
+     */
+    select?: UserContentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserContent
+     */
+    omit?: UserContentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserContentInclude<ExtArgs> | null
+    /**
+     * The data needed to update a UserContent.
+     */
+    data: XOR<UserContentUpdateInput, UserContentUncheckedUpdateInput>
+    /**
+     * Choose, which UserContent to update.
+     */
+    where: UserContentWhereUniqueInput
+  }
+
+  /**
+   * UserContent updateMany
+   */
+  export type UserContentUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update UserContents.
+     */
+    data: XOR<UserContentUpdateManyMutationInput, UserContentUncheckedUpdateManyInput>
+    /**
+     * Filter which UserContents to update
+     */
+    where?: UserContentWhereInput
+    /**
+     * Limit how many UserContents to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * UserContent updateManyAndReturn
+   */
+  export type UserContentUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserContent
+     */
+    select?: UserContentSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserContent
+     */
+    omit?: UserContentOmit<ExtArgs> | null
+    /**
+     * The data used to update UserContents.
+     */
+    data: XOR<UserContentUpdateManyMutationInput, UserContentUncheckedUpdateManyInput>
+    /**
+     * Filter which UserContents to update
+     */
+    where?: UserContentWhereInput
+    /**
+     * Limit how many UserContents to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserContentIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * UserContent upsert
+   */
+  export type UserContentUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserContent
+     */
+    select?: UserContentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserContent
+     */
+    omit?: UserContentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserContentInclude<ExtArgs> | null
+    /**
+     * The filter to search for the UserContent to update in case it exists.
+     */
+    where: UserContentWhereUniqueInput
+    /**
+     * In case the UserContent found by the `where` argument doesn't exist, create a new UserContent with this data.
+     */
+    create: XOR<UserContentCreateInput, UserContentUncheckedCreateInput>
+    /**
+     * In case the UserContent was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<UserContentUpdateInput, UserContentUncheckedUpdateInput>
+  }
+
+  /**
+   * UserContent delete
+   */
+  export type UserContentDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserContent
+     */
+    select?: UserContentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserContent
+     */
+    omit?: UserContentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserContentInclude<ExtArgs> | null
+    /**
+     * Filter which UserContent to delete.
+     */
+    where: UserContentWhereUniqueInput
+  }
+
+  /**
+   * UserContent deleteMany
+   */
+  export type UserContentDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which UserContents to delete
+     */
+    where?: UserContentWhereInput
+    /**
+     * Limit how many UserContents to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * UserContent without action
+   */
+  export type UserContentDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserContent
+     */
+    select?: UserContentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserContent
+     */
+    omit?: UserContentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserContentInclude<ExtArgs> | null
   }
 
 
@@ -5458,8 +7906,8 @@ export namespace Prisma {
     screenshots?: boolean | Game$screenshotsArgs<ExtArgs>
     genres?: boolean | Game$genresArgs<ExtArgs>
     platforms?: boolean | Game$platformsArgs<ExtArgs>
-    savedByUsers?: boolean | Game$savedByUsersArgs<ExtArgs>
-    completedByUsers?: boolean | Game$completedByUsersArgs<ExtArgs>
+    userGames?: boolean | Game$userGamesArgs<ExtArgs>
+    userContent?: boolean | Game$userContentArgs<ExtArgs>
     _count?: boolean | GameCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["game"]>
 
@@ -5532,8 +7980,8 @@ export namespace Prisma {
     screenshots?: boolean | Game$screenshotsArgs<ExtArgs>
     genres?: boolean | Game$genresArgs<ExtArgs>
     platforms?: boolean | Game$platformsArgs<ExtArgs>
-    savedByUsers?: boolean | Game$savedByUsersArgs<ExtArgs>
-    completedByUsers?: boolean | Game$completedByUsersArgs<ExtArgs>
+    userGames?: boolean | Game$userGamesArgs<ExtArgs>
+    userContent?: boolean | Game$userContentArgs<ExtArgs>
     _count?: boolean | GameCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type GameIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -5554,8 +8002,8 @@ export namespace Prisma {
       screenshots: Prisma.$ScreenshotPayload<ExtArgs>[]
       genres: Prisma.$GenrePayload<ExtArgs>[]
       platforms: Prisma.$PlatformPayload<ExtArgs>[]
-      savedByUsers: Prisma.$UserProfilePayload<ExtArgs>[]
-      completedByUsers: Prisma.$UserProfilePayload<ExtArgs>[]
+      userGames: Prisma.$UserGamePayload<ExtArgs>[]
+      userContent: Prisma.$UserContentPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: number
@@ -5974,8 +8422,8 @@ export namespace Prisma {
     screenshots<T extends Game$screenshotsArgs<ExtArgs> = {}>(args?: Subset<T, Game$screenshotsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ScreenshotPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     genres<T extends Game$genresArgs<ExtArgs> = {}>(args?: Subset<T, Game$genresArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GenrePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     platforms<T extends Game$platformsArgs<ExtArgs> = {}>(args?: Subset<T, Game$platformsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PlatformPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-    savedByUsers<T extends Game$savedByUsersArgs<ExtArgs> = {}>(args?: Subset<T, Game$savedByUsersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserProfilePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-    completedByUsers<T extends Game$completedByUsersArgs<ExtArgs> = {}>(args?: Subset<T, Game$completedByUsersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserProfilePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    userGames<T extends Game$userGamesArgs<ExtArgs> = {}>(args?: Subset<T, Game$userGamesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserGamePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    userContent<T extends Game$userContentArgs<ExtArgs> = {}>(args?: Subset<T, Game$userContentArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserContentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -6551,51 +8999,51 @@ export namespace Prisma {
   }
 
   /**
-   * Game.savedByUsers
+   * Game.userGames
    */
-  export type Game$savedByUsersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type Game$userGamesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the UserProfile
+     * Select specific fields to fetch from the UserGame
      */
-    select?: UserProfileSelect<ExtArgs> | null
+    select?: UserGameSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the UserProfile
+     * Omit specific fields from the UserGame
      */
-    omit?: UserProfileOmit<ExtArgs> | null
+    omit?: UserGameOmit<ExtArgs> | null
     /**
      * Choose, which related nodes to fetch as well
      */
-    include?: UserProfileInclude<ExtArgs> | null
-    where?: UserProfileWhereInput
-    orderBy?: UserProfileOrderByWithRelationInput | UserProfileOrderByWithRelationInput[]
-    cursor?: UserProfileWhereUniqueInput
+    include?: UserGameInclude<ExtArgs> | null
+    where?: UserGameWhereInput
+    orderBy?: UserGameOrderByWithRelationInput | UserGameOrderByWithRelationInput[]
+    cursor?: UserGameWhereUniqueInput
     take?: number
     skip?: number
-    distinct?: UserProfileScalarFieldEnum | UserProfileScalarFieldEnum[]
+    distinct?: UserGameScalarFieldEnum | UserGameScalarFieldEnum[]
   }
 
   /**
-   * Game.completedByUsers
+   * Game.userContent
    */
-  export type Game$completedByUsersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type Game$userContentArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the UserProfile
+     * Select specific fields to fetch from the UserContent
      */
-    select?: UserProfileSelect<ExtArgs> | null
+    select?: UserContentSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the UserProfile
+     * Omit specific fields from the UserContent
      */
-    omit?: UserProfileOmit<ExtArgs> | null
+    omit?: UserContentOmit<ExtArgs> | null
     /**
      * Choose, which related nodes to fetch as well
      */
-    include?: UserProfileInclude<ExtArgs> | null
-    where?: UserProfileWhereInput
-    orderBy?: UserProfileOrderByWithRelationInput | UserProfileOrderByWithRelationInput[]
-    cursor?: UserProfileWhereUniqueInput
+    include?: UserContentInclude<ExtArgs> | null
+    where?: UserContentWhereInput
+    orderBy?: UserContentOrderByWithRelationInput | UserContentOrderByWithRelationInput[]
+    cursor?: UserContentWhereUniqueInput
     take?: number
     skip?: number
-    distinct?: UserProfileScalarFieldEnum | UserProfileScalarFieldEnum[]
+    distinct?: UserContentScalarFieldEnum | UserContentScalarFieldEnum[]
   }
 
   /**
@@ -13345,6 +15793,31 @@ export namespace Prisma {
   export type UserProfileScalarFieldEnum = (typeof UserProfileScalarFieldEnum)[keyof typeof UserProfileScalarFieldEnum]
 
 
+  export const UserGameScalarFieldEnum: {
+    profileId: 'profileId',
+    gameId: 'gameId',
+    isSaved: 'isSaved',
+    isPlaying: 'isPlaying',
+    isCompleted: 'isCompleted',
+    inCollection: 'inCollection',
+    lastViewedAt: 'lastViewedAt'
+  };
+
+  export type UserGameScalarFieldEnum = (typeof UserGameScalarFieldEnum)[keyof typeof UserGameScalarFieldEnum]
+
+
+  export const UserContentScalarFieldEnum: {
+    profileId: 'profileId',
+    gameId: 'gameId',
+    type: 'type',
+    externalId: 'externalId',
+    savedAt: 'savedAt',
+    lastViewedAt: 'lastViewedAt'
+  };
+
+  export type UserContentScalarFieldEnum = (typeof UserContentScalarFieldEnum)[keyof typeof UserContentScalarFieldEnum]
+
+
   export const GameScalarFieldEnum: {
     id: 'id',
     name: 'name',
@@ -13515,6 +15988,20 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'ContentType'
+   */
+  export type EnumContentTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ContentType'>
+    
+
+
+  /**
+   * Reference to a field of type 'ContentType[]'
+   */
+  export type ListEnumContentTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ContentType[]'>
+    
+
+
+  /**
    * Reference to a field of type 'Float'
    */
   export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -13652,16 +16139,16 @@ export namespace Prisma {
     id?: IntFilter<"UserProfile"> | number
     userId?: IntFilter<"UserProfile"> | number
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
-    savedGames?: GameListRelationFilter
-    completedGames?: GameListRelationFilter
+    games?: UserGameListRelationFilter
+    content?: UserContentListRelationFilter
   }
 
   export type UserProfileOrderByWithRelationInput = {
     id?: SortOrder
     userId?: SortOrder
     user?: UserOrderByWithRelationInput
-    savedGames?: GameOrderByRelationAggregateInput
-    completedGames?: GameOrderByRelationAggregateInput
+    games?: UserGameOrderByRelationAggregateInput
+    content?: UserContentOrderByRelationAggregateInput
   }
 
   export type UserProfileWhereUniqueInput = Prisma.AtLeast<{
@@ -13671,8 +16158,8 @@ export namespace Prisma {
     OR?: UserProfileWhereInput[]
     NOT?: UserProfileWhereInput | UserProfileWhereInput[]
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
-    savedGames?: GameListRelationFilter
-    completedGames?: GameListRelationFilter
+    games?: UserGameListRelationFilter
+    content?: UserContentListRelationFilter
   }, "id" | "userId">
 
   export type UserProfileOrderByWithAggregationInput = {
@@ -13691,6 +16178,143 @@ export namespace Prisma {
     NOT?: UserProfileScalarWhereWithAggregatesInput | UserProfileScalarWhereWithAggregatesInput[]
     id?: IntWithAggregatesFilter<"UserProfile"> | number
     userId?: IntWithAggregatesFilter<"UserProfile"> | number
+  }
+
+  export type UserGameWhereInput = {
+    AND?: UserGameWhereInput | UserGameWhereInput[]
+    OR?: UserGameWhereInput[]
+    NOT?: UserGameWhereInput | UserGameWhereInput[]
+    profileId?: IntFilter<"UserGame"> | number
+    gameId?: IntFilter<"UserGame"> | number
+    isSaved?: BoolFilter<"UserGame"> | boolean
+    isPlaying?: BoolFilter<"UserGame"> | boolean
+    isCompleted?: BoolFilter<"UserGame"> | boolean
+    inCollection?: BoolFilter<"UserGame"> | boolean
+    lastViewedAt?: DateTimeNullableFilter<"UserGame"> | Date | string | null
+    profile?: XOR<UserProfileScalarRelationFilter, UserProfileWhereInput>
+    game?: XOR<GameScalarRelationFilter, GameWhereInput>
+  }
+
+  export type UserGameOrderByWithRelationInput = {
+    profileId?: SortOrder
+    gameId?: SortOrder
+    isSaved?: SortOrder
+    isPlaying?: SortOrder
+    isCompleted?: SortOrder
+    inCollection?: SortOrder
+    lastViewedAt?: SortOrderInput | SortOrder
+    profile?: UserProfileOrderByWithRelationInput
+    game?: GameOrderByWithRelationInput
+  }
+
+  export type UserGameWhereUniqueInput = Prisma.AtLeast<{
+    profileId_gameId?: UserGameProfileIdGameIdCompoundUniqueInput
+    AND?: UserGameWhereInput | UserGameWhereInput[]
+    OR?: UserGameWhereInput[]
+    NOT?: UserGameWhereInput | UserGameWhereInput[]
+    profileId?: IntFilter<"UserGame"> | number
+    gameId?: IntFilter<"UserGame"> | number
+    isSaved?: BoolFilter<"UserGame"> | boolean
+    isPlaying?: BoolFilter<"UserGame"> | boolean
+    isCompleted?: BoolFilter<"UserGame"> | boolean
+    inCollection?: BoolFilter<"UserGame"> | boolean
+    lastViewedAt?: DateTimeNullableFilter<"UserGame"> | Date | string | null
+    profile?: XOR<UserProfileScalarRelationFilter, UserProfileWhereInput>
+    game?: XOR<GameScalarRelationFilter, GameWhereInput>
+  }, "profileId_gameId">
+
+  export type UserGameOrderByWithAggregationInput = {
+    profileId?: SortOrder
+    gameId?: SortOrder
+    isSaved?: SortOrder
+    isPlaying?: SortOrder
+    isCompleted?: SortOrder
+    inCollection?: SortOrder
+    lastViewedAt?: SortOrderInput | SortOrder
+    _count?: UserGameCountOrderByAggregateInput
+    _avg?: UserGameAvgOrderByAggregateInput
+    _max?: UserGameMaxOrderByAggregateInput
+    _min?: UserGameMinOrderByAggregateInput
+    _sum?: UserGameSumOrderByAggregateInput
+  }
+
+  export type UserGameScalarWhereWithAggregatesInput = {
+    AND?: UserGameScalarWhereWithAggregatesInput | UserGameScalarWhereWithAggregatesInput[]
+    OR?: UserGameScalarWhereWithAggregatesInput[]
+    NOT?: UserGameScalarWhereWithAggregatesInput | UserGameScalarWhereWithAggregatesInput[]
+    profileId?: IntWithAggregatesFilter<"UserGame"> | number
+    gameId?: IntWithAggregatesFilter<"UserGame"> | number
+    isSaved?: BoolWithAggregatesFilter<"UserGame"> | boolean
+    isPlaying?: BoolWithAggregatesFilter<"UserGame"> | boolean
+    isCompleted?: BoolWithAggregatesFilter<"UserGame"> | boolean
+    inCollection?: BoolWithAggregatesFilter<"UserGame"> | boolean
+    lastViewedAt?: DateTimeNullableWithAggregatesFilter<"UserGame"> | Date | string | null
+  }
+
+  export type UserContentWhereInput = {
+    AND?: UserContentWhereInput | UserContentWhereInput[]
+    OR?: UserContentWhereInput[]
+    NOT?: UserContentWhereInput | UserContentWhereInput[]
+    profileId?: IntFilter<"UserContent"> | number
+    gameId?: IntFilter<"UserContent"> | number
+    type?: EnumContentTypeFilter<"UserContent"> | $Enums.ContentType
+    externalId?: StringFilter<"UserContent"> | string
+    savedAt?: DateTimeNullableFilter<"UserContent"> | Date | string | null
+    lastViewedAt?: DateTimeNullableFilter<"UserContent"> | Date | string | null
+    profile?: XOR<UserProfileScalarRelationFilter, UserProfileWhereInput>
+    game?: XOR<GameScalarRelationFilter, GameWhereInput>
+  }
+
+  export type UserContentOrderByWithRelationInput = {
+    profileId?: SortOrder
+    gameId?: SortOrder
+    type?: SortOrder
+    externalId?: SortOrder
+    savedAt?: SortOrderInput | SortOrder
+    lastViewedAt?: SortOrderInput | SortOrder
+    profile?: UserProfileOrderByWithRelationInput
+    game?: GameOrderByWithRelationInput
+  }
+
+  export type UserContentWhereUniqueInput = Prisma.AtLeast<{
+    profileId_type_externalId?: UserContentProfileIdTypeExternalIdCompoundUniqueInput
+    AND?: UserContentWhereInput | UserContentWhereInput[]
+    OR?: UserContentWhereInput[]
+    NOT?: UserContentWhereInput | UserContentWhereInput[]
+    profileId?: IntFilter<"UserContent"> | number
+    gameId?: IntFilter<"UserContent"> | number
+    type?: EnumContentTypeFilter<"UserContent"> | $Enums.ContentType
+    externalId?: StringFilter<"UserContent"> | string
+    savedAt?: DateTimeNullableFilter<"UserContent"> | Date | string | null
+    lastViewedAt?: DateTimeNullableFilter<"UserContent"> | Date | string | null
+    profile?: XOR<UserProfileScalarRelationFilter, UserProfileWhereInput>
+    game?: XOR<GameScalarRelationFilter, GameWhereInput>
+  }, "profileId_type_externalId">
+
+  export type UserContentOrderByWithAggregationInput = {
+    profileId?: SortOrder
+    gameId?: SortOrder
+    type?: SortOrder
+    externalId?: SortOrder
+    savedAt?: SortOrderInput | SortOrder
+    lastViewedAt?: SortOrderInput | SortOrder
+    _count?: UserContentCountOrderByAggregateInput
+    _avg?: UserContentAvgOrderByAggregateInput
+    _max?: UserContentMaxOrderByAggregateInput
+    _min?: UserContentMinOrderByAggregateInput
+    _sum?: UserContentSumOrderByAggregateInput
+  }
+
+  export type UserContentScalarWhereWithAggregatesInput = {
+    AND?: UserContentScalarWhereWithAggregatesInput | UserContentScalarWhereWithAggregatesInput[]
+    OR?: UserContentScalarWhereWithAggregatesInput[]
+    NOT?: UserContentScalarWhereWithAggregatesInput | UserContentScalarWhereWithAggregatesInput[]
+    profileId?: IntWithAggregatesFilter<"UserContent"> | number
+    gameId?: IntWithAggregatesFilter<"UserContent"> | number
+    type?: EnumContentTypeWithAggregatesFilter<"UserContent"> | $Enums.ContentType
+    externalId?: StringWithAggregatesFilter<"UserContent"> | string
+    savedAt?: DateTimeNullableWithAggregatesFilter<"UserContent"> | Date | string | null
+    lastViewedAt?: DateTimeNullableWithAggregatesFilter<"UserContent"> | Date | string | null
   }
 
   export type GameWhereInput = {
@@ -13719,8 +16343,8 @@ export namespace Prisma {
     screenshots?: ScreenshotListRelationFilter
     genres?: GenreListRelationFilter
     platforms?: PlatformListRelationFilter
-    savedByUsers?: UserProfileListRelationFilter
-    completedByUsers?: UserProfileListRelationFilter
+    userGames?: UserGameListRelationFilter
+    userContent?: UserContentListRelationFilter
   }
 
   export type GameOrderByWithRelationInput = {
@@ -13746,8 +16370,8 @@ export namespace Prisma {
     screenshots?: ScreenshotOrderByRelationAggregateInput
     genres?: GenreOrderByRelationAggregateInput
     platforms?: PlatformOrderByRelationAggregateInput
-    savedByUsers?: UserProfileOrderByRelationAggregateInput
-    completedByUsers?: UserProfileOrderByRelationAggregateInput
+    userGames?: UserGameOrderByRelationAggregateInput
+    userContent?: UserContentOrderByRelationAggregateInput
   }
 
   export type GameWhereUniqueInput = Prisma.AtLeast<{
@@ -13776,8 +16400,8 @@ export namespace Prisma {
     screenshots?: ScreenshotListRelationFilter
     genres?: GenreListRelationFilter
     platforms?: PlatformListRelationFilter
-    savedByUsers?: UserProfileListRelationFilter
-    completedByUsers?: UserProfileListRelationFilter
+    userGames?: UserGameListRelationFilter
+    userContent?: UserContentListRelationFilter
   }, "id" | "slug" | "igdbId">
 
   export type GameOrderByWithAggregationInput = {
@@ -14305,28 +16929,28 @@ export namespace Prisma {
 
   export type UserProfileCreateInput = {
     user: UserCreateNestedOneWithoutUserProfileInput
-    savedGames?: GameCreateNestedManyWithoutSavedByUsersInput
-    completedGames?: GameCreateNestedManyWithoutCompletedByUsersInput
+    games?: UserGameCreateNestedManyWithoutProfileInput
+    content?: UserContentCreateNestedManyWithoutProfileInput
   }
 
   export type UserProfileUncheckedCreateInput = {
     id?: number
     userId: number
-    savedGames?: GameUncheckedCreateNestedManyWithoutSavedByUsersInput
-    completedGames?: GameUncheckedCreateNestedManyWithoutCompletedByUsersInput
+    games?: UserGameUncheckedCreateNestedManyWithoutProfileInput
+    content?: UserContentUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type UserProfileUpdateInput = {
     user?: UserUpdateOneRequiredWithoutUserProfileNestedInput
-    savedGames?: GameUpdateManyWithoutSavedByUsersNestedInput
-    completedGames?: GameUpdateManyWithoutCompletedByUsersNestedInput
+    games?: UserGameUpdateManyWithoutProfileNestedInput
+    content?: UserContentUpdateManyWithoutProfileNestedInput
   }
 
   export type UserProfileUncheckedUpdateInput = {
     id?: IntFieldUpdateOperationsInput | number
     userId?: IntFieldUpdateOperationsInput | number
-    savedGames?: GameUncheckedUpdateManyWithoutSavedByUsersNestedInput
-    completedGames?: GameUncheckedUpdateManyWithoutCompletedByUsersNestedInput
+    games?: UserGameUncheckedUpdateManyWithoutProfileNestedInput
+    content?: UserContentUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type UserProfileCreateManyInput = {
@@ -14341,6 +16965,135 @@ export namespace Prisma {
   export type UserProfileUncheckedUpdateManyInput = {
     id?: IntFieldUpdateOperationsInput | number
     userId?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type UserGameCreateInput = {
+    isSaved?: boolean
+    isPlaying?: boolean
+    isCompleted?: boolean
+    inCollection?: boolean
+    lastViewedAt?: Date | string | null
+    profile: UserProfileCreateNestedOneWithoutGamesInput
+    game: GameCreateNestedOneWithoutUserGamesInput
+  }
+
+  export type UserGameUncheckedCreateInput = {
+    profileId: number
+    gameId: number
+    isSaved?: boolean
+    isPlaying?: boolean
+    isCompleted?: boolean
+    inCollection?: boolean
+    lastViewedAt?: Date | string | null
+  }
+
+  export type UserGameUpdateInput = {
+    isSaved?: BoolFieldUpdateOperationsInput | boolean
+    isPlaying?: BoolFieldUpdateOperationsInput | boolean
+    isCompleted?: BoolFieldUpdateOperationsInput | boolean
+    inCollection?: BoolFieldUpdateOperationsInput | boolean
+    lastViewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    profile?: UserProfileUpdateOneRequiredWithoutGamesNestedInput
+    game?: GameUpdateOneRequiredWithoutUserGamesNestedInput
+  }
+
+  export type UserGameUncheckedUpdateInput = {
+    profileId?: IntFieldUpdateOperationsInput | number
+    gameId?: IntFieldUpdateOperationsInput | number
+    isSaved?: BoolFieldUpdateOperationsInput | boolean
+    isPlaying?: BoolFieldUpdateOperationsInput | boolean
+    isCompleted?: BoolFieldUpdateOperationsInput | boolean
+    inCollection?: BoolFieldUpdateOperationsInput | boolean
+    lastViewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type UserGameCreateManyInput = {
+    profileId: number
+    gameId: number
+    isSaved?: boolean
+    isPlaying?: boolean
+    isCompleted?: boolean
+    inCollection?: boolean
+    lastViewedAt?: Date | string | null
+  }
+
+  export type UserGameUpdateManyMutationInput = {
+    isSaved?: BoolFieldUpdateOperationsInput | boolean
+    isPlaying?: BoolFieldUpdateOperationsInput | boolean
+    isCompleted?: BoolFieldUpdateOperationsInput | boolean
+    inCollection?: BoolFieldUpdateOperationsInput | boolean
+    lastViewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type UserGameUncheckedUpdateManyInput = {
+    profileId?: IntFieldUpdateOperationsInput | number
+    gameId?: IntFieldUpdateOperationsInput | number
+    isSaved?: BoolFieldUpdateOperationsInput | boolean
+    isPlaying?: BoolFieldUpdateOperationsInput | boolean
+    isCompleted?: BoolFieldUpdateOperationsInput | boolean
+    inCollection?: BoolFieldUpdateOperationsInput | boolean
+    lastViewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type UserContentCreateInput = {
+    type: $Enums.ContentType
+    externalId: string
+    savedAt?: Date | string | null
+    lastViewedAt?: Date | string | null
+    profile: UserProfileCreateNestedOneWithoutContentInput
+    game: GameCreateNestedOneWithoutUserContentInput
+  }
+
+  export type UserContentUncheckedCreateInput = {
+    profileId: number
+    gameId: number
+    type: $Enums.ContentType
+    externalId: string
+    savedAt?: Date | string | null
+    lastViewedAt?: Date | string | null
+  }
+
+  export type UserContentUpdateInput = {
+    type?: EnumContentTypeFieldUpdateOperationsInput | $Enums.ContentType
+    externalId?: StringFieldUpdateOperationsInput | string
+    savedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastViewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    profile?: UserProfileUpdateOneRequiredWithoutContentNestedInput
+    game?: GameUpdateOneRequiredWithoutUserContentNestedInput
+  }
+
+  export type UserContentUncheckedUpdateInput = {
+    profileId?: IntFieldUpdateOperationsInput | number
+    gameId?: IntFieldUpdateOperationsInput | number
+    type?: EnumContentTypeFieldUpdateOperationsInput | $Enums.ContentType
+    externalId?: StringFieldUpdateOperationsInput | string
+    savedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastViewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type UserContentCreateManyInput = {
+    profileId: number
+    gameId: number
+    type: $Enums.ContentType
+    externalId: string
+    savedAt?: Date | string | null
+    lastViewedAt?: Date | string | null
+  }
+
+  export type UserContentUpdateManyMutationInput = {
+    type?: EnumContentTypeFieldUpdateOperationsInput | $Enums.ContentType
+    externalId?: StringFieldUpdateOperationsInput | string
+    savedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastViewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type UserContentUncheckedUpdateManyInput = {
+    profileId?: IntFieldUpdateOperationsInput | number
+    gameId?: IntFieldUpdateOperationsInput | number
+    type?: EnumContentTypeFieldUpdateOperationsInput | $Enums.ContentType
+    externalId?: StringFieldUpdateOperationsInput | string
+    savedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastViewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type GameCreateInput = {
@@ -14363,8 +17116,8 @@ export namespace Prisma {
     screenshots?: ScreenshotCreateNestedManyWithoutGameInput
     genres?: GenreCreateNestedManyWithoutGamesInput
     platforms?: PlatformCreateNestedManyWithoutGamesInput
-    savedByUsers?: UserProfileCreateNestedManyWithoutSavedGamesInput
-    completedByUsers?: UserProfileCreateNestedManyWithoutCompletedGamesInput
+    userGames?: UserGameCreateNestedManyWithoutGameInput
+    userContent?: UserContentCreateNestedManyWithoutGameInput
   }
 
   export type GameUncheckedCreateInput = {
@@ -14388,8 +17141,8 @@ export namespace Prisma {
     screenshots?: ScreenshotUncheckedCreateNestedManyWithoutGameInput
     genres?: GenreUncheckedCreateNestedManyWithoutGamesInput
     platforms?: PlatformUncheckedCreateNestedManyWithoutGamesInput
-    savedByUsers?: UserProfileUncheckedCreateNestedManyWithoutSavedGamesInput
-    completedByUsers?: UserProfileUncheckedCreateNestedManyWithoutCompletedGamesInput
+    userGames?: UserGameUncheckedCreateNestedManyWithoutGameInput
+    userContent?: UserContentUncheckedCreateNestedManyWithoutGameInput
   }
 
   export type GameUpdateInput = {
@@ -14412,8 +17165,8 @@ export namespace Prisma {
     screenshots?: ScreenshotUpdateManyWithoutGameNestedInput
     genres?: GenreUpdateManyWithoutGamesNestedInput
     platforms?: PlatformUpdateManyWithoutGamesNestedInput
-    savedByUsers?: UserProfileUpdateManyWithoutSavedGamesNestedInput
-    completedByUsers?: UserProfileUpdateManyWithoutCompletedGamesNestedInput
+    userGames?: UserGameUpdateManyWithoutGameNestedInput
+    userContent?: UserContentUpdateManyWithoutGameNestedInput
   }
 
   export type GameUncheckedUpdateInput = {
@@ -14437,8 +17190,8 @@ export namespace Prisma {
     screenshots?: ScreenshotUncheckedUpdateManyWithoutGameNestedInput
     genres?: GenreUncheckedUpdateManyWithoutGamesNestedInput
     platforms?: PlatformUncheckedUpdateManyWithoutGamesNestedInput
-    savedByUsers?: UserProfileUncheckedUpdateManyWithoutSavedGamesNestedInput
-    completedByUsers?: UserProfileUncheckedUpdateManyWithoutCompletedGamesNestedInput
+    userGames?: UserGameUncheckedUpdateManyWithoutGameNestedInput
+    userContent?: UserContentUncheckedUpdateManyWithoutGameNestedInput
   }
 
   export type GameCreateManyInput = {
@@ -15024,13 +17777,23 @@ export namespace Prisma {
     isNot?: UserWhereInput
   }
 
-  export type GameListRelationFilter = {
-    every?: GameWhereInput
-    some?: GameWhereInput
-    none?: GameWhereInput
+  export type UserGameListRelationFilter = {
+    every?: UserGameWhereInput
+    some?: UserGameWhereInput
+    none?: UserGameWhereInput
   }
 
-  export type GameOrderByRelationAggregateInput = {
+  export type UserContentListRelationFilter = {
+    every?: UserContentWhereInput
+    some?: UserContentWhereInput
+    none?: UserContentWhereInput
+  }
+
+  export type UserGameOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type UserContentOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -15059,6 +17822,151 @@ export namespace Prisma {
     userId?: SortOrder
   }
 
+  export type DateTimeNullableFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+  }
+
+  export type UserProfileScalarRelationFilter = {
+    is?: UserProfileWhereInput
+    isNot?: UserProfileWhereInput
+  }
+
+  export type GameScalarRelationFilter = {
+    is?: GameWhereInput
+    isNot?: GameWhereInput
+  }
+
+  export type SortOrderInput = {
+    sort: SortOrder
+    nulls?: NullsOrder
+  }
+
+  export type UserGameProfileIdGameIdCompoundUniqueInput = {
+    profileId: number
+    gameId: number
+  }
+
+  export type UserGameCountOrderByAggregateInput = {
+    profileId?: SortOrder
+    gameId?: SortOrder
+    isSaved?: SortOrder
+    isPlaying?: SortOrder
+    isCompleted?: SortOrder
+    inCollection?: SortOrder
+    lastViewedAt?: SortOrder
+  }
+
+  export type UserGameAvgOrderByAggregateInput = {
+    profileId?: SortOrder
+    gameId?: SortOrder
+  }
+
+  export type UserGameMaxOrderByAggregateInput = {
+    profileId?: SortOrder
+    gameId?: SortOrder
+    isSaved?: SortOrder
+    isPlaying?: SortOrder
+    isCompleted?: SortOrder
+    inCollection?: SortOrder
+    lastViewedAt?: SortOrder
+  }
+
+  export type UserGameMinOrderByAggregateInput = {
+    profileId?: SortOrder
+    gameId?: SortOrder
+    isSaved?: SortOrder
+    isPlaying?: SortOrder
+    isCompleted?: SortOrder
+    inCollection?: SortOrder
+    lastViewedAt?: SortOrder
+  }
+
+  export type UserGameSumOrderByAggregateInput = {
+    profileId?: SortOrder
+    gameId?: SortOrder
+  }
+
+  export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedDateTimeNullableFilter<$PrismaModel>
+    _max?: NestedDateTimeNullableFilter<$PrismaModel>
+  }
+
+  export type EnumContentTypeFilter<$PrismaModel = never> = {
+    equals?: $Enums.ContentType | EnumContentTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.ContentType[] | ListEnumContentTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.ContentType[] | ListEnumContentTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumContentTypeFilter<$PrismaModel> | $Enums.ContentType
+  }
+
+  export type UserContentProfileIdTypeExternalIdCompoundUniqueInput = {
+    profileId: number
+    type: $Enums.ContentType
+    externalId: string
+  }
+
+  export type UserContentCountOrderByAggregateInput = {
+    profileId?: SortOrder
+    gameId?: SortOrder
+    type?: SortOrder
+    externalId?: SortOrder
+    savedAt?: SortOrder
+    lastViewedAt?: SortOrder
+  }
+
+  export type UserContentAvgOrderByAggregateInput = {
+    profileId?: SortOrder
+    gameId?: SortOrder
+  }
+
+  export type UserContentMaxOrderByAggregateInput = {
+    profileId?: SortOrder
+    gameId?: SortOrder
+    type?: SortOrder
+    externalId?: SortOrder
+    savedAt?: SortOrder
+    lastViewedAt?: SortOrder
+  }
+
+  export type UserContentMinOrderByAggregateInput = {
+    profileId?: SortOrder
+    gameId?: SortOrder
+    type?: SortOrder
+    externalId?: SortOrder
+    savedAt?: SortOrder
+    lastViewedAt?: SortOrder
+  }
+
+  export type UserContentSumOrderByAggregateInput = {
+    profileId?: SortOrder
+    gameId?: SortOrder
+  }
+
+  export type EnumContentTypeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.ContentType | EnumContentTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.ContentType[] | ListEnumContentTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.ContentType[] | ListEnumContentTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumContentTypeWithAggregatesFilter<$PrismaModel> | $Enums.ContentType
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumContentTypeFilter<$PrismaModel>
+    _max?: NestedEnumContentTypeFilter<$PrismaModel>
+  }
+
   export type StringNullableFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel> | null
     in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
@@ -15072,17 +17980,6 @@ export namespace Prisma {
     endsWith?: string | StringFieldRefInput<$PrismaModel>
     mode?: QueryMode
     not?: NestedStringNullableFilter<$PrismaModel> | string | null
-  }
-
-  export type DateTimeNullableFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
   }
 
   export type FloatNullableFilter<$PrismaModel = never> = {
@@ -15141,17 +18038,6 @@ export namespace Prisma {
     none?: PlatformWhereInput
   }
 
-  export type UserProfileListRelationFilter = {
-    every?: UserProfileWhereInput
-    some?: UserProfileWhereInput
-    none?: UserProfileWhereInput
-  }
-
-  export type SortOrderInput = {
-    sort: SortOrder
-    nulls?: NullsOrder
-  }
-
   export type CoverOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
@@ -15165,10 +18051,6 @@ export namespace Prisma {
   }
 
   export type PlatformOrderByRelationAggregateInput = {
-    _count?: SortOrder
-  }
-
-  export type UserProfileOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -15269,20 +18151,6 @@ export namespace Prisma {
     _max?: NestedStringNullableFilter<$PrismaModel>
   }
 
-  export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedDateTimeNullableFilter<$PrismaModel>
-    _max?: NestedDateTimeNullableFilter<$PrismaModel>
-  }
-
   export type FloatNullableWithAggregatesFilter<$PrismaModel = never> = {
     equals?: number | FloatFieldRefInput<$PrismaModel> | null
     in?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
@@ -15313,6 +18181,16 @@ export namespace Prisma {
     _sum?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedIntNullableFilter<$PrismaModel>
     _max?: NestedIntNullableFilter<$PrismaModel>
+  }
+
+  export type GameListRelationFilter = {
+    every?: GameWhereInput
+    some?: GameWhereInput
+    none?: GameWhereInput
+  }
+
+  export type GameOrderByRelationAggregateInput = {
+    _count?: SortOrder
   }
 
   export type GameRatingCountOrderByAggregateInput = {
@@ -15444,11 +18322,6 @@ export namespace Prisma {
   export type GenreSumOrderByAggregateInput = {
     id?: SortOrder
     igdbId?: SortOrder
-  }
-
-  export type GameScalarRelationFilter = {
-    is?: GameWhereInput
-    isNot?: GameWhereInput
   }
 
   export type CoverCountOrderByAggregateInput = {
@@ -15601,28 +18474,32 @@ export namespace Prisma {
     connect?: UserWhereUniqueInput
   }
 
-  export type GameCreateNestedManyWithoutSavedByUsersInput = {
-    create?: XOR<GameCreateWithoutSavedByUsersInput, GameUncheckedCreateWithoutSavedByUsersInput> | GameCreateWithoutSavedByUsersInput[] | GameUncheckedCreateWithoutSavedByUsersInput[]
-    connectOrCreate?: GameCreateOrConnectWithoutSavedByUsersInput | GameCreateOrConnectWithoutSavedByUsersInput[]
-    connect?: GameWhereUniqueInput | GameWhereUniqueInput[]
+  export type UserGameCreateNestedManyWithoutProfileInput = {
+    create?: XOR<UserGameCreateWithoutProfileInput, UserGameUncheckedCreateWithoutProfileInput> | UserGameCreateWithoutProfileInput[] | UserGameUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: UserGameCreateOrConnectWithoutProfileInput | UserGameCreateOrConnectWithoutProfileInput[]
+    createMany?: UserGameCreateManyProfileInputEnvelope
+    connect?: UserGameWhereUniqueInput | UserGameWhereUniqueInput[]
   }
 
-  export type GameCreateNestedManyWithoutCompletedByUsersInput = {
-    create?: XOR<GameCreateWithoutCompletedByUsersInput, GameUncheckedCreateWithoutCompletedByUsersInput> | GameCreateWithoutCompletedByUsersInput[] | GameUncheckedCreateWithoutCompletedByUsersInput[]
-    connectOrCreate?: GameCreateOrConnectWithoutCompletedByUsersInput | GameCreateOrConnectWithoutCompletedByUsersInput[]
-    connect?: GameWhereUniqueInput | GameWhereUniqueInput[]
+  export type UserContentCreateNestedManyWithoutProfileInput = {
+    create?: XOR<UserContentCreateWithoutProfileInput, UserContentUncheckedCreateWithoutProfileInput> | UserContentCreateWithoutProfileInput[] | UserContentUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: UserContentCreateOrConnectWithoutProfileInput | UserContentCreateOrConnectWithoutProfileInput[]
+    createMany?: UserContentCreateManyProfileInputEnvelope
+    connect?: UserContentWhereUniqueInput | UserContentWhereUniqueInput[]
   }
 
-  export type GameUncheckedCreateNestedManyWithoutSavedByUsersInput = {
-    create?: XOR<GameCreateWithoutSavedByUsersInput, GameUncheckedCreateWithoutSavedByUsersInput> | GameCreateWithoutSavedByUsersInput[] | GameUncheckedCreateWithoutSavedByUsersInput[]
-    connectOrCreate?: GameCreateOrConnectWithoutSavedByUsersInput | GameCreateOrConnectWithoutSavedByUsersInput[]
-    connect?: GameWhereUniqueInput | GameWhereUniqueInput[]
+  export type UserGameUncheckedCreateNestedManyWithoutProfileInput = {
+    create?: XOR<UserGameCreateWithoutProfileInput, UserGameUncheckedCreateWithoutProfileInput> | UserGameCreateWithoutProfileInput[] | UserGameUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: UserGameCreateOrConnectWithoutProfileInput | UserGameCreateOrConnectWithoutProfileInput[]
+    createMany?: UserGameCreateManyProfileInputEnvelope
+    connect?: UserGameWhereUniqueInput | UserGameWhereUniqueInput[]
   }
 
-  export type GameUncheckedCreateNestedManyWithoutCompletedByUsersInput = {
-    create?: XOR<GameCreateWithoutCompletedByUsersInput, GameUncheckedCreateWithoutCompletedByUsersInput> | GameCreateWithoutCompletedByUsersInput[] | GameUncheckedCreateWithoutCompletedByUsersInput[]
-    connectOrCreate?: GameCreateOrConnectWithoutCompletedByUsersInput | GameCreateOrConnectWithoutCompletedByUsersInput[]
-    connect?: GameWhereUniqueInput | GameWhereUniqueInput[]
+  export type UserContentUncheckedCreateNestedManyWithoutProfileInput = {
+    create?: XOR<UserContentCreateWithoutProfileInput, UserContentUncheckedCreateWithoutProfileInput> | UserContentCreateWithoutProfileInput[] | UserContentUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: UserContentCreateOrConnectWithoutProfileInput | UserContentCreateOrConnectWithoutProfileInput[]
+    createMany?: UserContentCreateManyProfileInputEnvelope
+    connect?: UserContentWhereUniqueInput | UserContentWhereUniqueInput[]
   }
 
   export type UserUpdateOneRequiredWithoutUserProfileNestedInput = {
@@ -15633,56 +18510,124 @@ export namespace Prisma {
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutUserProfileInput, UserUpdateWithoutUserProfileInput>, UserUncheckedUpdateWithoutUserProfileInput>
   }
 
-  export type GameUpdateManyWithoutSavedByUsersNestedInput = {
-    create?: XOR<GameCreateWithoutSavedByUsersInput, GameUncheckedCreateWithoutSavedByUsersInput> | GameCreateWithoutSavedByUsersInput[] | GameUncheckedCreateWithoutSavedByUsersInput[]
-    connectOrCreate?: GameCreateOrConnectWithoutSavedByUsersInput | GameCreateOrConnectWithoutSavedByUsersInput[]
-    upsert?: GameUpsertWithWhereUniqueWithoutSavedByUsersInput | GameUpsertWithWhereUniqueWithoutSavedByUsersInput[]
-    set?: GameWhereUniqueInput | GameWhereUniqueInput[]
-    disconnect?: GameWhereUniqueInput | GameWhereUniqueInput[]
-    delete?: GameWhereUniqueInput | GameWhereUniqueInput[]
-    connect?: GameWhereUniqueInput | GameWhereUniqueInput[]
-    update?: GameUpdateWithWhereUniqueWithoutSavedByUsersInput | GameUpdateWithWhereUniqueWithoutSavedByUsersInput[]
-    updateMany?: GameUpdateManyWithWhereWithoutSavedByUsersInput | GameUpdateManyWithWhereWithoutSavedByUsersInput[]
-    deleteMany?: GameScalarWhereInput | GameScalarWhereInput[]
+  export type UserGameUpdateManyWithoutProfileNestedInput = {
+    create?: XOR<UserGameCreateWithoutProfileInput, UserGameUncheckedCreateWithoutProfileInput> | UserGameCreateWithoutProfileInput[] | UserGameUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: UserGameCreateOrConnectWithoutProfileInput | UserGameCreateOrConnectWithoutProfileInput[]
+    upsert?: UserGameUpsertWithWhereUniqueWithoutProfileInput | UserGameUpsertWithWhereUniqueWithoutProfileInput[]
+    createMany?: UserGameCreateManyProfileInputEnvelope
+    set?: UserGameWhereUniqueInput | UserGameWhereUniqueInput[]
+    disconnect?: UserGameWhereUniqueInput | UserGameWhereUniqueInput[]
+    delete?: UserGameWhereUniqueInput | UserGameWhereUniqueInput[]
+    connect?: UserGameWhereUniqueInput | UserGameWhereUniqueInput[]
+    update?: UserGameUpdateWithWhereUniqueWithoutProfileInput | UserGameUpdateWithWhereUniqueWithoutProfileInput[]
+    updateMany?: UserGameUpdateManyWithWhereWithoutProfileInput | UserGameUpdateManyWithWhereWithoutProfileInput[]
+    deleteMany?: UserGameScalarWhereInput | UserGameScalarWhereInput[]
   }
 
-  export type GameUpdateManyWithoutCompletedByUsersNestedInput = {
-    create?: XOR<GameCreateWithoutCompletedByUsersInput, GameUncheckedCreateWithoutCompletedByUsersInput> | GameCreateWithoutCompletedByUsersInput[] | GameUncheckedCreateWithoutCompletedByUsersInput[]
-    connectOrCreate?: GameCreateOrConnectWithoutCompletedByUsersInput | GameCreateOrConnectWithoutCompletedByUsersInput[]
-    upsert?: GameUpsertWithWhereUniqueWithoutCompletedByUsersInput | GameUpsertWithWhereUniqueWithoutCompletedByUsersInput[]
-    set?: GameWhereUniqueInput | GameWhereUniqueInput[]
-    disconnect?: GameWhereUniqueInput | GameWhereUniqueInput[]
-    delete?: GameWhereUniqueInput | GameWhereUniqueInput[]
-    connect?: GameWhereUniqueInput | GameWhereUniqueInput[]
-    update?: GameUpdateWithWhereUniqueWithoutCompletedByUsersInput | GameUpdateWithWhereUniqueWithoutCompletedByUsersInput[]
-    updateMany?: GameUpdateManyWithWhereWithoutCompletedByUsersInput | GameUpdateManyWithWhereWithoutCompletedByUsersInput[]
-    deleteMany?: GameScalarWhereInput | GameScalarWhereInput[]
+  export type UserContentUpdateManyWithoutProfileNestedInput = {
+    create?: XOR<UserContentCreateWithoutProfileInput, UserContentUncheckedCreateWithoutProfileInput> | UserContentCreateWithoutProfileInput[] | UserContentUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: UserContentCreateOrConnectWithoutProfileInput | UserContentCreateOrConnectWithoutProfileInput[]
+    upsert?: UserContentUpsertWithWhereUniqueWithoutProfileInput | UserContentUpsertWithWhereUniqueWithoutProfileInput[]
+    createMany?: UserContentCreateManyProfileInputEnvelope
+    set?: UserContentWhereUniqueInput | UserContentWhereUniqueInput[]
+    disconnect?: UserContentWhereUniqueInput | UserContentWhereUniqueInput[]
+    delete?: UserContentWhereUniqueInput | UserContentWhereUniqueInput[]
+    connect?: UserContentWhereUniqueInput | UserContentWhereUniqueInput[]
+    update?: UserContentUpdateWithWhereUniqueWithoutProfileInput | UserContentUpdateWithWhereUniqueWithoutProfileInput[]
+    updateMany?: UserContentUpdateManyWithWhereWithoutProfileInput | UserContentUpdateManyWithWhereWithoutProfileInput[]
+    deleteMany?: UserContentScalarWhereInput | UserContentScalarWhereInput[]
   }
 
-  export type GameUncheckedUpdateManyWithoutSavedByUsersNestedInput = {
-    create?: XOR<GameCreateWithoutSavedByUsersInput, GameUncheckedCreateWithoutSavedByUsersInput> | GameCreateWithoutSavedByUsersInput[] | GameUncheckedCreateWithoutSavedByUsersInput[]
-    connectOrCreate?: GameCreateOrConnectWithoutSavedByUsersInput | GameCreateOrConnectWithoutSavedByUsersInput[]
-    upsert?: GameUpsertWithWhereUniqueWithoutSavedByUsersInput | GameUpsertWithWhereUniqueWithoutSavedByUsersInput[]
-    set?: GameWhereUniqueInput | GameWhereUniqueInput[]
-    disconnect?: GameWhereUniqueInput | GameWhereUniqueInput[]
-    delete?: GameWhereUniqueInput | GameWhereUniqueInput[]
-    connect?: GameWhereUniqueInput | GameWhereUniqueInput[]
-    update?: GameUpdateWithWhereUniqueWithoutSavedByUsersInput | GameUpdateWithWhereUniqueWithoutSavedByUsersInput[]
-    updateMany?: GameUpdateManyWithWhereWithoutSavedByUsersInput | GameUpdateManyWithWhereWithoutSavedByUsersInput[]
-    deleteMany?: GameScalarWhereInput | GameScalarWhereInput[]
+  export type UserGameUncheckedUpdateManyWithoutProfileNestedInput = {
+    create?: XOR<UserGameCreateWithoutProfileInput, UserGameUncheckedCreateWithoutProfileInput> | UserGameCreateWithoutProfileInput[] | UserGameUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: UserGameCreateOrConnectWithoutProfileInput | UserGameCreateOrConnectWithoutProfileInput[]
+    upsert?: UserGameUpsertWithWhereUniqueWithoutProfileInput | UserGameUpsertWithWhereUniqueWithoutProfileInput[]
+    createMany?: UserGameCreateManyProfileInputEnvelope
+    set?: UserGameWhereUniqueInput | UserGameWhereUniqueInput[]
+    disconnect?: UserGameWhereUniqueInput | UserGameWhereUniqueInput[]
+    delete?: UserGameWhereUniqueInput | UserGameWhereUniqueInput[]
+    connect?: UserGameWhereUniqueInput | UserGameWhereUniqueInput[]
+    update?: UserGameUpdateWithWhereUniqueWithoutProfileInput | UserGameUpdateWithWhereUniqueWithoutProfileInput[]
+    updateMany?: UserGameUpdateManyWithWhereWithoutProfileInput | UserGameUpdateManyWithWhereWithoutProfileInput[]
+    deleteMany?: UserGameScalarWhereInput | UserGameScalarWhereInput[]
   }
 
-  export type GameUncheckedUpdateManyWithoutCompletedByUsersNestedInput = {
-    create?: XOR<GameCreateWithoutCompletedByUsersInput, GameUncheckedCreateWithoutCompletedByUsersInput> | GameCreateWithoutCompletedByUsersInput[] | GameUncheckedCreateWithoutCompletedByUsersInput[]
-    connectOrCreate?: GameCreateOrConnectWithoutCompletedByUsersInput | GameCreateOrConnectWithoutCompletedByUsersInput[]
-    upsert?: GameUpsertWithWhereUniqueWithoutCompletedByUsersInput | GameUpsertWithWhereUniqueWithoutCompletedByUsersInput[]
-    set?: GameWhereUniqueInput | GameWhereUniqueInput[]
-    disconnect?: GameWhereUniqueInput | GameWhereUniqueInput[]
-    delete?: GameWhereUniqueInput | GameWhereUniqueInput[]
-    connect?: GameWhereUniqueInput | GameWhereUniqueInput[]
-    update?: GameUpdateWithWhereUniqueWithoutCompletedByUsersInput | GameUpdateWithWhereUniqueWithoutCompletedByUsersInput[]
-    updateMany?: GameUpdateManyWithWhereWithoutCompletedByUsersInput | GameUpdateManyWithWhereWithoutCompletedByUsersInput[]
-    deleteMany?: GameScalarWhereInput | GameScalarWhereInput[]
+  export type UserContentUncheckedUpdateManyWithoutProfileNestedInput = {
+    create?: XOR<UserContentCreateWithoutProfileInput, UserContentUncheckedCreateWithoutProfileInput> | UserContentCreateWithoutProfileInput[] | UserContentUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: UserContentCreateOrConnectWithoutProfileInput | UserContentCreateOrConnectWithoutProfileInput[]
+    upsert?: UserContentUpsertWithWhereUniqueWithoutProfileInput | UserContentUpsertWithWhereUniqueWithoutProfileInput[]
+    createMany?: UserContentCreateManyProfileInputEnvelope
+    set?: UserContentWhereUniqueInput | UserContentWhereUniqueInput[]
+    disconnect?: UserContentWhereUniqueInput | UserContentWhereUniqueInput[]
+    delete?: UserContentWhereUniqueInput | UserContentWhereUniqueInput[]
+    connect?: UserContentWhereUniqueInput | UserContentWhereUniqueInput[]
+    update?: UserContentUpdateWithWhereUniqueWithoutProfileInput | UserContentUpdateWithWhereUniqueWithoutProfileInput[]
+    updateMany?: UserContentUpdateManyWithWhereWithoutProfileInput | UserContentUpdateManyWithWhereWithoutProfileInput[]
+    deleteMany?: UserContentScalarWhereInput | UserContentScalarWhereInput[]
+  }
+
+  export type UserProfileCreateNestedOneWithoutGamesInput = {
+    create?: XOR<UserProfileCreateWithoutGamesInput, UserProfileUncheckedCreateWithoutGamesInput>
+    connectOrCreate?: UserProfileCreateOrConnectWithoutGamesInput
+    connect?: UserProfileWhereUniqueInput
+  }
+
+  export type GameCreateNestedOneWithoutUserGamesInput = {
+    create?: XOR<GameCreateWithoutUserGamesInput, GameUncheckedCreateWithoutUserGamesInput>
+    connectOrCreate?: GameCreateOrConnectWithoutUserGamesInput
+    connect?: GameWhereUniqueInput
+  }
+
+  export type NullableDateTimeFieldUpdateOperationsInput = {
+    set?: Date | string | null
+  }
+
+  export type UserProfileUpdateOneRequiredWithoutGamesNestedInput = {
+    create?: XOR<UserProfileCreateWithoutGamesInput, UserProfileUncheckedCreateWithoutGamesInput>
+    connectOrCreate?: UserProfileCreateOrConnectWithoutGamesInput
+    upsert?: UserProfileUpsertWithoutGamesInput
+    connect?: UserProfileWhereUniqueInput
+    update?: XOR<XOR<UserProfileUpdateToOneWithWhereWithoutGamesInput, UserProfileUpdateWithoutGamesInput>, UserProfileUncheckedUpdateWithoutGamesInput>
+  }
+
+  export type GameUpdateOneRequiredWithoutUserGamesNestedInput = {
+    create?: XOR<GameCreateWithoutUserGamesInput, GameUncheckedCreateWithoutUserGamesInput>
+    connectOrCreate?: GameCreateOrConnectWithoutUserGamesInput
+    upsert?: GameUpsertWithoutUserGamesInput
+    connect?: GameWhereUniqueInput
+    update?: XOR<XOR<GameUpdateToOneWithWhereWithoutUserGamesInput, GameUpdateWithoutUserGamesInput>, GameUncheckedUpdateWithoutUserGamesInput>
+  }
+
+  export type UserProfileCreateNestedOneWithoutContentInput = {
+    create?: XOR<UserProfileCreateWithoutContentInput, UserProfileUncheckedCreateWithoutContentInput>
+    connectOrCreate?: UserProfileCreateOrConnectWithoutContentInput
+    connect?: UserProfileWhereUniqueInput
+  }
+
+  export type GameCreateNestedOneWithoutUserContentInput = {
+    create?: XOR<GameCreateWithoutUserContentInput, GameUncheckedCreateWithoutUserContentInput>
+    connectOrCreate?: GameCreateOrConnectWithoutUserContentInput
+    connect?: GameWhereUniqueInput
+  }
+
+  export type EnumContentTypeFieldUpdateOperationsInput = {
+    set?: $Enums.ContentType
+  }
+
+  export type UserProfileUpdateOneRequiredWithoutContentNestedInput = {
+    create?: XOR<UserProfileCreateWithoutContentInput, UserProfileUncheckedCreateWithoutContentInput>
+    connectOrCreate?: UserProfileCreateOrConnectWithoutContentInput
+    upsert?: UserProfileUpsertWithoutContentInput
+    connect?: UserProfileWhereUniqueInput
+    update?: XOR<XOR<UserProfileUpdateToOneWithWhereWithoutContentInput, UserProfileUpdateWithoutContentInput>, UserProfileUncheckedUpdateWithoutContentInput>
+  }
+
+  export type GameUpdateOneRequiredWithoutUserContentNestedInput = {
+    create?: XOR<GameCreateWithoutUserContentInput, GameUncheckedCreateWithoutUserContentInput>
+    connectOrCreate?: GameCreateOrConnectWithoutUserContentInput
+    upsert?: GameUpsertWithoutUserContentInput
+    connect?: GameWhereUniqueInput
+    update?: XOR<XOR<GameUpdateToOneWithWhereWithoutUserContentInput, GameUpdateWithoutUserContentInput>, GameUncheckedUpdateWithoutUserContentInput>
   }
 
   export type CoverCreateNestedManyWithoutGameInput = {
@@ -15723,16 +18668,18 @@ export namespace Prisma {
     connect?: PlatformWhereUniqueInput | PlatformWhereUniqueInput[]
   }
 
-  export type UserProfileCreateNestedManyWithoutSavedGamesInput = {
-    create?: XOR<UserProfileCreateWithoutSavedGamesInput, UserProfileUncheckedCreateWithoutSavedGamesInput> | UserProfileCreateWithoutSavedGamesInput[] | UserProfileUncheckedCreateWithoutSavedGamesInput[]
-    connectOrCreate?: UserProfileCreateOrConnectWithoutSavedGamesInput | UserProfileCreateOrConnectWithoutSavedGamesInput[]
-    connect?: UserProfileWhereUniqueInput | UserProfileWhereUniqueInput[]
+  export type UserGameCreateNestedManyWithoutGameInput = {
+    create?: XOR<UserGameCreateWithoutGameInput, UserGameUncheckedCreateWithoutGameInput> | UserGameCreateWithoutGameInput[] | UserGameUncheckedCreateWithoutGameInput[]
+    connectOrCreate?: UserGameCreateOrConnectWithoutGameInput | UserGameCreateOrConnectWithoutGameInput[]
+    createMany?: UserGameCreateManyGameInputEnvelope
+    connect?: UserGameWhereUniqueInput | UserGameWhereUniqueInput[]
   }
 
-  export type UserProfileCreateNestedManyWithoutCompletedGamesInput = {
-    create?: XOR<UserProfileCreateWithoutCompletedGamesInput, UserProfileUncheckedCreateWithoutCompletedGamesInput> | UserProfileCreateWithoutCompletedGamesInput[] | UserProfileUncheckedCreateWithoutCompletedGamesInput[]
-    connectOrCreate?: UserProfileCreateOrConnectWithoutCompletedGamesInput | UserProfileCreateOrConnectWithoutCompletedGamesInput[]
-    connect?: UserProfileWhereUniqueInput | UserProfileWhereUniqueInput[]
+  export type UserContentCreateNestedManyWithoutGameInput = {
+    create?: XOR<UserContentCreateWithoutGameInput, UserContentUncheckedCreateWithoutGameInput> | UserContentCreateWithoutGameInput[] | UserContentUncheckedCreateWithoutGameInput[]
+    connectOrCreate?: UserContentCreateOrConnectWithoutGameInput | UserContentCreateOrConnectWithoutGameInput[]
+    createMany?: UserContentCreateManyGameInputEnvelope
+    connect?: UserContentWhereUniqueInput | UserContentWhereUniqueInput[]
   }
 
   export type CoverUncheckedCreateNestedManyWithoutGameInput = {
@@ -15761,24 +18708,22 @@ export namespace Prisma {
     connect?: PlatformWhereUniqueInput | PlatformWhereUniqueInput[]
   }
 
-  export type UserProfileUncheckedCreateNestedManyWithoutSavedGamesInput = {
-    create?: XOR<UserProfileCreateWithoutSavedGamesInput, UserProfileUncheckedCreateWithoutSavedGamesInput> | UserProfileCreateWithoutSavedGamesInput[] | UserProfileUncheckedCreateWithoutSavedGamesInput[]
-    connectOrCreate?: UserProfileCreateOrConnectWithoutSavedGamesInput | UserProfileCreateOrConnectWithoutSavedGamesInput[]
-    connect?: UserProfileWhereUniqueInput | UserProfileWhereUniqueInput[]
+  export type UserGameUncheckedCreateNestedManyWithoutGameInput = {
+    create?: XOR<UserGameCreateWithoutGameInput, UserGameUncheckedCreateWithoutGameInput> | UserGameCreateWithoutGameInput[] | UserGameUncheckedCreateWithoutGameInput[]
+    connectOrCreate?: UserGameCreateOrConnectWithoutGameInput | UserGameCreateOrConnectWithoutGameInput[]
+    createMany?: UserGameCreateManyGameInputEnvelope
+    connect?: UserGameWhereUniqueInput | UserGameWhereUniqueInput[]
   }
 
-  export type UserProfileUncheckedCreateNestedManyWithoutCompletedGamesInput = {
-    create?: XOR<UserProfileCreateWithoutCompletedGamesInput, UserProfileUncheckedCreateWithoutCompletedGamesInput> | UserProfileCreateWithoutCompletedGamesInput[] | UserProfileUncheckedCreateWithoutCompletedGamesInput[]
-    connectOrCreate?: UserProfileCreateOrConnectWithoutCompletedGamesInput | UserProfileCreateOrConnectWithoutCompletedGamesInput[]
-    connect?: UserProfileWhereUniqueInput | UserProfileWhereUniqueInput[]
+  export type UserContentUncheckedCreateNestedManyWithoutGameInput = {
+    create?: XOR<UserContentCreateWithoutGameInput, UserContentUncheckedCreateWithoutGameInput> | UserContentCreateWithoutGameInput[] | UserContentUncheckedCreateWithoutGameInput[]
+    connectOrCreate?: UserContentCreateOrConnectWithoutGameInput | UserContentCreateOrConnectWithoutGameInput[]
+    createMany?: UserContentCreateManyGameInputEnvelope
+    connect?: UserContentWhereUniqueInput | UserContentWhereUniqueInput[]
   }
 
   export type NullableStringFieldUpdateOperationsInput = {
     set?: string | null
-  }
-
-  export type NullableDateTimeFieldUpdateOperationsInput = {
-    set?: Date | string | null
   }
 
   export type NullableFloatFieldUpdateOperationsInput = {
@@ -15871,30 +18816,32 @@ export namespace Prisma {
     deleteMany?: PlatformScalarWhereInput | PlatformScalarWhereInput[]
   }
 
-  export type UserProfileUpdateManyWithoutSavedGamesNestedInput = {
-    create?: XOR<UserProfileCreateWithoutSavedGamesInput, UserProfileUncheckedCreateWithoutSavedGamesInput> | UserProfileCreateWithoutSavedGamesInput[] | UserProfileUncheckedCreateWithoutSavedGamesInput[]
-    connectOrCreate?: UserProfileCreateOrConnectWithoutSavedGamesInput | UserProfileCreateOrConnectWithoutSavedGamesInput[]
-    upsert?: UserProfileUpsertWithWhereUniqueWithoutSavedGamesInput | UserProfileUpsertWithWhereUniqueWithoutSavedGamesInput[]
-    set?: UserProfileWhereUniqueInput | UserProfileWhereUniqueInput[]
-    disconnect?: UserProfileWhereUniqueInput | UserProfileWhereUniqueInput[]
-    delete?: UserProfileWhereUniqueInput | UserProfileWhereUniqueInput[]
-    connect?: UserProfileWhereUniqueInput | UserProfileWhereUniqueInput[]
-    update?: UserProfileUpdateWithWhereUniqueWithoutSavedGamesInput | UserProfileUpdateWithWhereUniqueWithoutSavedGamesInput[]
-    updateMany?: UserProfileUpdateManyWithWhereWithoutSavedGamesInput | UserProfileUpdateManyWithWhereWithoutSavedGamesInput[]
-    deleteMany?: UserProfileScalarWhereInput | UserProfileScalarWhereInput[]
+  export type UserGameUpdateManyWithoutGameNestedInput = {
+    create?: XOR<UserGameCreateWithoutGameInput, UserGameUncheckedCreateWithoutGameInput> | UserGameCreateWithoutGameInput[] | UserGameUncheckedCreateWithoutGameInput[]
+    connectOrCreate?: UserGameCreateOrConnectWithoutGameInput | UserGameCreateOrConnectWithoutGameInput[]
+    upsert?: UserGameUpsertWithWhereUniqueWithoutGameInput | UserGameUpsertWithWhereUniqueWithoutGameInput[]
+    createMany?: UserGameCreateManyGameInputEnvelope
+    set?: UserGameWhereUniqueInput | UserGameWhereUniqueInput[]
+    disconnect?: UserGameWhereUniqueInput | UserGameWhereUniqueInput[]
+    delete?: UserGameWhereUniqueInput | UserGameWhereUniqueInput[]
+    connect?: UserGameWhereUniqueInput | UserGameWhereUniqueInput[]
+    update?: UserGameUpdateWithWhereUniqueWithoutGameInput | UserGameUpdateWithWhereUniqueWithoutGameInput[]
+    updateMany?: UserGameUpdateManyWithWhereWithoutGameInput | UserGameUpdateManyWithWhereWithoutGameInput[]
+    deleteMany?: UserGameScalarWhereInput | UserGameScalarWhereInput[]
   }
 
-  export type UserProfileUpdateManyWithoutCompletedGamesNestedInput = {
-    create?: XOR<UserProfileCreateWithoutCompletedGamesInput, UserProfileUncheckedCreateWithoutCompletedGamesInput> | UserProfileCreateWithoutCompletedGamesInput[] | UserProfileUncheckedCreateWithoutCompletedGamesInput[]
-    connectOrCreate?: UserProfileCreateOrConnectWithoutCompletedGamesInput | UserProfileCreateOrConnectWithoutCompletedGamesInput[]
-    upsert?: UserProfileUpsertWithWhereUniqueWithoutCompletedGamesInput | UserProfileUpsertWithWhereUniqueWithoutCompletedGamesInput[]
-    set?: UserProfileWhereUniqueInput | UserProfileWhereUniqueInput[]
-    disconnect?: UserProfileWhereUniqueInput | UserProfileWhereUniqueInput[]
-    delete?: UserProfileWhereUniqueInput | UserProfileWhereUniqueInput[]
-    connect?: UserProfileWhereUniqueInput | UserProfileWhereUniqueInput[]
-    update?: UserProfileUpdateWithWhereUniqueWithoutCompletedGamesInput | UserProfileUpdateWithWhereUniqueWithoutCompletedGamesInput[]
-    updateMany?: UserProfileUpdateManyWithWhereWithoutCompletedGamesInput | UserProfileUpdateManyWithWhereWithoutCompletedGamesInput[]
-    deleteMany?: UserProfileScalarWhereInput | UserProfileScalarWhereInput[]
+  export type UserContentUpdateManyWithoutGameNestedInput = {
+    create?: XOR<UserContentCreateWithoutGameInput, UserContentUncheckedCreateWithoutGameInput> | UserContentCreateWithoutGameInput[] | UserContentUncheckedCreateWithoutGameInput[]
+    connectOrCreate?: UserContentCreateOrConnectWithoutGameInput | UserContentCreateOrConnectWithoutGameInput[]
+    upsert?: UserContentUpsertWithWhereUniqueWithoutGameInput | UserContentUpsertWithWhereUniqueWithoutGameInput[]
+    createMany?: UserContentCreateManyGameInputEnvelope
+    set?: UserContentWhereUniqueInput | UserContentWhereUniqueInput[]
+    disconnect?: UserContentWhereUniqueInput | UserContentWhereUniqueInput[]
+    delete?: UserContentWhereUniqueInput | UserContentWhereUniqueInput[]
+    connect?: UserContentWhereUniqueInput | UserContentWhereUniqueInput[]
+    update?: UserContentUpdateWithWhereUniqueWithoutGameInput | UserContentUpdateWithWhereUniqueWithoutGameInput[]
+    updateMany?: UserContentUpdateManyWithWhereWithoutGameInput | UserContentUpdateManyWithWhereWithoutGameInput[]
+    deleteMany?: UserContentScalarWhereInput | UserContentScalarWhereInput[]
   }
 
   export type CoverUncheckedUpdateManyWithoutGameNestedInput = {
@@ -15951,30 +18898,32 @@ export namespace Prisma {
     deleteMany?: PlatformScalarWhereInput | PlatformScalarWhereInput[]
   }
 
-  export type UserProfileUncheckedUpdateManyWithoutSavedGamesNestedInput = {
-    create?: XOR<UserProfileCreateWithoutSavedGamesInput, UserProfileUncheckedCreateWithoutSavedGamesInput> | UserProfileCreateWithoutSavedGamesInput[] | UserProfileUncheckedCreateWithoutSavedGamesInput[]
-    connectOrCreate?: UserProfileCreateOrConnectWithoutSavedGamesInput | UserProfileCreateOrConnectWithoutSavedGamesInput[]
-    upsert?: UserProfileUpsertWithWhereUniqueWithoutSavedGamesInput | UserProfileUpsertWithWhereUniqueWithoutSavedGamesInput[]
-    set?: UserProfileWhereUniqueInput | UserProfileWhereUniqueInput[]
-    disconnect?: UserProfileWhereUniqueInput | UserProfileWhereUniqueInput[]
-    delete?: UserProfileWhereUniqueInput | UserProfileWhereUniqueInput[]
-    connect?: UserProfileWhereUniqueInput | UserProfileWhereUniqueInput[]
-    update?: UserProfileUpdateWithWhereUniqueWithoutSavedGamesInput | UserProfileUpdateWithWhereUniqueWithoutSavedGamesInput[]
-    updateMany?: UserProfileUpdateManyWithWhereWithoutSavedGamesInput | UserProfileUpdateManyWithWhereWithoutSavedGamesInput[]
-    deleteMany?: UserProfileScalarWhereInput | UserProfileScalarWhereInput[]
+  export type UserGameUncheckedUpdateManyWithoutGameNestedInput = {
+    create?: XOR<UserGameCreateWithoutGameInput, UserGameUncheckedCreateWithoutGameInput> | UserGameCreateWithoutGameInput[] | UserGameUncheckedCreateWithoutGameInput[]
+    connectOrCreate?: UserGameCreateOrConnectWithoutGameInput | UserGameCreateOrConnectWithoutGameInput[]
+    upsert?: UserGameUpsertWithWhereUniqueWithoutGameInput | UserGameUpsertWithWhereUniqueWithoutGameInput[]
+    createMany?: UserGameCreateManyGameInputEnvelope
+    set?: UserGameWhereUniqueInput | UserGameWhereUniqueInput[]
+    disconnect?: UserGameWhereUniqueInput | UserGameWhereUniqueInput[]
+    delete?: UserGameWhereUniqueInput | UserGameWhereUniqueInput[]
+    connect?: UserGameWhereUniqueInput | UserGameWhereUniqueInput[]
+    update?: UserGameUpdateWithWhereUniqueWithoutGameInput | UserGameUpdateWithWhereUniqueWithoutGameInput[]
+    updateMany?: UserGameUpdateManyWithWhereWithoutGameInput | UserGameUpdateManyWithWhereWithoutGameInput[]
+    deleteMany?: UserGameScalarWhereInput | UserGameScalarWhereInput[]
   }
 
-  export type UserProfileUncheckedUpdateManyWithoutCompletedGamesNestedInput = {
-    create?: XOR<UserProfileCreateWithoutCompletedGamesInput, UserProfileUncheckedCreateWithoutCompletedGamesInput> | UserProfileCreateWithoutCompletedGamesInput[] | UserProfileUncheckedCreateWithoutCompletedGamesInput[]
-    connectOrCreate?: UserProfileCreateOrConnectWithoutCompletedGamesInput | UserProfileCreateOrConnectWithoutCompletedGamesInput[]
-    upsert?: UserProfileUpsertWithWhereUniqueWithoutCompletedGamesInput | UserProfileUpsertWithWhereUniqueWithoutCompletedGamesInput[]
-    set?: UserProfileWhereUniqueInput | UserProfileWhereUniqueInput[]
-    disconnect?: UserProfileWhereUniqueInput | UserProfileWhereUniqueInput[]
-    delete?: UserProfileWhereUniqueInput | UserProfileWhereUniqueInput[]
-    connect?: UserProfileWhereUniqueInput | UserProfileWhereUniqueInput[]
-    update?: UserProfileUpdateWithWhereUniqueWithoutCompletedGamesInput | UserProfileUpdateWithWhereUniqueWithoutCompletedGamesInput[]
-    updateMany?: UserProfileUpdateManyWithWhereWithoutCompletedGamesInput | UserProfileUpdateManyWithWhereWithoutCompletedGamesInput[]
-    deleteMany?: UserProfileScalarWhereInput | UserProfileScalarWhereInput[]
+  export type UserContentUncheckedUpdateManyWithoutGameNestedInput = {
+    create?: XOR<UserContentCreateWithoutGameInput, UserContentUncheckedCreateWithoutGameInput> | UserContentCreateWithoutGameInput[] | UserContentUncheckedCreateWithoutGameInput[]
+    connectOrCreate?: UserContentCreateOrConnectWithoutGameInput | UserContentCreateOrConnectWithoutGameInput[]
+    upsert?: UserContentUpsertWithWhereUniqueWithoutGameInput | UserContentUpsertWithWhereUniqueWithoutGameInput[]
+    createMany?: UserContentCreateManyGameInputEnvelope
+    set?: UserContentWhereUniqueInput | UserContentWhereUniqueInput[]
+    disconnect?: UserContentWhereUniqueInput | UserContentWhereUniqueInput[]
+    delete?: UserContentWhereUniqueInput | UserContentWhereUniqueInput[]
+    connect?: UserContentWhereUniqueInput | UserContentWhereUniqueInput[]
+    update?: UserContentUpdateWithWhereUniqueWithoutGameInput | UserContentUpdateWithWhereUniqueWithoutGameInput[]
+    updateMany?: UserContentUpdateManyWithWhereWithoutGameInput | UserContentUpdateManyWithWhereWithoutGameInput[]
+    deleteMany?: UserContentScalarWhereInput | UserContentScalarWhereInput[]
   }
 
   export type GameCreateNestedManyWithoutAgeRatingInput = {
@@ -16272,6 +19221,59 @@ export namespace Prisma {
     _max?: NestedBoolFilter<$PrismaModel>
   }
 
+  export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+  }
+
+  export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedDateTimeNullableFilter<$PrismaModel>
+    _max?: NestedDateTimeNullableFilter<$PrismaModel>
+  }
+
+  export type NestedIntNullableFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableFilter<$PrismaModel> | number | null
+  }
+
+  export type NestedEnumContentTypeFilter<$PrismaModel = never> = {
+    equals?: $Enums.ContentType | EnumContentTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.ContentType[] | ListEnumContentTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.ContentType[] | ListEnumContentTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumContentTypeFilter<$PrismaModel> | $Enums.ContentType
+  }
+
+  export type NestedEnumContentTypeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.ContentType | EnumContentTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.ContentType[] | ListEnumContentTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.ContentType[] | ListEnumContentTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumContentTypeWithAggregatesFilter<$PrismaModel> | $Enums.ContentType
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumContentTypeFilter<$PrismaModel>
+    _max?: NestedEnumContentTypeFilter<$PrismaModel>
+  }
+
   export type NestedStringNullableFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel> | null
     in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
@@ -16286,17 +19288,6 @@ export namespace Prisma {
     not?: NestedStringNullableFilter<$PrismaModel> | string | null
   }
 
-  export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
-  }
-
   export type NestedFloatNullableFilter<$PrismaModel = never> = {
     equals?: number | FloatFieldRefInput<$PrismaModel> | null
     in?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
@@ -16306,17 +19297,6 @@ export namespace Prisma {
     gt?: number | FloatFieldRefInput<$PrismaModel>
     gte?: number | FloatFieldRefInput<$PrismaModel>
     not?: NestedFloatNullableFilter<$PrismaModel> | number | null
-  }
-
-  export type NestedIntNullableFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel> | null
-    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntNullableFilter<$PrismaModel> | number | null
   }
 
   export type NestedStringNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -16334,20 +19314,6 @@ export namespace Prisma {
     _count?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedStringNullableFilter<$PrismaModel>
     _max?: NestedStringNullableFilter<$PrismaModel>
-  }
-
-  export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedDateTimeNullableFilter<$PrismaModel>
-    _max?: NestedDateTimeNullableFilter<$PrismaModel>
   }
 
   export type NestedFloatNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -16383,14 +19349,14 @@ export namespace Prisma {
   }
 
   export type UserProfileCreateWithoutUserInput = {
-    savedGames?: GameCreateNestedManyWithoutSavedByUsersInput
-    completedGames?: GameCreateNestedManyWithoutCompletedByUsersInput
+    games?: UserGameCreateNestedManyWithoutProfileInput
+    content?: UserContentCreateNestedManyWithoutProfileInput
   }
 
   export type UserProfileUncheckedCreateWithoutUserInput = {
     id?: number
-    savedGames?: GameUncheckedCreateNestedManyWithoutSavedByUsersInput
-    completedGames?: GameUncheckedCreateNestedManyWithoutCompletedByUsersInput
+    games?: UserGameUncheckedCreateNestedManyWithoutProfileInput
+    content?: UserContentUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type UserProfileCreateOrConnectWithoutUserInput = {
@@ -16410,14 +19376,14 @@ export namespace Prisma {
   }
 
   export type UserProfileUpdateWithoutUserInput = {
-    savedGames?: GameUpdateManyWithoutSavedByUsersNestedInput
-    completedGames?: GameUpdateManyWithoutCompletedByUsersNestedInput
+    games?: UserGameUpdateManyWithoutProfileNestedInput
+    content?: UserContentUpdateManyWithoutProfileNestedInput
   }
 
   export type UserProfileUncheckedUpdateWithoutUserInput = {
     id?: IntFieldUpdateOperationsInput | number
-    savedGames?: GameUncheckedUpdateManyWithoutSavedByUsersNestedInput
-    completedGames?: GameUncheckedUpdateManyWithoutCompletedByUsersNestedInput
+    games?: UserGameUncheckedUpdateManyWithoutProfileNestedInput
+    content?: UserContentUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type UserCreateWithoutUserProfileInput = {
@@ -16444,108 +19410,58 @@ export namespace Prisma {
     create: XOR<UserCreateWithoutUserProfileInput, UserUncheckedCreateWithoutUserProfileInput>
   }
 
-  export type GameCreateWithoutSavedByUsersInput = {
-    name: string
-    slug: string
-    summary?: string | null
-    storyline?: string | null
-    firstReleaseDate?: Date | string | null
-    coverUrl?: string | null
-    rating?: number | null
-    aggregatedRating?: number | null
-    totalRating?: number | null
-    totalRatingCount?: number | null
-    url?: string | null
-    igdbId: number
-    originalPlatform?: string | null
-    covers?: CoverCreateNestedManyWithoutGameInput
-    ageRating?: GameRatingCreateNestedOneWithoutGamesInput
-    developer?: DevelopersCreateNestedOneWithoutGamesInput
-    screenshots?: ScreenshotCreateNestedManyWithoutGameInput
-    genres?: GenreCreateNestedManyWithoutGamesInput
-    platforms?: PlatformCreateNestedManyWithoutGamesInput
-    completedByUsers?: UserProfileCreateNestedManyWithoutCompletedGamesInput
+  export type UserGameCreateWithoutProfileInput = {
+    isSaved?: boolean
+    isPlaying?: boolean
+    isCompleted?: boolean
+    inCollection?: boolean
+    lastViewedAt?: Date | string | null
+    game: GameCreateNestedOneWithoutUserGamesInput
   }
 
-  export type GameUncheckedCreateWithoutSavedByUsersInput = {
-    id?: number
-    name: string
-    slug: string
-    summary?: string | null
-    storyline?: string | null
-    firstReleaseDate?: Date | string | null
-    coverUrl?: string | null
-    rating?: number | null
-    aggregatedRating?: number | null
-    totalRating?: number | null
-    totalRatingCount?: number | null
-    url?: string | null
-    igdbId: number
-    originalPlatform?: string | null
-    ageRatingId?: number | null
-    developerId?: number | null
-    covers?: CoverUncheckedCreateNestedManyWithoutGameInput
-    screenshots?: ScreenshotUncheckedCreateNestedManyWithoutGameInput
-    genres?: GenreUncheckedCreateNestedManyWithoutGamesInput
-    platforms?: PlatformUncheckedCreateNestedManyWithoutGamesInput
-    completedByUsers?: UserProfileUncheckedCreateNestedManyWithoutCompletedGamesInput
+  export type UserGameUncheckedCreateWithoutProfileInput = {
+    gameId: number
+    isSaved?: boolean
+    isPlaying?: boolean
+    isCompleted?: boolean
+    inCollection?: boolean
+    lastViewedAt?: Date | string | null
   }
 
-  export type GameCreateOrConnectWithoutSavedByUsersInput = {
-    where: GameWhereUniqueInput
-    create: XOR<GameCreateWithoutSavedByUsersInput, GameUncheckedCreateWithoutSavedByUsersInput>
+  export type UserGameCreateOrConnectWithoutProfileInput = {
+    where: UserGameWhereUniqueInput
+    create: XOR<UserGameCreateWithoutProfileInput, UserGameUncheckedCreateWithoutProfileInput>
   }
 
-  export type GameCreateWithoutCompletedByUsersInput = {
-    name: string
-    slug: string
-    summary?: string | null
-    storyline?: string | null
-    firstReleaseDate?: Date | string | null
-    coverUrl?: string | null
-    rating?: number | null
-    aggregatedRating?: number | null
-    totalRating?: number | null
-    totalRatingCount?: number | null
-    url?: string | null
-    igdbId: number
-    originalPlatform?: string | null
-    covers?: CoverCreateNestedManyWithoutGameInput
-    ageRating?: GameRatingCreateNestedOneWithoutGamesInput
-    developer?: DevelopersCreateNestedOneWithoutGamesInput
-    screenshots?: ScreenshotCreateNestedManyWithoutGameInput
-    genres?: GenreCreateNestedManyWithoutGamesInput
-    platforms?: PlatformCreateNestedManyWithoutGamesInput
-    savedByUsers?: UserProfileCreateNestedManyWithoutSavedGamesInput
+  export type UserGameCreateManyProfileInputEnvelope = {
+    data: UserGameCreateManyProfileInput | UserGameCreateManyProfileInput[]
+    skipDuplicates?: boolean
   }
 
-  export type GameUncheckedCreateWithoutCompletedByUsersInput = {
-    id?: number
-    name: string
-    slug: string
-    summary?: string | null
-    storyline?: string | null
-    firstReleaseDate?: Date | string | null
-    coverUrl?: string | null
-    rating?: number | null
-    aggregatedRating?: number | null
-    totalRating?: number | null
-    totalRatingCount?: number | null
-    url?: string | null
-    igdbId: number
-    originalPlatform?: string | null
-    ageRatingId?: number | null
-    developerId?: number | null
-    covers?: CoverUncheckedCreateNestedManyWithoutGameInput
-    screenshots?: ScreenshotUncheckedCreateNestedManyWithoutGameInput
-    genres?: GenreUncheckedCreateNestedManyWithoutGamesInput
-    platforms?: PlatformUncheckedCreateNestedManyWithoutGamesInput
-    savedByUsers?: UserProfileUncheckedCreateNestedManyWithoutSavedGamesInput
+  export type UserContentCreateWithoutProfileInput = {
+    type: $Enums.ContentType
+    externalId: string
+    savedAt?: Date | string | null
+    lastViewedAt?: Date | string | null
+    game: GameCreateNestedOneWithoutUserContentInput
   }
 
-  export type GameCreateOrConnectWithoutCompletedByUsersInput = {
-    where: GameWhereUniqueInput
-    create: XOR<GameCreateWithoutCompletedByUsersInput, GameUncheckedCreateWithoutCompletedByUsersInput>
+  export type UserContentUncheckedCreateWithoutProfileInput = {
+    gameId: number
+    type: $Enums.ContentType
+    externalId: string
+    savedAt?: Date | string | null
+    lastViewedAt?: Date | string | null
+  }
+
+  export type UserContentCreateOrConnectWithoutProfileInput = {
+    where: UserContentWhereUniqueInput
+    create: XOR<UserContentCreateWithoutProfileInput, UserContentUncheckedCreateWithoutProfileInput>
+  }
+
+  export type UserContentCreateManyProfileInputEnvelope = {
+    data: UserContentCreateManyProfileInput | UserContentCreateManyProfileInput[]
+    skipDuplicates?: boolean
   }
 
   export type UserUpsertWithoutUserProfileInput = {
@@ -16578,58 +19494,357 @@ export namespace Prisma {
     password?: StringFieldUpdateOperationsInput | string
   }
 
-  export type GameUpsertWithWhereUniqueWithoutSavedByUsersInput = {
+  export type UserGameUpsertWithWhereUniqueWithoutProfileInput = {
+    where: UserGameWhereUniqueInput
+    update: XOR<UserGameUpdateWithoutProfileInput, UserGameUncheckedUpdateWithoutProfileInput>
+    create: XOR<UserGameCreateWithoutProfileInput, UserGameUncheckedCreateWithoutProfileInput>
+  }
+
+  export type UserGameUpdateWithWhereUniqueWithoutProfileInput = {
+    where: UserGameWhereUniqueInput
+    data: XOR<UserGameUpdateWithoutProfileInput, UserGameUncheckedUpdateWithoutProfileInput>
+  }
+
+  export type UserGameUpdateManyWithWhereWithoutProfileInput = {
+    where: UserGameScalarWhereInput
+    data: XOR<UserGameUpdateManyMutationInput, UserGameUncheckedUpdateManyWithoutProfileInput>
+  }
+
+  export type UserGameScalarWhereInput = {
+    AND?: UserGameScalarWhereInput | UserGameScalarWhereInput[]
+    OR?: UserGameScalarWhereInput[]
+    NOT?: UserGameScalarWhereInput | UserGameScalarWhereInput[]
+    profileId?: IntFilter<"UserGame"> | number
+    gameId?: IntFilter<"UserGame"> | number
+    isSaved?: BoolFilter<"UserGame"> | boolean
+    isPlaying?: BoolFilter<"UserGame"> | boolean
+    isCompleted?: BoolFilter<"UserGame"> | boolean
+    inCollection?: BoolFilter<"UserGame"> | boolean
+    lastViewedAt?: DateTimeNullableFilter<"UserGame"> | Date | string | null
+  }
+
+  export type UserContentUpsertWithWhereUniqueWithoutProfileInput = {
+    where: UserContentWhereUniqueInput
+    update: XOR<UserContentUpdateWithoutProfileInput, UserContentUncheckedUpdateWithoutProfileInput>
+    create: XOR<UserContentCreateWithoutProfileInput, UserContentUncheckedCreateWithoutProfileInput>
+  }
+
+  export type UserContentUpdateWithWhereUniqueWithoutProfileInput = {
+    where: UserContentWhereUniqueInput
+    data: XOR<UserContentUpdateWithoutProfileInput, UserContentUncheckedUpdateWithoutProfileInput>
+  }
+
+  export type UserContentUpdateManyWithWhereWithoutProfileInput = {
+    where: UserContentScalarWhereInput
+    data: XOR<UserContentUpdateManyMutationInput, UserContentUncheckedUpdateManyWithoutProfileInput>
+  }
+
+  export type UserContentScalarWhereInput = {
+    AND?: UserContentScalarWhereInput | UserContentScalarWhereInput[]
+    OR?: UserContentScalarWhereInput[]
+    NOT?: UserContentScalarWhereInput | UserContentScalarWhereInput[]
+    profileId?: IntFilter<"UserContent"> | number
+    gameId?: IntFilter<"UserContent"> | number
+    type?: EnumContentTypeFilter<"UserContent"> | $Enums.ContentType
+    externalId?: StringFilter<"UserContent"> | string
+    savedAt?: DateTimeNullableFilter<"UserContent"> | Date | string | null
+    lastViewedAt?: DateTimeNullableFilter<"UserContent"> | Date | string | null
+  }
+
+  export type UserProfileCreateWithoutGamesInput = {
+    user: UserCreateNestedOneWithoutUserProfileInput
+    content?: UserContentCreateNestedManyWithoutProfileInput
+  }
+
+  export type UserProfileUncheckedCreateWithoutGamesInput = {
+    id?: number
+    userId: number
+    content?: UserContentUncheckedCreateNestedManyWithoutProfileInput
+  }
+
+  export type UserProfileCreateOrConnectWithoutGamesInput = {
+    where: UserProfileWhereUniqueInput
+    create: XOR<UserProfileCreateWithoutGamesInput, UserProfileUncheckedCreateWithoutGamesInput>
+  }
+
+  export type GameCreateWithoutUserGamesInput = {
+    name: string
+    slug: string
+    summary?: string | null
+    storyline?: string | null
+    firstReleaseDate?: Date | string | null
+    coverUrl?: string | null
+    rating?: number | null
+    aggregatedRating?: number | null
+    totalRating?: number | null
+    totalRatingCount?: number | null
+    url?: string | null
+    igdbId: number
+    originalPlatform?: string | null
+    covers?: CoverCreateNestedManyWithoutGameInput
+    ageRating?: GameRatingCreateNestedOneWithoutGamesInput
+    developer?: DevelopersCreateNestedOneWithoutGamesInput
+    screenshots?: ScreenshotCreateNestedManyWithoutGameInput
+    genres?: GenreCreateNestedManyWithoutGamesInput
+    platforms?: PlatformCreateNestedManyWithoutGamesInput
+    userContent?: UserContentCreateNestedManyWithoutGameInput
+  }
+
+  export type GameUncheckedCreateWithoutUserGamesInput = {
+    id?: number
+    name: string
+    slug: string
+    summary?: string | null
+    storyline?: string | null
+    firstReleaseDate?: Date | string | null
+    coverUrl?: string | null
+    rating?: number | null
+    aggregatedRating?: number | null
+    totalRating?: number | null
+    totalRatingCount?: number | null
+    url?: string | null
+    igdbId: number
+    originalPlatform?: string | null
+    ageRatingId?: number | null
+    developerId?: number | null
+    covers?: CoverUncheckedCreateNestedManyWithoutGameInput
+    screenshots?: ScreenshotUncheckedCreateNestedManyWithoutGameInput
+    genres?: GenreUncheckedCreateNestedManyWithoutGamesInput
+    platforms?: PlatformUncheckedCreateNestedManyWithoutGamesInput
+    userContent?: UserContentUncheckedCreateNestedManyWithoutGameInput
+  }
+
+  export type GameCreateOrConnectWithoutUserGamesInput = {
     where: GameWhereUniqueInput
-    update: XOR<GameUpdateWithoutSavedByUsersInput, GameUncheckedUpdateWithoutSavedByUsersInput>
-    create: XOR<GameCreateWithoutSavedByUsersInput, GameUncheckedCreateWithoutSavedByUsersInput>
+    create: XOR<GameCreateWithoutUserGamesInput, GameUncheckedCreateWithoutUserGamesInput>
   }
 
-  export type GameUpdateWithWhereUniqueWithoutSavedByUsersInput = {
+  export type UserProfileUpsertWithoutGamesInput = {
+    update: XOR<UserProfileUpdateWithoutGamesInput, UserProfileUncheckedUpdateWithoutGamesInput>
+    create: XOR<UserProfileCreateWithoutGamesInput, UserProfileUncheckedCreateWithoutGamesInput>
+    where?: UserProfileWhereInput
+  }
+
+  export type UserProfileUpdateToOneWithWhereWithoutGamesInput = {
+    where?: UserProfileWhereInput
+    data: XOR<UserProfileUpdateWithoutGamesInput, UserProfileUncheckedUpdateWithoutGamesInput>
+  }
+
+  export type UserProfileUpdateWithoutGamesInput = {
+    user?: UserUpdateOneRequiredWithoutUserProfileNestedInput
+    content?: UserContentUpdateManyWithoutProfileNestedInput
+  }
+
+  export type UserProfileUncheckedUpdateWithoutGamesInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    userId?: IntFieldUpdateOperationsInput | number
+    content?: UserContentUncheckedUpdateManyWithoutProfileNestedInput
+  }
+
+  export type GameUpsertWithoutUserGamesInput = {
+    update: XOR<GameUpdateWithoutUserGamesInput, GameUncheckedUpdateWithoutUserGamesInput>
+    create: XOR<GameCreateWithoutUserGamesInput, GameUncheckedCreateWithoutUserGamesInput>
+    where?: GameWhereInput
+  }
+
+  export type GameUpdateToOneWithWhereWithoutUserGamesInput = {
+    where?: GameWhereInput
+    data: XOR<GameUpdateWithoutUserGamesInput, GameUncheckedUpdateWithoutUserGamesInput>
+  }
+
+  export type GameUpdateWithoutUserGamesInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    summary?: NullableStringFieldUpdateOperationsInput | string | null
+    storyline?: NullableStringFieldUpdateOperationsInput | string | null
+    firstReleaseDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    coverUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    rating?: NullableFloatFieldUpdateOperationsInput | number | null
+    aggregatedRating?: NullableFloatFieldUpdateOperationsInput | number | null
+    totalRating?: NullableFloatFieldUpdateOperationsInput | number | null
+    totalRatingCount?: NullableIntFieldUpdateOperationsInput | number | null
+    url?: NullableStringFieldUpdateOperationsInput | string | null
+    igdbId?: IntFieldUpdateOperationsInput | number
+    originalPlatform?: NullableStringFieldUpdateOperationsInput | string | null
+    covers?: CoverUpdateManyWithoutGameNestedInput
+    ageRating?: GameRatingUpdateOneWithoutGamesNestedInput
+    developer?: DevelopersUpdateOneWithoutGamesNestedInput
+    screenshots?: ScreenshotUpdateManyWithoutGameNestedInput
+    genres?: GenreUpdateManyWithoutGamesNestedInput
+    platforms?: PlatformUpdateManyWithoutGamesNestedInput
+    userContent?: UserContentUpdateManyWithoutGameNestedInput
+  }
+
+  export type GameUncheckedUpdateWithoutUserGamesInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    summary?: NullableStringFieldUpdateOperationsInput | string | null
+    storyline?: NullableStringFieldUpdateOperationsInput | string | null
+    firstReleaseDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    coverUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    rating?: NullableFloatFieldUpdateOperationsInput | number | null
+    aggregatedRating?: NullableFloatFieldUpdateOperationsInput | number | null
+    totalRating?: NullableFloatFieldUpdateOperationsInput | number | null
+    totalRatingCount?: NullableIntFieldUpdateOperationsInput | number | null
+    url?: NullableStringFieldUpdateOperationsInput | string | null
+    igdbId?: IntFieldUpdateOperationsInput | number
+    originalPlatform?: NullableStringFieldUpdateOperationsInput | string | null
+    ageRatingId?: NullableIntFieldUpdateOperationsInput | number | null
+    developerId?: NullableIntFieldUpdateOperationsInput | number | null
+    covers?: CoverUncheckedUpdateManyWithoutGameNestedInput
+    screenshots?: ScreenshotUncheckedUpdateManyWithoutGameNestedInput
+    genres?: GenreUncheckedUpdateManyWithoutGamesNestedInput
+    platforms?: PlatformUncheckedUpdateManyWithoutGamesNestedInput
+    userContent?: UserContentUncheckedUpdateManyWithoutGameNestedInput
+  }
+
+  export type UserProfileCreateWithoutContentInput = {
+    user: UserCreateNestedOneWithoutUserProfileInput
+    games?: UserGameCreateNestedManyWithoutProfileInput
+  }
+
+  export type UserProfileUncheckedCreateWithoutContentInput = {
+    id?: number
+    userId: number
+    games?: UserGameUncheckedCreateNestedManyWithoutProfileInput
+  }
+
+  export type UserProfileCreateOrConnectWithoutContentInput = {
+    where: UserProfileWhereUniqueInput
+    create: XOR<UserProfileCreateWithoutContentInput, UserProfileUncheckedCreateWithoutContentInput>
+  }
+
+  export type GameCreateWithoutUserContentInput = {
+    name: string
+    slug: string
+    summary?: string | null
+    storyline?: string | null
+    firstReleaseDate?: Date | string | null
+    coverUrl?: string | null
+    rating?: number | null
+    aggregatedRating?: number | null
+    totalRating?: number | null
+    totalRatingCount?: number | null
+    url?: string | null
+    igdbId: number
+    originalPlatform?: string | null
+    covers?: CoverCreateNestedManyWithoutGameInput
+    ageRating?: GameRatingCreateNestedOneWithoutGamesInput
+    developer?: DevelopersCreateNestedOneWithoutGamesInput
+    screenshots?: ScreenshotCreateNestedManyWithoutGameInput
+    genres?: GenreCreateNestedManyWithoutGamesInput
+    platforms?: PlatformCreateNestedManyWithoutGamesInput
+    userGames?: UserGameCreateNestedManyWithoutGameInput
+  }
+
+  export type GameUncheckedCreateWithoutUserContentInput = {
+    id?: number
+    name: string
+    slug: string
+    summary?: string | null
+    storyline?: string | null
+    firstReleaseDate?: Date | string | null
+    coverUrl?: string | null
+    rating?: number | null
+    aggregatedRating?: number | null
+    totalRating?: number | null
+    totalRatingCount?: number | null
+    url?: string | null
+    igdbId: number
+    originalPlatform?: string | null
+    ageRatingId?: number | null
+    developerId?: number | null
+    covers?: CoverUncheckedCreateNestedManyWithoutGameInput
+    screenshots?: ScreenshotUncheckedCreateNestedManyWithoutGameInput
+    genres?: GenreUncheckedCreateNestedManyWithoutGamesInput
+    platforms?: PlatformUncheckedCreateNestedManyWithoutGamesInput
+    userGames?: UserGameUncheckedCreateNestedManyWithoutGameInput
+  }
+
+  export type GameCreateOrConnectWithoutUserContentInput = {
     where: GameWhereUniqueInput
-    data: XOR<GameUpdateWithoutSavedByUsersInput, GameUncheckedUpdateWithoutSavedByUsersInput>
+    create: XOR<GameCreateWithoutUserContentInput, GameUncheckedCreateWithoutUserContentInput>
   }
 
-  export type GameUpdateManyWithWhereWithoutSavedByUsersInput = {
-    where: GameScalarWhereInput
-    data: XOR<GameUpdateManyMutationInput, GameUncheckedUpdateManyWithoutSavedByUsersInput>
+  export type UserProfileUpsertWithoutContentInput = {
+    update: XOR<UserProfileUpdateWithoutContentInput, UserProfileUncheckedUpdateWithoutContentInput>
+    create: XOR<UserProfileCreateWithoutContentInput, UserProfileUncheckedCreateWithoutContentInput>
+    where?: UserProfileWhereInput
   }
 
-  export type GameScalarWhereInput = {
-    AND?: GameScalarWhereInput | GameScalarWhereInput[]
-    OR?: GameScalarWhereInput[]
-    NOT?: GameScalarWhereInput | GameScalarWhereInput[]
-    id?: IntFilter<"Game"> | number
-    name?: StringFilter<"Game"> | string
-    slug?: StringFilter<"Game"> | string
-    summary?: StringNullableFilter<"Game"> | string | null
-    storyline?: StringNullableFilter<"Game"> | string | null
-    firstReleaseDate?: DateTimeNullableFilter<"Game"> | Date | string | null
-    coverUrl?: StringNullableFilter<"Game"> | string | null
-    rating?: FloatNullableFilter<"Game"> | number | null
-    aggregatedRating?: FloatNullableFilter<"Game"> | number | null
-    totalRating?: FloatNullableFilter<"Game"> | number | null
-    totalRatingCount?: IntNullableFilter<"Game"> | number | null
-    url?: StringNullableFilter<"Game"> | string | null
-    igdbId?: IntFilter<"Game"> | number
-    originalPlatform?: StringNullableFilter<"Game"> | string | null
-    ageRatingId?: IntNullableFilter<"Game"> | number | null
-    developerId?: IntNullableFilter<"Game"> | number | null
+  export type UserProfileUpdateToOneWithWhereWithoutContentInput = {
+    where?: UserProfileWhereInput
+    data: XOR<UserProfileUpdateWithoutContentInput, UserProfileUncheckedUpdateWithoutContentInput>
   }
 
-  export type GameUpsertWithWhereUniqueWithoutCompletedByUsersInput = {
-    where: GameWhereUniqueInput
-    update: XOR<GameUpdateWithoutCompletedByUsersInput, GameUncheckedUpdateWithoutCompletedByUsersInput>
-    create: XOR<GameCreateWithoutCompletedByUsersInput, GameUncheckedCreateWithoutCompletedByUsersInput>
+  export type UserProfileUpdateWithoutContentInput = {
+    user?: UserUpdateOneRequiredWithoutUserProfileNestedInput
+    games?: UserGameUpdateManyWithoutProfileNestedInput
   }
 
-  export type GameUpdateWithWhereUniqueWithoutCompletedByUsersInput = {
-    where: GameWhereUniqueInput
-    data: XOR<GameUpdateWithoutCompletedByUsersInput, GameUncheckedUpdateWithoutCompletedByUsersInput>
+  export type UserProfileUncheckedUpdateWithoutContentInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    userId?: IntFieldUpdateOperationsInput | number
+    games?: UserGameUncheckedUpdateManyWithoutProfileNestedInput
   }
 
-  export type GameUpdateManyWithWhereWithoutCompletedByUsersInput = {
-    where: GameScalarWhereInput
-    data: XOR<GameUpdateManyMutationInput, GameUncheckedUpdateManyWithoutCompletedByUsersInput>
+  export type GameUpsertWithoutUserContentInput = {
+    update: XOR<GameUpdateWithoutUserContentInput, GameUncheckedUpdateWithoutUserContentInput>
+    create: XOR<GameCreateWithoutUserContentInput, GameUncheckedCreateWithoutUserContentInput>
+    where?: GameWhereInput
+  }
+
+  export type GameUpdateToOneWithWhereWithoutUserContentInput = {
+    where?: GameWhereInput
+    data: XOR<GameUpdateWithoutUserContentInput, GameUncheckedUpdateWithoutUserContentInput>
+  }
+
+  export type GameUpdateWithoutUserContentInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    summary?: NullableStringFieldUpdateOperationsInput | string | null
+    storyline?: NullableStringFieldUpdateOperationsInput | string | null
+    firstReleaseDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    coverUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    rating?: NullableFloatFieldUpdateOperationsInput | number | null
+    aggregatedRating?: NullableFloatFieldUpdateOperationsInput | number | null
+    totalRating?: NullableFloatFieldUpdateOperationsInput | number | null
+    totalRatingCount?: NullableIntFieldUpdateOperationsInput | number | null
+    url?: NullableStringFieldUpdateOperationsInput | string | null
+    igdbId?: IntFieldUpdateOperationsInput | number
+    originalPlatform?: NullableStringFieldUpdateOperationsInput | string | null
+    covers?: CoverUpdateManyWithoutGameNestedInput
+    ageRating?: GameRatingUpdateOneWithoutGamesNestedInput
+    developer?: DevelopersUpdateOneWithoutGamesNestedInput
+    screenshots?: ScreenshotUpdateManyWithoutGameNestedInput
+    genres?: GenreUpdateManyWithoutGamesNestedInput
+    platforms?: PlatformUpdateManyWithoutGamesNestedInput
+    userGames?: UserGameUpdateManyWithoutGameNestedInput
+  }
+
+  export type GameUncheckedUpdateWithoutUserContentInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    summary?: NullableStringFieldUpdateOperationsInput | string | null
+    storyline?: NullableStringFieldUpdateOperationsInput | string | null
+    firstReleaseDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    coverUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    rating?: NullableFloatFieldUpdateOperationsInput | number | null
+    aggregatedRating?: NullableFloatFieldUpdateOperationsInput | number | null
+    totalRating?: NullableFloatFieldUpdateOperationsInput | number | null
+    totalRatingCount?: NullableIntFieldUpdateOperationsInput | number | null
+    url?: NullableStringFieldUpdateOperationsInput | string | null
+    igdbId?: IntFieldUpdateOperationsInput | number
+    originalPlatform?: NullableStringFieldUpdateOperationsInput | string | null
+    ageRatingId?: NullableIntFieldUpdateOperationsInput | number | null
+    developerId?: NullableIntFieldUpdateOperationsInput | number | null
+    covers?: CoverUncheckedUpdateManyWithoutGameNestedInput
+    screenshots?: ScreenshotUncheckedUpdateManyWithoutGameNestedInput
+    genres?: GenreUncheckedUpdateManyWithoutGamesNestedInput
+    platforms?: PlatformUncheckedUpdateManyWithoutGamesNestedInput
+    userGames?: UserGameUncheckedUpdateManyWithoutGameNestedInput
   }
 
   export type CoverCreateWithoutGameInput = {
@@ -16767,36 +19982,58 @@ export namespace Prisma {
     create: XOR<PlatformCreateWithoutGamesInput, PlatformUncheckedCreateWithoutGamesInput>
   }
 
-  export type UserProfileCreateWithoutSavedGamesInput = {
-    user: UserCreateNestedOneWithoutUserProfileInput
-    completedGames?: GameCreateNestedManyWithoutCompletedByUsersInput
+  export type UserGameCreateWithoutGameInput = {
+    isSaved?: boolean
+    isPlaying?: boolean
+    isCompleted?: boolean
+    inCollection?: boolean
+    lastViewedAt?: Date | string | null
+    profile: UserProfileCreateNestedOneWithoutGamesInput
   }
 
-  export type UserProfileUncheckedCreateWithoutSavedGamesInput = {
-    id?: number
-    userId: number
-    completedGames?: GameUncheckedCreateNestedManyWithoutCompletedByUsersInput
+  export type UserGameUncheckedCreateWithoutGameInput = {
+    profileId: number
+    isSaved?: boolean
+    isPlaying?: boolean
+    isCompleted?: boolean
+    inCollection?: boolean
+    lastViewedAt?: Date | string | null
   }
 
-  export type UserProfileCreateOrConnectWithoutSavedGamesInput = {
-    where: UserProfileWhereUniqueInput
-    create: XOR<UserProfileCreateWithoutSavedGamesInput, UserProfileUncheckedCreateWithoutSavedGamesInput>
+  export type UserGameCreateOrConnectWithoutGameInput = {
+    where: UserGameWhereUniqueInput
+    create: XOR<UserGameCreateWithoutGameInput, UserGameUncheckedCreateWithoutGameInput>
   }
 
-  export type UserProfileCreateWithoutCompletedGamesInput = {
-    user: UserCreateNestedOneWithoutUserProfileInput
-    savedGames?: GameCreateNestedManyWithoutSavedByUsersInput
+  export type UserGameCreateManyGameInputEnvelope = {
+    data: UserGameCreateManyGameInput | UserGameCreateManyGameInput[]
+    skipDuplicates?: boolean
   }
 
-  export type UserProfileUncheckedCreateWithoutCompletedGamesInput = {
-    id?: number
-    userId: number
-    savedGames?: GameUncheckedCreateNestedManyWithoutSavedByUsersInput
+  export type UserContentCreateWithoutGameInput = {
+    type: $Enums.ContentType
+    externalId: string
+    savedAt?: Date | string | null
+    lastViewedAt?: Date | string | null
+    profile: UserProfileCreateNestedOneWithoutContentInput
   }
 
-  export type UserProfileCreateOrConnectWithoutCompletedGamesInput = {
-    where: UserProfileWhereUniqueInput
-    create: XOR<UserProfileCreateWithoutCompletedGamesInput, UserProfileUncheckedCreateWithoutCompletedGamesInput>
+  export type UserContentUncheckedCreateWithoutGameInput = {
+    profileId: number
+    type: $Enums.ContentType
+    externalId: string
+    savedAt?: Date | string | null
+    lastViewedAt?: Date | string | null
+  }
+
+  export type UserContentCreateOrConnectWithoutGameInput = {
+    where: UserContentWhereUniqueInput
+    create: XOR<UserContentCreateWithoutGameInput, UserContentUncheckedCreateWithoutGameInput>
+  }
+
+  export type UserContentCreateManyGameInputEnvelope = {
+    data: UserContentCreateManyGameInput | UserContentCreateManyGameInput[]
+    skipDuplicates?: boolean
   }
 
   export type CoverUpsertWithWhereUniqueWithoutGameInput = {
@@ -16961,44 +20198,36 @@ export namespace Prisma {
     releaseOrder?: IntNullableFilter<"Platform"> | number | null
   }
 
-  export type UserProfileUpsertWithWhereUniqueWithoutSavedGamesInput = {
-    where: UserProfileWhereUniqueInput
-    update: XOR<UserProfileUpdateWithoutSavedGamesInput, UserProfileUncheckedUpdateWithoutSavedGamesInput>
-    create: XOR<UserProfileCreateWithoutSavedGamesInput, UserProfileUncheckedCreateWithoutSavedGamesInput>
+  export type UserGameUpsertWithWhereUniqueWithoutGameInput = {
+    where: UserGameWhereUniqueInput
+    update: XOR<UserGameUpdateWithoutGameInput, UserGameUncheckedUpdateWithoutGameInput>
+    create: XOR<UserGameCreateWithoutGameInput, UserGameUncheckedCreateWithoutGameInput>
   }
 
-  export type UserProfileUpdateWithWhereUniqueWithoutSavedGamesInput = {
-    where: UserProfileWhereUniqueInput
-    data: XOR<UserProfileUpdateWithoutSavedGamesInput, UserProfileUncheckedUpdateWithoutSavedGamesInput>
+  export type UserGameUpdateWithWhereUniqueWithoutGameInput = {
+    where: UserGameWhereUniqueInput
+    data: XOR<UserGameUpdateWithoutGameInput, UserGameUncheckedUpdateWithoutGameInput>
   }
 
-  export type UserProfileUpdateManyWithWhereWithoutSavedGamesInput = {
-    where: UserProfileScalarWhereInput
-    data: XOR<UserProfileUpdateManyMutationInput, UserProfileUncheckedUpdateManyWithoutSavedGamesInput>
+  export type UserGameUpdateManyWithWhereWithoutGameInput = {
+    where: UserGameScalarWhereInput
+    data: XOR<UserGameUpdateManyMutationInput, UserGameUncheckedUpdateManyWithoutGameInput>
   }
 
-  export type UserProfileScalarWhereInput = {
-    AND?: UserProfileScalarWhereInput | UserProfileScalarWhereInput[]
-    OR?: UserProfileScalarWhereInput[]
-    NOT?: UserProfileScalarWhereInput | UserProfileScalarWhereInput[]
-    id?: IntFilter<"UserProfile"> | number
-    userId?: IntFilter<"UserProfile"> | number
+  export type UserContentUpsertWithWhereUniqueWithoutGameInput = {
+    where: UserContentWhereUniqueInput
+    update: XOR<UserContentUpdateWithoutGameInput, UserContentUncheckedUpdateWithoutGameInput>
+    create: XOR<UserContentCreateWithoutGameInput, UserContentUncheckedCreateWithoutGameInput>
   }
 
-  export type UserProfileUpsertWithWhereUniqueWithoutCompletedGamesInput = {
-    where: UserProfileWhereUniqueInput
-    update: XOR<UserProfileUpdateWithoutCompletedGamesInput, UserProfileUncheckedUpdateWithoutCompletedGamesInput>
-    create: XOR<UserProfileCreateWithoutCompletedGamesInput, UserProfileUncheckedCreateWithoutCompletedGamesInput>
+  export type UserContentUpdateWithWhereUniqueWithoutGameInput = {
+    where: UserContentWhereUniqueInput
+    data: XOR<UserContentUpdateWithoutGameInput, UserContentUncheckedUpdateWithoutGameInput>
   }
 
-  export type UserProfileUpdateWithWhereUniqueWithoutCompletedGamesInput = {
-    where: UserProfileWhereUniqueInput
-    data: XOR<UserProfileUpdateWithoutCompletedGamesInput, UserProfileUncheckedUpdateWithoutCompletedGamesInput>
-  }
-
-  export type UserProfileUpdateManyWithWhereWithoutCompletedGamesInput = {
-    where: UserProfileScalarWhereInput
-    data: XOR<UserProfileUpdateManyMutationInput, UserProfileUncheckedUpdateManyWithoutCompletedGamesInput>
+  export type UserContentUpdateManyWithWhereWithoutGameInput = {
+    where: UserContentScalarWhereInput
+    data: XOR<UserContentUpdateManyMutationInput, UserContentUncheckedUpdateManyWithoutGameInput>
   }
 
   export type GameCreateWithoutAgeRatingInput = {
@@ -17020,8 +20249,8 @@ export namespace Prisma {
     screenshots?: ScreenshotCreateNestedManyWithoutGameInput
     genres?: GenreCreateNestedManyWithoutGamesInput
     platforms?: PlatformCreateNestedManyWithoutGamesInput
-    savedByUsers?: UserProfileCreateNestedManyWithoutSavedGamesInput
-    completedByUsers?: UserProfileCreateNestedManyWithoutCompletedGamesInput
+    userGames?: UserGameCreateNestedManyWithoutGameInput
+    userContent?: UserContentCreateNestedManyWithoutGameInput
   }
 
   export type GameUncheckedCreateWithoutAgeRatingInput = {
@@ -17044,8 +20273,8 @@ export namespace Prisma {
     screenshots?: ScreenshotUncheckedCreateNestedManyWithoutGameInput
     genres?: GenreUncheckedCreateNestedManyWithoutGamesInput
     platforms?: PlatformUncheckedCreateNestedManyWithoutGamesInput
-    savedByUsers?: UserProfileUncheckedCreateNestedManyWithoutSavedGamesInput
-    completedByUsers?: UserProfileUncheckedCreateNestedManyWithoutCompletedGamesInput
+    userGames?: UserGameUncheckedCreateNestedManyWithoutGameInput
+    userContent?: UserContentUncheckedCreateNestedManyWithoutGameInput
   }
 
   export type GameCreateOrConnectWithoutAgeRatingInput = {
@@ -17074,6 +20303,28 @@ export namespace Prisma {
     data: XOR<GameUpdateManyMutationInput, GameUncheckedUpdateManyWithoutAgeRatingInput>
   }
 
+  export type GameScalarWhereInput = {
+    AND?: GameScalarWhereInput | GameScalarWhereInput[]
+    OR?: GameScalarWhereInput[]
+    NOT?: GameScalarWhereInput | GameScalarWhereInput[]
+    id?: IntFilter<"Game"> | number
+    name?: StringFilter<"Game"> | string
+    slug?: StringFilter<"Game"> | string
+    summary?: StringNullableFilter<"Game"> | string | null
+    storyline?: StringNullableFilter<"Game"> | string | null
+    firstReleaseDate?: DateTimeNullableFilter<"Game"> | Date | string | null
+    coverUrl?: StringNullableFilter<"Game"> | string | null
+    rating?: FloatNullableFilter<"Game"> | number | null
+    aggregatedRating?: FloatNullableFilter<"Game"> | number | null
+    totalRating?: FloatNullableFilter<"Game"> | number | null
+    totalRatingCount?: IntNullableFilter<"Game"> | number | null
+    url?: StringNullableFilter<"Game"> | string | null
+    igdbId?: IntFilter<"Game"> | number
+    originalPlatform?: StringNullableFilter<"Game"> | string | null
+    ageRatingId?: IntNullableFilter<"Game"> | number | null
+    developerId?: IntNullableFilter<"Game"> | number | null
+  }
+
   export type GameCreateWithoutPlatformsInput = {
     name: string
     slug: string
@@ -17093,8 +20344,8 @@ export namespace Prisma {
     developer?: DevelopersCreateNestedOneWithoutGamesInput
     screenshots?: ScreenshotCreateNestedManyWithoutGameInput
     genres?: GenreCreateNestedManyWithoutGamesInput
-    savedByUsers?: UserProfileCreateNestedManyWithoutSavedGamesInput
-    completedByUsers?: UserProfileCreateNestedManyWithoutCompletedGamesInput
+    userGames?: UserGameCreateNestedManyWithoutGameInput
+    userContent?: UserContentCreateNestedManyWithoutGameInput
   }
 
   export type GameUncheckedCreateWithoutPlatformsInput = {
@@ -17117,8 +20368,8 @@ export namespace Prisma {
     covers?: CoverUncheckedCreateNestedManyWithoutGameInput
     screenshots?: ScreenshotUncheckedCreateNestedManyWithoutGameInput
     genres?: GenreUncheckedCreateNestedManyWithoutGamesInput
-    savedByUsers?: UserProfileUncheckedCreateNestedManyWithoutSavedGamesInput
-    completedByUsers?: UserProfileUncheckedCreateNestedManyWithoutCompletedGamesInput
+    userGames?: UserGameUncheckedCreateNestedManyWithoutGameInput
+    userContent?: UserContentUncheckedCreateNestedManyWithoutGameInput
   }
 
   export type GameCreateOrConnectWithoutPlatformsInput = {
@@ -17161,8 +20412,8 @@ export namespace Prisma {
     screenshots?: ScreenshotCreateNestedManyWithoutGameInput
     genres?: GenreCreateNestedManyWithoutGamesInput
     platforms?: PlatformCreateNestedManyWithoutGamesInput
-    savedByUsers?: UserProfileCreateNestedManyWithoutSavedGamesInput
-    completedByUsers?: UserProfileCreateNestedManyWithoutCompletedGamesInput
+    userGames?: UserGameCreateNestedManyWithoutGameInput
+    userContent?: UserContentCreateNestedManyWithoutGameInput
   }
 
   export type GameUncheckedCreateWithoutDeveloperInput = {
@@ -17185,8 +20436,8 @@ export namespace Prisma {
     screenshots?: ScreenshotUncheckedCreateNestedManyWithoutGameInput
     genres?: GenreUncheckedCreateNestedManyWithoutGamesInput
     platforms?: PlatformUncheckedCreateNestedManyWithoutGamesInput
-    savedByUsers?: UserProfileUncheckedCreateNestedManyWithoutSavedGamesInput
-    completedByUsers?: UserProfileUncheckedCreateNestedManyWithoutCompletedGamesInput
+    userGames?: UserGameUncheckedCreateNestedManyWithoutGameInput
+    userContent?: UserContentUncheckedCreateNestedManyWithoutGameInput
   }
 
   export type GameCreateOrConnectWithoutDeveloperInput = {
@@ -17234,8 +20485,8 @@ export namespace Prisma {
     developer?: DevelopersCreateNestedOneWithoutGamesInput
     screenshots?: ScreenshotCreateNestedManyWithoutGameInput
     platforms?: PlatformCreateNestedManyWithoutGamesInput
-    savedByUsers?: UserProfileCreateNestedManyWithoutSavedGamesInput
-    completedByUsers?: UserProfileCreateNestedManyWithoutCompletedGamesInput
+    userGames?: UserGameCreateNestedManyWithoutGameInput
+    userContent?: UserContentCreateNestedManyWithoutGameInput
   }
 
   export type GameUncheckedCreateWithoutGenresInput = {
@@ -17258,8 +20509,8 @@ export namespace Prisma {
     covers?: CoverUncheckedCreateNestedManyWithoutGameInput
     screenshots?: ScreenshotUncheckedCreateNestedManyWithoutGameInput
     platforms?: PlatformUncheckedCreateNestedManyWithoutGamesInput
-    savedByUsers?: UserProfileUncheckedCreateNestedManyWithoutSavedGamesInput
-    completedByUsers?: UserProfileUncheckedCreateNestedManyWithoutCompletedGamesInput
+    userGames?: UserGameUncheckedCreateNestedManyWithoutGameInput
+    userContent?: UserContentUncheckedCreateNestedManyWithoutGameInput
   }
 
   export type GameCreateOrConnectWithoutGenresInput = {
@@ -17302,8 +20553,8 @@ export namespace Prisma {
     screenshots?: ScreenshotCreateNestedManyWithoutGameInput
     genres?: GenreCreateNestedManyWithoutGamesInput
     platforms?: PlatformCreateNestedManyWithoutGamesInput
-    savedByUsers?: UserProfileCreateNestedManyWithoutSavedGamesInput
-    completedByUsers?: UserProfileCreateNestedManyWithoutCompletedGamesInput
+    userGames?: UserGameCreateNestedManyWithoutGameInput
+    userContent?: UserContentCreateNestedManyWithoutGameInput
   }
 
   export type GameUncheckedCreateWithoutCoversInput = {
@@ -17326,8 +20577,8 @@ export namespace Prisma {
     screenshots?: ScreenshotUncheckedCreateNestedManyWithoutGameInput
     genres?: GenreUncheckedCreateNestedManyWithoutGamesInput
     platforms?: PlatformUncheckedCreateNestedManyWithoutGamesInput
-    savedByUsers?: UserProfileUncheckedCreateNestedManyWithoutSavedGamesInput
-    completedByUsers?: UserProfileUncheckedCreateNestedManyWithoutCompletedGamesInput
+    userGames?: UserGameUncheckedCreateNestedManyWithoutGameInput
+    userContent?: UserContentUncheckedCreateNestedManyWithoutGameInput
   }
 
   export type GameCreateOrConnectWithoutCoversInput = {
@@ -17365,8 +20616,8 @@ export namespace Prisma {
     screenshots?: ScreenshotUpdateManyWithoutGameNestedInput
     genres?: GenreUpdateManyWithoutGamesNestedInput
     platforms?: PlatformUpdateManyWithoutGamesNestedInput
-    savedByUsers?: UserProfileUpdateManyWithoutSavedGamesNestedInput
-    completedByUsers?: UserProfileUpdateManyWithoutCompletedGamesNestedInput
+    userGames?: UserGameUpdateManyWithoutGameNestedInput
+    userContent?: UserContentUpdateManyWithoutGameNestedInput
   }
 
   export type GameUncheckedUpdateWithoutCoversInput = {
@@ -17389,8 +20640,8 @@ export namespace Prisma {
     screenshots?: ScreenshotUncheckedUpdateManyWithoutGameNestedInput
     genres?: GenreUncheckedUpdateManyWithoutGamesNestedInput
     platforms?: PlatformUncheckedUpdateManyWithoutGamesNestedInput
-    savedByUsers?: UserProfileUncheckedUpdateManyWithoutSavedGamesNestedInput
-    completedByUsers?: UserProfileUncheckedUpdateManyWithoutCompletedGamesNestedInput
+    userGames?: UserGameUncheckedUpdateManyWithoutGameNestedInput
+    userContent?: UserContentUncheckedUpdateManyWithoutGameNestedInput
   }
 
   export type GameCreateWithoutScreenshotsInput = {
@@ -17412,8 +20663,8 @@ export namespace Prisma {
     developer?: DevelopersCreateNestedOneWithoutGamesInput
     genres?: GenreCreateNestedManyWithoutGamesInput
     platforms?: PlatformCreateNestedManyWithoutGamesInput
-    savedByUsers?: UserProfileCreateNestedManyWithoutSavedGamesInput
-    completedByUsers?: UserProfileCreateNestedManyWithoutCompletedGamesInput
+    userGames?: UserGameCreateNestedManyWithoutGameInput
+    userContent?: UserContentCreateNestedManyWithoutGameInput
   }
 
   export type GameUncheckedCreateWithoutScreenshotsInput = {
@@ -17436,8 +20687,8 @@ export namespace Prisma {
     covers?: CoverUncheckedCreateNestedManyWithoutGameInput
     genres?: GenreUncheckedCreateNestedManyWithoutGamesInput
     platforms?: PlatformUncheckedCreateNestedManyWithoutGamesInput
-    savedByUsers?: UserProfileUncheckedCreateNestedManyWithoutSavedGamesInput
-    completedByUsers?: UserProfileUncheckedCreateNestedManyWithoutCompletedGamesInput
+    userGames?: UserGameUncheckedCreateNestedManyWithoutGameInput
+    userContent?: UserContentUncheckedCreateNestedManyWithoutGameInput
   }
 
   export type GameCreateOrConnectWithoutScreenshotsInput = {
@@ -17475,8 +20726,8 @@ export namespace Prisma {
     developer?: DevelopersUpdateOneWithoutGamesNestedInput
     genres?: GenreUpdateManyWithoutGamesNestedInput
     platforms?: PlatformUpdateManyWithoutGamesNestedInput
-    savedByUsers?: UserProfileUpdateManyWithoutSavedGamesNestedInput
-    completedByUsers?: UserProfileUpdateManyWithoutCompletedGamesNestedInput
+    userGames?: UserGameUpdateManyWithoutGameNestedInput
+    userContent?: UserContentUpdateManyWithoutGameNestedInput
   }
 
   export type GameUncheckedUpdateWithoutScreenshotsInput = {
@@ -17499,140 +20750,76 @@ export namespace Prisma {
     covers?: CoverUncheckedUpdateManyWithoutGameNestedInput
     genres?: GenreUncheckedUpdateManyWithoutGamesNestedInput
     platforms?: PlatformUncheckedUpdateManyWithoutGamesNestedInput
-    savedByUsers?: UserProfileUncheckedUpdateManyWithoutSavedGamesNestedInput
-    completedByUsers?: UserProfileUncheckedUpdateManyWithoutCompletedGamesNestedInput
+    userGames?: UserGameUncheckedUpdateManyWithoutGameNestedInput
+    userContent?: UserContentUncheckedUpdateManyWithoutGameNestedInput
   }
 
-  export type GameUpdateWithoutSavedByUsersInput = {
-    name?: StringFieldUpdateOperationsInput | string
-    slug?: StringFieldUpdateOperationsInput | string
-    summary?: NullableStringFieldUpdateOperationsInput | string | null
-    storyline?: NullableStringFieldUpdateOperationsInput | string | null
-    firstReleaseDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    coverUrl?: NullableStringFieldUpdateOperationsInput | string | null
-    rating?: NullableFloatFieldUpdateOperationsInput | number | null
-    aggregatedRating?: NullableFloatFieldUpdateOperationsInput | number | null
-    totalRating?: NullableFloatFieldUpdateOperationsInput | number | null
-    totalRatingCount?: NullableIntFieldUpdateOperationsInput | number | null
-    url?: NullableStringFieldUpdateOperationsInput | string | null
-    igdbId?: IntFieldUpdateOperationsInput | number
-    originalPlatform?: NullableStringFieldUpdateOperationsInput | string | null
-    covers?: CoverUpdateManyWithoutGameNestedInput
-    ageRating?: GameRatingUpdateOneWithoutGamesNestedInput
-    developer?: DevelopersUpdateOneWithoutGamesNestedInput
-    screenshots?: ScreenshotUpdateManyWithoutGameNestedInput
-    genres?: GenreUpdateManyWithoutGamesNestedInput
-    platforms?: PlatformUpdateManyWithoutGamesNestedInput
-    completedByUsers?: UserProfileUpdateManyWithoutCompletedGamesNestedInput
+  export type UserGameCreateManyProfileInput = {
+    gameId: number
+    isSaved?: boolean
+    isPlaying?: boolean
+    isCompleted?: boolean
+    inCollection?: boolean
+    lastViewedAt?: Date | string | null
   }
 
-  export type GameUncheckedUpdateWithoutSavedByUsersInput = {
-    id?: IntFieldUpdateOperationsInput | number
-    name?: StringFieldUpdateOperationsInput | string
-    slug?: StringFieldUpdateOperationsInput | string
-    summary?: NullableStringFieldUpdateOperationsInput | string | null
-    storyline?: NullableStringFieldUpdateOperationsInput | string | null
-    firstReleaseDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    coverUrl?: NullableStringFieldUpdateOperationsInput | string | null
-    rating?: NullableFloatFieldUpdateOperationsInput | number | null
-    aggregatedRating?: NullableFloatFieldUpdateOperationsInput | number | null
-    totalRating?: NullableFloatFieldUpdateOperationsInput | number | null
-    totalRatingCount?: NullableIntFieldUpdateOperationsInput | number | null
-    url?: NullableStringFieldUpdateOperationsInput | string | null
-    igdbId?: IntFieldUpdateOperationsInput | number
-    originalPlatform?: NullableStringFieldUpdateOperationsInput | string | null
-    ageRatingId?: NullableIntFieldUpdateOperationsInput | number | null
-    developerId?: NullableIntFieldUpdateOperationsInput | number | null
-    covers?: CoverUncheckedUpdateManyWithoutGameNestedInput
-    screenshots?: ScreenshotUncheckedUpdateManyWithoutGameNestedInput
-    genres?: GenreUncheckedUpdateManyWithoutGamesNestedInput
-    platforms?: PlatformUncheckedUpdateManyWithoutGamesNestedInput
-    completedByUsers?: UserProfileUncheckedUpdateManyWithoutCompletedGamesNestedInput
+  export type UserContentCreateManyProfileInput = {
+    gameId: number
+    type: $Enums.ContentType
+    externalId: string
+    savedAt?: Date | string | null
+    lastViewedAt?: Date | string | null
   }
 
-  export type GameUncheckedUpdateManyWithoutSavedByUsersInput = {
-    id?: IntFieldUpdateOperationsInput | number
-    name?: StringFieldUpdateOperationsInput | string
-    slug?: StringFieldUpdateOperationsInput | string
-    summary?: NullableStringFieldUpdateOperationsInput | string | null
-    storyline?: NullableStringFieldUpdateOperationsInput | string | null
-    firstReleaseDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    coverUrl?: NullableStringFieldUpdateOperationsInput | string | null
-    rating?: NullableFloatFieldUpdateOperationsInput | number | null
-    aggregatedRating?: NullableFloatFieldUpdateOperationsInput | number | null
-    totalRating?: NullableFloatFieldUpdateOperationsInput | number | null
-    totalRatingCount?: NullableIntFieldUpdateOperationsInput | number | null
-    url?: NullableStringFieldUpdateOperationsInput | string | null
-    igdbId?: IntFieldUpdateOperationsInput | number
-    originalPlatform?: NullableStringFieldUpdateOperationsInput | string | null
-    ageRatingId?: NullableIntFieldUpdateOperationsInput | number | null
-    developerId?: NullableIntFieldUpdateOperationsInput | number | null
+  export type UserGameUpdateWithoutProfileInput = {
+    isSaved?: BoolFieldUpdateOperationsInput | boolean
+    isPlaying?: BoolFieldUpdateOperationsInput | boolean
+    isCompleted?: BoolFieldUpdateOperationsInput | boolean
+    inCollection?: BoolFieldUpdateOperationsInput | boolean
+    lastViewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    game?: GameUpdateOneRequiredWithoutUserGamesNestedInput
   }
 
-  export type GameUpdateWithoutCompletedByUsersInput = {
-    name?: StringFieldUpdateOperationsInput | string
-    slug?: StringFieldUpdateOperationsInput | string
-    summary?: NullableStringFieldUpdateOperationsInput | string | null
-    storyline?: NullableStringFieldUpdateOperationsInput | string | null
-    firstReleaseDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    coverUrl?: NullableStringFieldUpdateOperationsInput | string | null
-    rating?: NullableFloatFieldUpdateOperationsInput | number | null
-    aggregatedRating?: NullableFloatFieldUpdateOperationsInput | number | null
-    totalRating?: NullableFloatFieldUpdateOperationsInput | number | null
-    totalRatingCount?: NullableIntFieldUpdateOperationsInput | number | null
-    url?: NullableStringFieldUpdateOperationsInput | string | null
-    igdbId?: IntFieldUpdateOperationsInput | number
-    originalPlatform?: NullableStringFieldUpdateOperationsInput | string | null
-    covers?: CoverUpdateManyWithoutGameNestedInput
-    ageRating?: GameRatingUpdateOneWithoutGamesNestedInput
-    developer?: DevelopersUpdateOneWithoutGamesNestedInput
-    screenshots?: ScreenshotUpdateManyWithoutGameNestedInput
-    genres?: GenreUpdateManyWithoutGamesNestedInput
-    platforms?: PlatformUpdateManyWithoutGamesNestedInput
-    savedByUsers?: UserProfileUpdateManyWithoutSavedGamesNestedInput
+  export type UserGameUncheckedUpdateWithoutProfileInput = {
+    gameId?: IntFieldUpdateOperationsInput | number
+    isSaved?: BoolFieldUpdateOperationsInput | boolean
+    isPlaying?: BoolFieldUpdateOperationsInput | boolean
+    isCompleted?: BoolFieldUpdateOperationsInput | boolean
+    inCollection?: BoolFieldUpdateOperationsInput | boolean
+    lastViewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
-  export type GameUncheckedUpdateWithoutCompletedByUsersInput = {
-    id?: IntFieldUpdateOperationsInput | number
-    name?: StringFieldUpdateOperationsInput | string
-    slug?: StringFieldUpdateOperationsInput | string
-    summary?: NullableStringFieldUpdateOperationsInput | string | null
-    storyline?: NullableStringFieldUpdateOperationsInput | string | null
-    firstReleaseDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    coverUrl?: NullableStringFieldUpdateOperationsInput | string | null
-    rating?: NullableFloatFieldUpdateOperationsInput | number | null
-    aggregatedRating?: NullableFloatFieldUpdateOperationsInput | number | null
-    totalRating?: NullableFloatFieldUpdateOperationsInput | number | null
-    totalRatingCount?: NullableIntFieldUpdateOperationsInput | number | null
-    url?: NullableStringFieldUpdateOperationsInput | string | null
-    igdbId?: IntFieldUpdateOperationsInput | number
-    originalPlatform?: NullableStringFieldUpdateOperationsInput | string | null
-    ageRatingId?: NullableIntFieldUpdateOperationsInput | number | null
-    developerId?: NullableIntFieldUpdateOperationsInput | number | null
-    covers?: CoverUncheckedUpdateManyWithoutGameNestedInput
-    screenshots?: ScreenshotUncheckedUpdateManyWithoutGameNestedInput
-    genres?: GenreUncheckedUpdateManyWithoutGamesNestedInput
-    platforms?: PlatformUncheckedUpdateManyWithoutGamesNestedInput
-    savedByUsers?: UserProfileUncheckedUpdateManyWithoutSavedGamesNestedInput
+  export type UserGameUncheckedUpdateManyWithoutProfileInput = {
+    gameId?: IntFieldUpdateOperationsInput | number
+    isSaved?: BoolFieldUpdateOperationsInput | boolean
+    isPlaying?: BoolFieldUpdateOperationsInput | boolean
+    isCompleted?: BoolFieldUpdateOperationsInput | boolean
+    inCollection?: BoolFieldUpdateOperationsInput | boolean
+    lastViewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
-  export type GameUncheckedUpdateManyWithoutCompletedByUsersInput = {
-    id?: IntFieldUpdateOperationsInput | number
-    name?: StringFieldUpdateOperationsInput | string
-    slug?: StringFieldUpdateOperationsInput | string
-    summary?: NullableStringFieldUpdateOperationsInput | string | null
-    storyline?: NullableStringFieldUpdateOperationsInput | string | null
-    firstReleaseDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    coverUrl?: NullableStringFieldUpdateOperationsInput | string | null
-    rating?: NullableFloatFieldUpdateOperationsInput | number | null
-    aggregatedRating?: NullableFloatFieldUpdateOperationsInput | number | null
-    totalRating?: NullableFloatFieldUpdateOperationsInput | number | null
-    totalRatingCount?: NullableIntFieldUpdateOperationsInput | number | null
-    url?: NullableStringFieldUpdateOperationsInput | string | null
-    igdbId?: IntFieldUpdateOperationsInput | number
-    originalPlatform?: NullableStringFieldUpdateOperationsInput | string | null
-    ageRatingId?: NullableIntFieldUpdateOperationsInput | number | null
-    developerId?: NullableIntFieldUpdateOperationsInput | number | null
+  export type UserContentUpdateWithoutProfileInput = {
+    type?: EnumContentTypeFieldUpdateOperationsInput | $Enums.ContentType
+    externalId?: StringFieldUpdateOperationsInput | string
+    savedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastViewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    game?: GameUpdateOneRequiredWithoutUserContentNestedInput
+  }
+
+  export type UserContentUncheckedUpdateWithoutProfileInput = {
+    gameId?: IntFieldUpdateOperationsInput | number
+    type?: EnumContentTypeFieldUpdateOperationsInput | $Enums.ContentType
+    externalId?: StringFieldUpdateOperationsInput | string
+    savedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastViewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type UserContentUncheckedUpdateManyWithoutProfileInput = {
+    gameId?: IntFieldUpdateOperationsInput | number
+    type?: EnumContentTypeFieldUpdateOperationsInput | $Enums.ContentType
+    externalId?: StringFieldUpdateOperationsInput | string
+    savedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastViewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type CoverCreateManyGameInput = {
@@ -17651,6 +20838,23 @@ export namespace Prisma {
     height?: number | null
     width?: number | null
     igdbId: number
+  }
+
+  export type UserGameCreateManyGameInput = {
+    profileId: number
+    isSaved?: boolean
+    isPlaying?: boolean
+    isCompleted?: boolean
+    inCollection?: boolean
+    lastViewedAt?: Date | string | null
+  }
+
+  export type UserContentCreateManyGameInput = {
+    profileId: number
+    type: $Enums.ContentType
+    externalId: string
+    savedAt?: Date | string | null
+    lastViewedAt?: Date | string | null
   }
 
   export type CoverUpdateWithoutGameInput = {
@@ -17758,36 +20962,55 @@ export namespace Prisma {
     releaseOrder?: NullableIntFieldUpdateOperationsInput | number | null
   }
 
-  export type UserProfileUpdateWithoutSavedGamesInput = {
-    user?: UserUpdateOneRequiredWithoutUserProfileNestedInput
-    completedGames?: GameUpdateManyWithoutCompletedByUsersNestedInput
+  export type UserGameUpdateWithoutGameInput = {
+    isSaved?: BoolFieldUpdateOperationsInput | boolean
+    isPlaying?: BoolFieldUpdateOperationsInput | boolean
+    isCompleted?: BoolFieldUpdateOperationsInput | boolean
+    inCollection?: BoolFieldUpdateOperationsInput | boolean
+    lastViewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    profile?: UserProfileUpdateOneRequiredWithoutGamesNestedInput
   }
 
-  export type UserProfileUncheckedUpdateWithoutSavedGamesInput = {
-    id?: IntFieldUpdateOperationsInput | number
-    userId?: IntFieldUpdateOperationsInput | number
-    completedGames?: GameUncheckedUpdateManyWithoutCompletedByUsersNestedInput
+  export type UserGameUncheckedUpdateWithoutGameInput = {
+    profileId?: IntFieldUpdateOperationsInput | number
+    isSaved?: BoolFieldUpdateOperationsInput | boolean
+    isPlaying?: BoolFieldUpdateOperationsInput | boolean
+    isCompleted?: BoolFieldUpdateOperationsInput | boolean
+    inCollection?: BoolFieldUpdateOperationsInput | boolean
+    lastViewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
-  export type UserProfileUncheckedUpdateManyWithoutSavedGamesInput = {
-    id?: IntFieldUpdateOperationsInput | number
-    userId?: IntFieldUpdateOperationsInput | number
+  export type UserGameUncheckedUpdateManyWithoutGameInput = {
+    profileId?: IntFieldUpdateOperationsInput | number
+    isSaved?: BoolFieldUpdateOperationsInput | boolean
+    isPlaying?: BoolFieldUpdateOperationsInput | boolean
+    isCompleted?: BoolFieldUpdateOperationsInput | boolean
+    inCollection?: BoolFieldUpdateOperationsInput | boolean
+    lastViewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
-  export type UserProfileUpdateWithoutCompletedGamesInput = {
-    user?: UserUpdateOneRequiredWithoutUserProfileNestedInput
-    savedGames?: GameUpdateManyWithoutSavedByUsersNestedInput
+  export type UserContentUpdateWithoutGameInput = {
+    type?: EnumContentTypeFieldUpdateOperationsInput | $Enums.ContentType
+    externalId?: StringFieldUpdateOperationsInput | string
+    savedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastViewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    profile?: UserProfileUpdateOneRequiredWithoutContentNestedInput
   }
 
-  export type UserProfileUncheckedUpdateWithoutCompletedGamesInput = {
-    id?: IntFieldUpdateOperationsInput | number
-    userId?: IntFieldUpdateOperationsInput | number
-    savedGames?: GameUncheckedUpdateManyWithoutSavedByUsersNestedInput
+  export type UserContentUncheckedUpdateWithoutGameInput = {
+    profileId?: IntFieldUpdateOperationsInput | number
+    type?: EnumContentTypeFieldUpdateOperationsInput | $Enums.ContentType
+    externalId?: StringFieldUpdateOperationsInput | string
+    savedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastViewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
-  export type UserProfileUncheckedUpdateManyWithoutCompletedGamesInput = {
-    id?: IntFieldUpdateOperationsInput | number
-    userId?: IntFieldUpdateOperationsInput | number
+  export type UserContentUncheckedUpdateManyWithoutGameInput = {
+    profileId?: IntFieldUpdateOperationsInput | number
+    type?: EnumContentTypeFieldUpdateOperationsInput | $Enums.ContentType
+    externalId?: StringFieldUpdateOperationsInput | string
+    savedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastViewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type GameCreateManyAgeRatingInput = {
@@ -17827,8 +21050,8 @@ export namespace Prisma {
     screenshots?: ScreenshotUpdateManyWithoutGameNestedInput
     genres?: GenreUpdateManyWithoutGamesNestedInput
     platforms?: PlatformUpdateManyWithoutGamesNestedInput
-    savedByUsers?: UserProfileUpdateManyWithoutSavedGamesNestedInput
-    completedByUsers?: UserProfileUpdateManyWithoutCompletedGamesNestedInput
+    userGames?: UserGameUpdateManyWithoutGameNestedInput
+    userContent?: UserContentUpdateManyWithoutGameNestedInput
   }
 
   export type GameUncheckedUpdateWithoutAgeRatingInput = {
@@ -17851,8 +21074,8 @@ export namespace Prisma {
     screenshots?: ScreenshotUncheckedUpdateManyWithoutGameNestedInput
     genres?: GenreUncheckedUpdateManyWithoutGamesNestedInput
     platforms?: PlatformUncheckedUpdateManyWithoutGamesNestedInput
-    savedByUsers?: UserProfileUncheckedUpdateManyWithoutSavedGamesNestedInput
-    completedByUsers?: UserProfileUncheckedUpdateManyWithoutCompletedGamesNestedInput
+    userGames?: UserGameUncheckedUpdateManyWithoutGameNestedInput
+    userContent?: UserContentUncheckedUpdateManyWithoutGameNestedInput
   }
 
   export type GameUncheckedUpdateManyWithoutAgeRatingInput = {
@@ -17892,8 +21115,8 @@ export namespace Prisma {
     developer?: DevelopersUpdateOneWithoutGamesNestedInput
     screenshots?: ScreenshotUpdateManyWithoutGameNestedInput
     genres?: GenreUpdateManyWithoutGamesNestedInput
-    savedByUsers?: UserProfileUpdateManyWithoutSavedGamesNestedInput
-    completedByUsers?: UserProfileUpdateManyWithoutCompletedGamesNestedInput
+    userGames?: UserGameUpdateManyWithoutGameNestedInput
+    userContent?: UserContentUpdateManyWithoutGameNestedInput
   }
 
   export type GameUncheckedUpdateWithoutPlatformsInput = {
@@ -17916,8 +21139,8 @@ export namespace Prisma {
     covers?: CoverUncheckedUpdateManyWithoutGameNestedInput
     screenshots?: ScreenshotUncheckedUpdateManyWithoutGameNestedInput
     genres?: GenreUncheckedUpdateManyWithoutGamesNestedInput
-    savedByUsers?: UserProfileUncheckedUpdateManyWithoutSavedGamesNestedInput
-    completedByUsers?: UserProfileUncheckedUpdateManyWithoutCompletedGamesNestedInput
+    userGames?: UserGameUncheckedUpdateManyWithoutGameNestedInput
+    userContent?: UserContentUncheckedUpdateManyWithoutGameNestedInput
   }
 
   export type GameUncheckedUpdateManyWithoutPlatformsInput = {
@@ -17976,8 +21199,8 @@ export namespace Prisma {
     screenshots?: ScreenshotUpdateManyWithoutGameNestedInput
     genres?: GenreUpdateManyWithoutGamesNestedInput
     platforms?: PlatformUpdateManyWithoutGamesNestedInput
-    savedByUsers?: UserProfileUpdateManyWithoutSavedGamesNestedInput
-    completedByUsers?: UserProfileUpdateManyWithoutCompletedGamesNestedInput
+    userGames?: UserGameUpdateManyWithoutGameNestedInput
+    userContent?: UserContentUpdateManyWithoutGameNestedInput
   }
 
   export type GameUncheckedUpdateWithoutDeveloperInput = {
@@ -18000,8 +21223,8 @@ export namespace Prisma {
     screenshots?: ScreenshotUncheckedUpdateManyWithoutGameNestedInput
     genres?: GenreUncheckedUpdateManyWithoutGamesNestedInput
     platforms?: PlatformUncheckedUpdateManyWithoutGamesNestedInput
-    savedByUsers?: UserProfileUncheckedUpdateManyWithoutSavedGamesNestedInput
-    completedByUsers?: UserProfileUncheckedUpdateManyWithoutCompletedGamesNestedInput
+    userGames?: UserGameUncheckedUpdateManyWithoutGameNestedInput
+    userContent?: UserContentUncheckedUpdateManyWithoutGameNestedInput
   }
 
   export type GameUncheckedUpdateManyWithoutDeveloperInput = {
@@ -18041,8 +21264,8 @@ export namespace Prisma {
     developer?: DevelopersUpdateOneWithoutGamesNestedInput
     screenshots?: ScreenshotUpdateManyWithoutGameNestedInput
     platforms?: PlatformUpdateManyWithoutGamesNestedInput
-    savedByUsers?: UserProfileUpdateManyWithoutSavedGamesNestedInput
-    completedByUsers?: UserProfileUpdateManyWithoutCompletedGamesNestedInput
+    userGames?: UserGameUpdateManyWithoutGameNestedInput
+    userContent?: UserContentUpdateManyWithoutGameNestedInput
   }
 
   export type GameUncheckedUpdateWithoutGenresInput = {
@@ -18065,8 +21288,8 @@ export namespace Prisma {
     covers?: CoverUncheckedUpdateManyWithoutGameNestedInput
     screenshots?: ScreenshotUncheckedUpdateManyWithoutGameNestedInput
     platforms?: PlatformUncheckedUpdateManyWithoutGamesNestedInput
-    savedByUsers?: UserProfileUncheckedUpdateManyWithoutSavedGamesNestedInput
-    completedByUsers?: UserProfileUncheckedUpdateManyWithoutCompletedGamesNestedInput
+    userGames?: UserGameUncheckedUpdateManyWithoutGameNestedInput
+    userContent?: UserContentUncheckedUpdateManyWithoutGameNestedInput
   }
 
   export type GameUncheckedUpdateManyWithoutGenresInput = {
