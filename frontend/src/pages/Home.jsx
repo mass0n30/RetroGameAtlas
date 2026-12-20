@@ -114,7 +114,7 @@ function Home() {
           categoryData: result.categoryData,
         }));
 
-        setDashboardGame(result.dashboardGame); // PERSONALIZED RECOMMENDATIONS? 
+        setDashboardGame(result.dashboardGame); // PERSONALIZED RECOMMENDATIONS?
 
         // reset boolean fetch after updated posts fetch
       } catch (error) {
@@ -125,7 +125,7 @@ function Home() {
     // initiate GET home fetch if there's a token else continue guest mode
      if (token) {
       fetchUser();
-     } else {
+     } else if (!token && !session.user) {
       fetchGuestMode();
      }
   }, [token]);

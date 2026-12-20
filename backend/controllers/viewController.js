@@ -3,49 +3,76 @@ const {prisma} = require("../db/prismaClient.js");
 
 async function getUserProfile(req, res, next) {
   try {
-    const userId = req.user?.id || req.params?.userId;
-
-    if (!userId) {
-      return res.status(400).json({ error: "Missing userId" });
-    }
+    const userId = Number(req.user?.id ?? req.params?.userId);
 
     const profile = await prisma.userProfile.findUnique({
-      where: { userId: userId },
+      where: { userId },
       select: {
-        savedGames: {
-          select: {
-            id: true,
-            name: true,
-            coverUrl: true,
-            igdbId: true,
-            genres: { select: { id: true, name: true } },
-            platforms: { select: { id: true, name: true, displayabbrev: true } },
+        id: true,
+        games: {
+          where: {
+            OR: [
+              { isSaved: true },
+              { isCompleted: true },
+            ],
           },
-        },
-        completedGames: {
           select: {
-            id: true,
-            name: true,
-            coverUrl: true,
-            igdbId: true,
-            genres: { select: { id: true, name: true } },
-            platforms: { select: { id: true, name: true , displayabbrev: true} },
+            isSaved: true,
+            isCompleted: true,
+            game: {
+              select: {
+                id: true,
+                name: true,
+                coverUrl: true,
+                igdbId: true,
+                genres: {
+                  select: { id: true, name: true },
+                },
+                platforms: {
+                  select: { id: true, name: true, displayabbrev: true },
+                },
+              },
+            },
           },
         },
       },
     });
 
-
     if (!profile) {
       return res.status(404).json({ error: "Profile not found" });
     }
 
-    return profile;
+    // separating saved and completed games
+    const savedGames = profile.games
+      .filter(g => g.isSaved)
+      .map(g => g.game);
+
+    const completedGames = profile.games
+      .filter(g => g.isCompleted)
+      .map(g => g.game);
+
+    // calculating profile stats
+    const [currentlyPlayingCount, inCollectionCount] = await Promise.all([
+      prisma.userGame.count({
+        where: { profileId: profile.id, isPlaying: true },
+      }),
+      prisma.userGame.count({
+        where: { profileId: profile.id, inCollection: true },
+      }),
+    ]);
+
+    return {
+      savedGames,
+      completedGames,
+      currentlyPlayingCount,
+      beatenCount: completedGames.length,
+      inCollectionCount,
+    };
+
   } catch (error) {
     return next(error);
   }
 }
-
 
 async function getAllCategoryData(req, res, next) {
 
@@ -354,11 +381,11 @@ async function handleGetGameOriginalPlatform(originalPlatform) {
 }
 
 const {getGenre} = require( "../services/twitch.js");
-
+const {updateLastViewed} = require('../controllers/dataController/updateController.js');
 
 async function handleGetGameDetails(req, res, next, igdbId) {
 
-  const gameIgdbId = parseInt(req.params.gameId || igdbId);
+  const gameIgdbId = parseInt(req.params.gameIgdbId || igdbId);
 
   const genres = await getGenre(gameIgdbId);
 
@@ -375,6 +402,8 @@ async function handleGetGameDetails(req, res, next, igdbId) {
         ageRating: true,
       },
     });
+
+    await updateLastViewed(req.user?.id, gameDetails.id);
 
     gameDetails.genres = genres;
 

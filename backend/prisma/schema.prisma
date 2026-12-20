@@ -58,6 +58,7 @@ enum ContentType {
   TWITCH
 }
 
+// for user saved content and recommendations 
 model UserContent {
   profileId    Int
   gameId       Int

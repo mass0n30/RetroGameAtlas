@@ -62,7 +62,12 @@ useEffect(() => {
   setLoading(true);
   async function fetchDetails() {
     try {
-      const res = await axios.get(`${import.meta.env.VITE_API_URL}/home/details/${gameIgdbId}`);
+      const res = await axios.get(`${import.meta.env.VITE_API_URL}/home/details/${gameIgdbId}`,
+        {
+          headers: token
+            ? { Authorization: `Bearer ${token}` }
+            : {},
+        });
       setGameDetails(res.data.game.gameDetails);
       res.data.game.normalizedScreenshots ? setScreenshots(res.data.game.normalizedScreenshots) : null;
       res.data.game.platformLogo ? setPlatformLogo(res.data.game.platformLogo) : null;

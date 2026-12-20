@@ -2,96 +2,78 @@
 const { prisma } = require("../../db/prismaClient.js");
 
 async function updateUserSavedGames(req, res, next) {
-
-  const gameId = parseInt(req.params.gameid);
-  const igdbId = (req.body.gameDetails.igdbId);
-
-  // checking users saved games first
-  const userProfile = await prisma.userProfile.findUnique({
-    where: { userId: req.user.id },
-    include: { savedGames: true }, 
-  });
-
-  const isSaved = userProfile.savedGames.some(game => game.igdbId === igdbId);
-
-  if (isSaved) {
-    const updatedUserProfile = await prisma.userProfile.update({
-      where: {userId: req.user.id},
-      data: {
-        savedGames: {
-          disconnect: {igdbId: igdbId}
-        },
-      },
-      include: {
-        savedGames: true,
-        completedGames: true,
-      }
-    });
-    return updatedUserProfile;
-
-  } else {
-    const updatedUserProfile = await prisma.userProfile.update({
-      where: {userId: req.user.id},
-      data: {
-        savedGames: {
-          connect: {igdbId: igdbId}
-        },
-      },
-      include: {
-        savedGames: true,
-        completedGames: true,
-      }
-    });
-    return updatedUserProfile;
-  }
-};
+  return updateUserGame(req, 'isSaved');
+}
 
 async function updateUserCompletedGames(req, res, next) {
+  return updateUserGame(req, 'isCompleted');
+}
 
-  const gameId = parseInt(req.params.gameid);
-  const igdbId = (req.body.gameDetails.igdbId);
+async function updateUserGame(req, field) {
 
-  // checking users saved games first
-  const userProfile = await prisma.userProfile.findUnique({
+  const igdbId = Number(req.body.gameDetails.igdbId);
+
+  const userProfile = await prisma.userProfile.findUniqueOrThrow({
     where: { userId: req.user.id },
-    include: { completedGames: true }, 
   });
 
-  const isCompleted = userProfile.completedGames.some(game => game.igdbId === igdbId);
+  const game = await prisma.game.findUniqueOrThrow({
+    where: { igdbId },
+    select: { id: true },
+  });
 
-  if (isCompleted) {
-    const updatedUserProfile = await prisma.userProfile.update({
-      where: {userId: req.user.id},
-      data: {
-        completedGames: {
-          disconnect: {igdbId: igdbId}
-        },
-      },
-      include: {
-        savedGames: true,
-        completedGames: true,
-      }
-    });
-    return updatedUserProfile;
+  // checking existing game relationship
+  const ids = { profileId: userProfile.id, gameId: game.id };
+  const where = { profileId_gameId: ids };
 
-  } else {
-    const updatedUserProfile = await prisma.userProfile.update({
-      where: {userId: req.user.id},
-      data: {
-        completedGames: {
-          connect: {igdbId: igdbId}
-        },
-      },
-      include: {
-        savedGames: true,
-        completedGames: true,
-      }
-    });
-    return updatedUserProfile;
-  }
-};
+  const userGame = await prisma.userGame.findUnique({ where });
 
+  // create or toggle saved/completed status
+  await prisma.userGame.upsert({
+    where,
+    create: {
+      ...ids,
+      [field]: true,
+    },
+    update: {
+      [field]: !userGame?.[field],
+    },
+  });
 
+  // retrieving updated games
+  const games = await prisma.userGame.findMany({
+    where: {
+      profileId: userProfile.id,
+      OR: [{ isSaved: true }, { isCompleted: true }],
+    },
+    include: { game: true },
+  });
+
+  return {
+    ...userProfile,
+    savedGames: games.filter(g => g.isSaved).map(g => g.game),
+    completedGames: games.filter(g => g.isCompleted).map(g => g.game),
+  };
+}
+
+async function updateLastViewed(userId, gameId) {
+  if (!userId) return;
+
+  const userProfile = await prisma.userProfile.findUnique({
+    where: { userId },
+  });
+
+  if (!userProfile) return;
+
+  const ids = { profileId: userProfile.id, gameId };
+  const lastViewedAt = new Date();
+
+  await prisma.userGame.upsert({
+    where: { profileId_gameId: ids },
+    create: { ...ids, lastViewedAt },
+    update: { lastViewedAt },
+  });
+}
 
 async function handleUpdateGamePlatforms(game, platformData) {
 
@@ -151,4 +133,4 @@ async function handleUpdateGameDeveloper(gameDeveloperId, game) {
   }
 };
 
-module.exports = { updateUserCompletedGames,updateUserSavedGames, handleUpdateGamePlatforms, handleUpdateGameAgeRating, handleUpdateGameDeveloper};
+module.exports = { updateUserCompletedGames, updateLastViewed, updateUserSavedGames, handleUpdateGamePlatforms, handleUpdateGameAgeRating, handleUpdateGameDeveloper};

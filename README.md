@@ -9,6 +9,7 @@
 - Add explore by era/library section on Dashboard? (reference generated inspo)
 - Collection has saved games/games in collection (estimated value calculated + progress/completed & time) 
   * Consider implementing the PriceChart or other recommended price API for correct median data?
+- GameDetails redesign - imagine layout then refactor with tailwind
 
 C# & .NET ???
 - Add tables to track user preferences for Continue explore section on dashboard?

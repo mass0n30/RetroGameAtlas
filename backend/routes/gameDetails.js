@@ -3,7 +3,7 @@ const gameDetailsRouter = Router();
 const passport = require('passport');
 const {handleGetGameDetails, handleGetGameData} = require('../controllers/viewController');
 
-gameDetailsRouter.get('/:gameIgdbId', async (req, res, next) => {
+gameDetailsRouter.get('/:gameIgdbId', passport.authenticate('jwt', {session:false}), async (req, res, next) => {
 
  const gameDetails = await handleGetGameDetails(req, res, next);
 
