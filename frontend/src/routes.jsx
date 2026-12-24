@@ -1,73 +1,29 @@
-import App from "./App"; 
-import Home from "./pages/Home"; 
-import ErrorPage from "./pages/ErrorPage";
-import Login from "./pages/Login";
-import Signup from "./pages/Signup";
-import DiscoverSection from "./pages/Discover";
-import GameDetails from "./pages/GameDetails";
-import Collection from "./pages/Collection";
-import Watchlist from "./pages/Watchlist"
-import DashboardSection from "./pages/DashBoard";
-import SettingsPage from "./pages/SettingsPage";
+import App from './App';
+import Home from './pages/Home';
+import ErrorPage from './pages/ErrorPage';
+import Account from './pages/Account';
+import Discover from './pages/Discover';
+import GameDetails from './pages/GameDetails';
+import Collection from './pages/Collection';
+import Dashboard from './pages/DashBoard';
+import { Navigate } from 'react-router-dom';
 
-import { Navigate } from "react-router-dom";
-
-
-const routes = [
-  {
-    path: "/", 
-    element: <App />, 
-    errorElement: <ErrorPage />,
-    children: [
-      {
-        index: true, // default render
-        element:<Navigate to="/home"/>,         
-      },
-      {
-        path: "login",
-        element: <Navigate to="/home"/>
-      },
-      {
-        path: "log-in",
-        element: <Login />
-      },
-      {
-        path: "sign-up",
-        element: <Signup />,
-      },
-      {
-        path: "home",
-        element: <Home/>,
-        children: [
-          {
-            index: true,
-            element: <DashboardSection/> 
-          },
-          {
-            path: "discover",
-            element: <DiscoverSection/>
-          },
-          {
-            path: "details/:gameIgdbId",
-            element: <GameDetails/>
-          },
-          {
-            path: "saved",
-            element: <Collection/>
-          },
-          {
-            path: "watchlist",
-            element: <Watchlist/>
-          },
-          {
-            path: "settings",
-            element: <SettingsPage/>
-          },
-        ]
-      },
-    ]
-  },
-
-];
-
-export default routes;
+export default [{
+  path: '/', element: <App />, errorElement: <ErrorPage />,
+  children: [
+    { index: true, element: <Navigate to="/home" replace /> },
+    { path: 'login', element: <Navigate to="/log-in" replace /> },
+    { path: 'log-in', element: <Account /> },
+    { path: 'sign-up', element: <Account signup /> },
+    {
+      path: 'home', element: <Home />, children: [
+        { index: true, element: <Dashboard /> },
+        { path: 'discover', element: <Discover /> },
+        { path: 'details/:gameIgdbId', element: <GameDetails /> },
+        { path: 'collection', element: <Collection /> },
+        { path: 'saved', element: <Navigate to="/home/collection" replace /> },
+        { path: 'dashboard', element: <Navigate to="/home" replace /> },
+      ],
+    },
+  ],
+}];

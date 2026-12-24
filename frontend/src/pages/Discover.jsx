@@ -1,98 +1,79 @@
+import { useEffect, useState, useRef } from 'react';
+import { useOutletContext } from 'react-router-dom';
+import { ArrowDown, ArrowUp, Image, LibraryBig, Shuffle, SlidersHorizontal } from 'lucide-react';
+import { api } from '../api';
+import { freshFilters, queryString } from '../helpers';
+import GameGrid from '../components/GameCard';
+import FilterDrop from '../components/FilterDrop';
 
-import { useEffect, useRef, useState, useId } from 'react';
-import { useOutletContext, useLocation } from "react-router-dom";
-import InfiniteScroll from "react-infinite-scroll-component";
-import GameCard from '../components/GameCard';
-import GameCardSS from '../components/GameCardSS';
-import axios from "axios";
-import { CustomSpinnerDotsBottom } from '../components/Spinner';
-import CustomSpinner from '../components/Spinner';
-import { CustomSpinnerDots } from '../components/Spinner';
-import { SearchX, Info } from 'lucide-react';
-
-//import Loader from "./Loader";
-
-
-function DiscoverSection() {
-  const {session, query, limit, filters, gameData, setGameData, ui, setUi, status, setActiveButton} = useOutletContext();
-
-  // InfiniteScroll state var
-  const [hasMore, setHasMore] = useState(true);
-  
-  const stableId = useId();
+export default function Discover() {
+  const { filters, setFilters, results, setResults } = useOutletContext();
+  const [open, setOpen] = useState(false);
+  const [loadMore, setLoadMore] = useState(false);
+  const [failure, setFailure] = useState(null);
+  const sentinel = useRef(null);
+  const query = queryString(filters);
+  const page = results?.query === query ? results : null;
+  const failed = failure === query;
+  const pending = !page || loadMore;
+  const count = filters.genre.length + filters.platform.length + filters.developer.length + !!filters.minyear + !!filters.maxyear;
 
   useEffect(() => {
-    setActiveButton("discover");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, []);
+    if (!pending || failed) return;
+    const controller = new AbortController();
+    const offset = page ? page.offset + 1 : 0;
+    api('/home/games?' + query + '&offset=' + offset, { signal: controller.signal }).then(data => {
+      if (controller.signal.aborted) return;
+      const combined = [...(page?.games || []), ...data.games];
+      const games = [...new Map(combined.map(game => [game.igdbId, game])).values()];
+      setResults({ query, offset, games, hasMore: data.hasMore && data.games.length > 0 });
+      setLoadMore(false);
+      setFailure(null);
+    }).catch(() => {
+      if (!controller.signal.aborted) { setFailure(query); setLoadMore(false); }
+    });
+    return () => controller.abort();
+  }, [pending, page, query, failed, setResults]);
 
-  // fetch more logic for Infinite Scroll
-  // Loader logic or Load more ?????
-  const fetchMoreData = () => {
-    setUi(prev => ({ ...prev, mount: false }));
-    setTimeout(() => {
-    axios
-    .get(`${import.meta.env.VITE_API_URL}/home/games?${query}&order=${filters.order.data}&dir=${filters.order.order}&offset=${gameData.index + 1}&limit=${limit}&discover=${filters.discover}`,)
-    .then((res) => {
-      console.log(res, 'response');
+  useEffect(() => {
+    if (!page?.hasMore || pending || failed || !window.IntersectionObserver) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) setLoadMore(true);
+    }, { rootMargin: '280px' });
+    observer.observe(sentinel.current);
+    return () => observer.disconnect();
+  }, [page, pending, failed]);
 
-      setGameData(prev => ({
-        ...prev,
-        index: prev.index + 1,
-        games: [...prev.games, ...res.data.games],
-      }));
-
-      res.data.games.length > 0 ? setHasMore(true) : setHasMore(false);       
-    })
-    .catch((err) => console.log(err));
-    }, 3000)
-  };
-
-
-
-   if (status.noResult === true) {
-    return (
-    <div style={{ display: "flex", gap: "1rem", flexDirection: "row", flex: 1, alignItems: "center", justifyContent: "center" }} className='noResultsContainer'>
-      <Info size={30} style={{ marginLeft: "0rem", marginBottom: "2rem" }} color='#a3a3a3ff'/>     
-      <div className='resultsTextContainer'>
-        <div className='noResultsText'>No Results Found</div>
-        <div style={{ color: '#a3a3a3ff', fontSize: '0.8rem' }}>Try a different spelling or fewer filters</div>
-      </div>
+  return <>
+    <div>
+      <div className="eyebrow mb-2">Game archive</div>
+      <h1 className="break-words">{filters.search ? 'Results for “' + filters.search + '”' : 'Discover'}</h1>
     </div>
-  );
+    <div className="flex flex-wrap items-center gap-2">
+      <div className="flex gap-1 rounded-xl bg-surface p-1">
+        {[['covers', LibraryBig, 'Covers'], ['screenshots', Image, 'Screenshots'], ['shuffle', Shuffle, 'Shuffle']].map(([mode, Icon, label]) =>
+          <button key={mode} className="mode" aria-pressed={filters.mode === mode} onClick={() =>
+            setFilters({ ...filters, mode, seed: mode === 'shuffle' ? freshFilters().seed : filters.seed })}><Icon size={16}/>{label}</button>)}
+      </div>
+      <button className="secondary sm:ml-auto" aria-expanded={open} onClick={() => setOpen(!open)}><SlidersHorizontal size={16}/>Filters {count || ''}</button>
+      {filters.mode !== 'shuffle' && <div className="flex gap-1">
+        <select aria-label="Sort by" value={filters.order} onChange={e => setFilters({ ...filters, order: e.target.value })}>
+          <option>Rating</option><option>Popularity</option><option>Release Date</option>
+        </select>
+        <button className="secondary" aria-label={filters.descending ? 'Sort ascending' : 'Sort descending'} onClick={() => setFilters({ ...filters, descending: !filters.descending })}>
+          {filters.descending ? <ArrowDown size={16}/> : <ArrowUp size={16}/>}
+        </button>
+      </div>}
+    </div>
+    {open && <FilterDrop/>}
+    {page && <GameGrid games={page.games} shots={filters.mode !== 'covers'}/>}
+    <div className="text-center" ref={sentinel}>
+      {failed ? <button className="secondary" onClick={() => {setFailure(null); setLoadMore(!!page);}}>Retry loading games</button>
+        : pending ? <p role="status">Loading games…</p>
+        : !page.games.length ? <><p>No games found. Try fewer filters or a different spelling.</p>
+          <button className="secondary mt-4" onClick={() => setFilters(freshFilters())}>Reset search</button></>
+        : page.hasMore ? <button className="secondary" onClick={() => setLoadMore(true)}>Load more</button>
+        : <p>End of results</p>}
+    </div>
+  </>;
 }
-
-  return (
-    <InfiniteScroll
-      dataLength={gameData.games.length * gameData.index}
-      next={fetchMoreData}
-      hasMore={hasMore}
-      loader={<CustomSpinnerDotsBottom/>}
-      scrollableTarget={null}
-      >
-      <section className='gameListContainer'>
-
-      { ui.screenshotMode ? (
-    
-      gameData.games.map((game, index) => (
-        <GameCardSS style={ui.mount ? { animationDelay: `${index * 0.24}s` }: {}} key={`${stableId}-${index}`} index={index} randomScreenshot={game.randomScreenshot.url} mount={ui.mount}
-        setMount={(value) => setUi(prev => ({ ...prev, mount: typeof value === 'function' ? value(prev.mount) : value }))}
-        gameId={game.id} gameIgdbId={game.igdbId}
-        setGameId={(value) => setGameData(prev => ({ ...prev, gameId: typeof value === 'function' ? value(prev.gameId) : value }))}
-        coverUrl={game.coverUrl} loading={status.loading} screenshots={game.screenshots} length={game.screenshots.length} user={session.user} guest={session.guest}/>
-    ))) : (
-      gameData.games.map((game, index) => (
-        <GameCard style={ui.mount ? { animationDelay: `${index * 0.24}s` }: {}} key={`${stableId}-${index}`} index={index} mount={ui.mount}
-        setMount={(value) => setUi(prev => ({ ...prev, mount: typeof value === 'function' ? value(prev.mount) : value }))}
-        gameId={game.id} gameIgdbId={game.igdbId}
-        setGameId={(value) => setGameData(prev => ({ ...prev, gameId: typeof value === 'function' ? value(prev.gameId) : value }))}
-        coverUrl={game.coverUrl} loading={status.loading} user={session.user} guest={session.guest}/>
-      ))
-    )}
-      </section>
-      {!hasMore && status.noResult !== true && <div className='endResultContainer'><p className='endResult'>No More Results</p> <img style={{ width: "80px", height: "auto" }} className='endResultImg' src="/logo/originallogo.png" alt="End of Results"/></div>}
-    </InfiniteScroll>
-  )
-}
-
-export default DiscoverSection;

@@ -20,6 +20,7 @@
     "axios": "^1.12.2",
     "lucide-react": "^0.555.0",
     "normalize.css": "^8.0.1",
+    "prop-types": "^15.8.1",
     "react": "^18.3.1",
     "react-aria-components": "^1.13.0",
     "react-dom": "^18.3.1",

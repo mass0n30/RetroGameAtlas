@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   Box,
   Paper,
@@ -6,20 +6,14 @@ import {
   List,
   ListItem,
   ListItemText,
-  Switch,
   Select,
   MenuItem,
   FormControl,
-  InputLabel,
   Button,
-  Divider,
-  Slider,
 } from '@mui/material';
 
 export default function Settings() {
-  const [darkMode, setDarkMode] = useState(true);
-  const [notifications, setNotifications] = useState(false);
-  const [gridSize, setGridSize] = useState(4);
+  const gridSize = 4;
   const [accent, setAccent] = useState('purple');
 
   return (

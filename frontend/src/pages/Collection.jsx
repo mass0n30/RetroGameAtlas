@@ -1,64 +1,22 @@
-import { useEffect, useRef, useState, useId } from 'react';
-import { useOutletContext, useLocation } from "react-router-dom";
-import InfiniteScroll from "react-infinite-scroll-component";
-import GameCard from '../components/GameCard';
-import GameCardSS from '../components/GameCardSS';
-import axios from "axios";
-import CustomSpinnerBottom from '../components/Spinner';
-import CustomSpinner from '../components/Spinner';
-import { DashBoardContainerSkeleton } from '../components/Skeleton';
+import { Link, useOutletContext, useSearchParams } from 'react-router-dom';
+import GameGrid from '../components/GameCard';
 
-
-function Collection() {
-  const {loading, mount, setMount} = useOutletContext();
-
-  const [games, setGames] = useState([]);
-
-  const stableId = useId();
-
-  const token = localStorage.getItem('usertoken');
-
-  useEffect(() => {
-    axios.get(`${import.meta.env.VITE_API_URL}/home/saved`, {
-      headers: {
-        'Authorization': `Bearer ${token}`,
-      }
-    })
-    .then(response => {
-      console.log(response.data, 'test');
-      setGames(response.data.savedGames);
-    })
-    .catch(error => {
-      console.error('Error fetching data:', error);
-    });
-  }, [token])
-
-    if (loading || games.length == 0) {
-      return (
-        <section>
-          <DashBoardContainerSkeleton />
-        </section>
-      );
-    }
-
-    return (
-      <>
-        <section className={'saved_games_section'}>
-          <div className={'saved_games_container'}>
-            <div className='saved_games_header'>
-              <h1 className={'saved_games_title'}>Saved Games</h1>
-            </div>
-            { games.savedGames.map((game, index) => (
-              <GameCard style={mount ? { animationDelay: `${index * 0.24}s` }: {}} key={`${stableId}-${index}`} index={index} mount={mount} setMount={setMount}
-              gameIgdbId={game.igdbId} setGameId={setGameId} coverUrl={game.coverUrl} loading={loading} user={user}/>
-            ))
-            } Collection
-          </div>
-        </section>
-      
-      </>
-    )
-
+export default function Collection() {
+  const { session, signedIn } = useOutletContext();
+  const [params, setParams] = useSearchParams();
+  const completed = params.get('tab') === 'completed';
+  const games = session?.userProfile[completed ? 'completedGames' : 'savedGames'];
+  return <>
+    <h1>My collection</h1>
+    {!signedIn ? <section className="panel space-y-5 p-8 text-center">
+      <p>Sign in to save games and track your completed titles.</p>
+      <Link className="primary" to="/log-in" state={{ from: '/home/collection' }}>Sign in to your library</Link>
+    </section> : !games ? <p>Waiting for your library…</p> : <>
+      <div className="flex gap-2">
+        <button className="secondary" aria-pressed={!completed} onClick={() => setParams({})}>Saved ({session.userProfile.savedGames.length})</button>
+        <button className="secondary" aria-pressed={completed} onClick={() => setParams({ tab: 'completed' })}>Completed ({session.userProfile.completedGames.length})</button>
+      </div>
+      {games.length ? <GameGrid games={games}/> : <p>No {completed ? 'completed' : 'saved'} games yet. <Link className="text-blue-300" to="/home/discover">Explore games</Link></p>}
+    </>}
+  </>;
 }
-
-export default Collection;
