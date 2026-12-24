@@ -1,5 +1,5 @@
 // prisma/seed.js
-const { prisma } = require('./prismaClient');
+
 const platforms = [
   { id: 59, name: "Atari 2600",                          releaseOrder: 0,  abbreviation: "A2600",  displayabbrev: "Atari 2600",        generation: 2, slug: "atari-2600", platformLogo: "/consoles/atari2600.png" },
   { id: 18, name: "Nintendo Entertainment System",       releaseOrder: 1,  abbreviation: "NES",    displayabbrev: "NES",               generation: 3, slug: "nes",        platformLogo: "/consoles/nes.png" },
@@ -76,7 +76,7 @@ function mapRating(ageRatingId) {
   return rating; 
 }
 
-async function seed() {
+async function seed(prisma) {
   for (const platform of platforms) {
     await prisma.platform.upsert({
       where: { id: platform.id },
@@ -103,8 +103,12 @@ async function seed() {
   console.log("All platforms, developers and ratings seeded");
 }
 
-seed()
-  .catch(e => console.error(e))
-  .finally(async () => await prisma.$disconnect());
+if (require.main === module) {
+  require('dotenv').config({ quiet: true });
+  const { prisma } = require('./prismaClient');
+  seed(prisma)
+    .catch(() => { console.error('Catalog seed failed'); process.exitCode = 1; })
+    .finally(() => prisma.$disconnect());
+}
 
-  module.exports = {allPlatFormsData:platforms, allRatingsData:ratings, mapRating, allDevelopersData:developers};
+module.exports = {allPlatFormsData:platforms, allRatingsData:ratings, mapRating, allDevelopersData:developers};

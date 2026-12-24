@@ -1,79 +1,34 @@
-const { body } = require("express-validator");
-const { checkEmail } = require("../db/queries");
+const { body, validationResult } = require('express-validator');
 
-
-const alphaErr = "must only contain letters.";
-const lengthErr = "must be under 24 characters.";
-
-function validatePasswordInput() {
-  return [
-   body("password").matches(/[a-z]/)
-    .withMessage('Password must contain at least one lowercase letter')
-    .matches(/[A-Z]/)
-    .withMessage('Password must contain at least one uppercase letter')
-    .matches(/[0-9]/)
-    .withMessage('Password must contain at least one number')
-    .matches(/[^a-zA-Z0-9]/)
-    .withMessage('Password must contain at least one special character')
-  ]
+function check(req, res, next) {
+  const result = validationResult(req);
+  if (result.isEmpty()) return next();
+  // Whitelist feedback. Validation errors otherwise include submitted passwords.
+  const errors = result.array({ onlyFirstError: true }).map(({ path, msg }) => ({ path, msg }));
+  res.status(400).json({ message: errors[0].msg, errors });
 }
+
+const email = () => body('username').isString().bail().trim().isLength({ max: 254 })
+  .isEmail().withMessage('Enter a valid email address');
 
 function validateCreateUser() {
   return [
-    body("firstname")
-      .trim()
-      .notEmpty().withMessage("First name is required")
-      .isAlpha("en-US", { ignore: " " })
-      .bail()
-      .withMessage(`User first name ${alphaErr}`)
-      .bail()
-      .isLength({ min: 0, max: 24 })
-      .withMessage(`User first name ${lengthErr}`)
-      .bail(),
-    body("lastname")
-      .trim()
-      .notEmpty().withMessage("Last name is required")
-      .bail()
-      .isAlpha("en-US", { ignore: " " })
-      .withMessage(`User last name ${alphaErr}`)
-      .bail()
-      .isLength({ min: 0, max: 24 })
-      .withMessage(`User last name ${lengthErr}`)
-      .bail(),
-    body("username")
-      .trim()
-      .notEmpty().withMessage("Email is required")
-      .bail()
-      .isEmail().withMessage('Must be a valid email')
-      .bail()
-      .custom(async value => {
-        const user = await checkEmail(value);
-        if (user) {
-          throw new Error('E-mail already in use');
-        }
-      }),
-    ...validatePasswordInput(),
-
-    body('passwordconfirm').custom((value, { req }) => {
-      if (value !== req.body.password) {
-        throw new Error('Passwords do not match');
-      }
-      return value === req.body.password;
-    }),
+    ...['firstname', 'lastname', 'alias'].map(field =>
+      body(field).isString().bail().trim().isLength({ min: 1, max: 24 })
+        .withMessage('Names and username must be 1–24 characters')),
+    email(),
+    body('password').isString().bail().isLength({ min: 10 }).custom(p => Buffer.byteLength(p) <= 72)
+      .withMessage('Use at most 72 bytes for your password')
+      .matches(/[a-z]/).matches(/[A-Z]/).matches(/[0-9]/).matches(/[^a-zA-Z0-9]/)
+      .withMessage('Include a special character'),
+    body('passwordconfirm').custom((value, { req }) => value === req.body.password)
+      .withMessage('Passwords do not match'),
+    check,
   ];
-};
+}
 
 function validateUser() {
-  return [
-    
-    body("username")
-      .trim()
-      .notEmpty().withMessage("Email is required")
-  ]
-};
-
-
-module.exports = {
-   validateCreateUser,
-   validateUser,
+  return [email(), body('password').isString().bail().notEmpty(), check];
 }
+
+module.exports = { validateCreateUser, validateUser };

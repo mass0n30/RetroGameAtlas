@@ -1,6 +1,4 @@
 
-require('dotenv').config(); 
-
 // storing access token server side in global variable 
 // Update Logic to use Exp and 
 let ebayAccessToken = null;

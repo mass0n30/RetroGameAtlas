@@ -6,7 +6,7 @@
   "type": "commonjs",
   "scripts": {
     "dev": "NODE_ENV=development node app.js",
-    "test": "NODE_ENV=test jest",
+    "test": "NODE_ENV=test node --test testing/*.test.js",
     "server": "nodemon app.js",
     "start" : "node app.js"
   },

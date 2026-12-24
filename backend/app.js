@@ -1,87 +1,60 @@
-require('dotenv').config();
+if (require.main === module) require('dotenv').config({ quiet: true });
 const express = require('express');
-const path = require('path');
-const expressSession = require("express-session");
-const { PrismaSessionStore } = require('@quixo3/prisma-session-store');
-const { PrismaClient } = require('./generated/prisma/client');
-const passport = require("passport");
-require("./config/passport"); // booting strategy before any initializing
-const pgPool = require("./config/pool");
 const cors = require('cors');
-
-
-const {indexRouter} = require('./routes/index');
-const {signupRouter} = require('./routes/signup');
-const {homeRouter} = require('./routes/home');
-const { name } = require('ejs');
+const passport = require('passport');
+require('./config/passport');
+const { indexRouter } = require('./routes/index');
+const { signupRouter } = require('./routes/signup');
+const { homeRouter } = require('./routes/home');
 
 const app = express();
-
-app.use(express.static(path.join(__dirname, 'public')));
-
-
-app.use(cors({ // put client URL domain in .env eventually
-  origin: ['https://retro-game-atlas.vercel.app', 'http://localhost:5173'],
-  methods: ['GET', 'POST', 'DELETE', 'PUT'],
-  credentials: true
+app.disable('x-powered-by');
+app.set('trust proxy', 1);
+app.use(cors({
+  origin: process.env.CLIENT_ORIGIN || (process.env.NODE_ENV === 'production'
+    ? 'https://retro-game-atlas.vercel.app' : 'http://localhost:5173'),
+  methods: ['GET', 'POST', 'PUT'],
 }));
+app.use(express.json({ limit: '16kb' }));
+app.use(passport.initialize());
 
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+// Per-process guard. A multi-instance deployment should also limit at the edge.
+function rateLimit(max, windowMs) {
+  const hits = new Map();
+  setInterval(() => {
+    for (const [ip, entry] of hits) if (entry.end <= Date.now()) hits.delete(ip);
+  }, windowMs).unref();
+  return (req, res, next) => {
+    let entry = hits.get(req.ip);
+    if (!entry || entry.end <= Date.now()) {
+      entry = { count: 0, end: Date.now() + windowMs };
+      hits.set(req.ip, entry);
+    }
+    if (++entry.count > max) {
+      res.set('Retry-After', String(Math.ceil((entry.end - Date.now()) / 1000)));
+      return res.status(429).json({ message: 'Too many requests. Please try again later.' });
+    }
+    next();
+  };
+}
 
-app.set("trust proxy", 1); // need to include with secure:true to trust Railway proxy before sending HTTPS request to Express Node.js
-
-// https://expressjs.com/en/resources/middleware/session.html
-app.use(
-  expressSession({
-   cookie: {
-    maxAge: 7 * 24 * 60 * 60 * 1000, // ms
-    httpOnly: true, // Prevents client-side JS from reading the cookie
-    secure: true, // Only transmit cookie over HTTPS (essential for production)
-    sameSite: "None", // Explicitly allow cross-site cookies (essential for separate F/E, B/E)
-    },
-    secret:  process.env.SESSION_SECRET,
-    resave: true,
-    saveUninitialized: true,
-    store: new PrismaSessionStore(
-      new PrismaClient(),
-      {
-        pool: pgPool,
-        checkPeriod: 2 * 60 * 1000,  //ms
-        dbRecordIdIsSessionId: true,
-        dbRecordIdFunction: undefined,
-      }
-    )
-  })
-);
-
-app.use(passport.session());  //enables persistent login sessions
-
+app.get('/health', (req, res) => res.json({ ok: true }));
+app.post(['/', '/sign-up'], rateLimit(20, 60000));
 app.use('/', indexRouter);
 app.use('/sign-up', signupRouter);
-
+app.use('/home/details/data', rateLimit(30, 60000));
+app.use('/home/games', rateLimit(120, 60000));
 app.use('/home', homeRouter);
-
-app.post("/log-out", (req, res, next) => {
-  req.logout((err) => {
-    if (err) {
-      return res.status(400);
-    } 
-    res.status(200).json({ message: "Logged out successfully" });
-  });
-});
-
-// app level error handler for client side from next(errors) in any route
+app.use((req, res) => res.status(404).json({ message: 'Not found' }));
 app.use((err, req, res, next) => {
-  console.error(err.stack);
-
-  const statusCode = err.statusCode || 500;
-
-  res.status(statusCode).json({
-    message: err.message || 'Something went wrong!',
-  });
+  if (res.headersSent) return next(err);
+  if (err.type === 'entity.parse.failed') return res.status(400).json({ message: 'Invalid JSON' });
+  if (err.type === 'entity.too.large') return res.status(413).json({ message: 'Request too large' });
+  console.error('Request failed', req.method, req.route?.path, err.name);
+  res.status(500).json({ message: 'Unable to complete this request' });
 });
 
-
-
-app.listen(5000, () => console.log('Server started on port 5000'));
+if (require.main === module) {
+  app.listen(Number(process.env.PORT || 5000));
+}
+module.exports = app;

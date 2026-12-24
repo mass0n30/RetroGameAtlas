@@ -22,14 +22,10 @@ gameDetailsRouter.post('/data', async (req, res, next) => {
 });
 
 
- const { deleteGameById } = require('../controllers/dataController/deleteController.js');
  const {updateUserSavedGames, updateUserCompletedGames} = require('../controllers/dataController/updateController.js');
 
-gameDetailsRouter.delete('/:gameIgdbId', async (req, res, next) => {
-  await deleteGameById(req, res, next);
-});
-
 gameDetailsRouter.post('/:gameIgdbId', passport.authenticate('jwt', {session:false} ),  async (req, res, next) => {
+  let updatedProfile;
   if (req.body.type == "save") {
       updatedProfile = await updateUserSavedGames(req, res, next);
   } else {
