@@ -35,61 +35,63 @@ async function updateLastViewed(userId, gameId) {
 }
 
 async function handleUpdateGamePlatforms(game, platformData) {
-
   const originalPlatform = await getOriginalPlatform(platformData.releaseOrderIds);
 
   if (platformData.platformIds) {
     const updatedGame = await prisma.game.update({
-    where: { id: game.id },
-    data: {
-      platforms: {
-      connect: platformData.platformIds.map((platform) => ({id: platform}))
+      where: { id: game.id },
+      data: {
+        platforms: {
+          connect: platformData.platformIds.map((platform) => ({ id: platform })),
+        },
+        originalPlatform: originalPlatform.name,
       },
-      originalPlatform: originalPlatform.name
-     },
     });
     return updatedGame;
   }
-};
+}
 
 async function getOriginalPlatform(releaseOrderIds) {
-
-  releaseOrderIds.sort(function(a, b) {
+  releaseOrderIds.sort(function (a, b) {
     return a - b;
   });
 
   const first = releaseOrderIds.shift();
 
   const originalPlatform = await prisma.platform.findUnique({
-      where: {releaseOrder: first},
-    });
-    return originalPlatform;
-};
+    where: { releaseOrder: first },
+  });
+  return originalPlatform;
+}
 
-const {mapRating} = require('../../db/populateAllData.js');
+const { mapRating } = require('../../db/populateAllData.js');
 
 async function handleUpdateGameAgeRating(ageRatingId, game) {
-
   const rating = mapRating(ageRatingId);
 
   if (rating !== null) {
     const updatedGame = await prisma.game.update({
       where: { id: game.id },
-      data: {ageRatingId: rating},
+      data: { ageRatingId: rating },
     });
     return updatedGame;
   }
-};
+}
 
 async function handleUpdateGameDeveloper(gameDeveloperId, game) {
-
   if (gameDeveloperId) {
     const updatedGame = await prisma.game.update({
-      where: {id: game.id},
-      data:{developerId: gameDeveloperId}
+      where: { id: game.id },
+      data: { developerId: gameDeveloperId },
     });
     return updatedGame;
   }
-};
+}
 
-module.exports = { updateUserGame, updateLastViewed, handleUpdateGamePlatforms, handleUpdateGameAgeRating, handleUpdateGameDeveloper};
+module.exports = {
+  updateUserGame,
+  updateLastViewed,
+  handleUpdateGamePlatforms,
+  handleUpdateGameAgeRating,
+  handleUpdateGameDeveloper,
+};

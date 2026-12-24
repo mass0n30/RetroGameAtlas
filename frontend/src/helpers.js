@@ -8,8 +8,18 @@ export function year(game) {
 }
 
 export function freshFilters(search = '') {
-  return { search, order: 'Rating', descending: true, mode: 'covers', seed: Math.floor(Math.random() * 1e9),
-    minyear: '', maxyear: '', genre: [], developer: [], platform: [] };
+  return {
+    search,
+    order: 'Rating',
+    descending: true,
+    mode: 'covers',
+    seed: Math.floor(Math.random() * 1e9),
+    minyear: '',
+    maxyear: '',
+    genre: [],
+    developer: [],
+    platform: [],
+  };
 }
 
 export function queryString(filters) {
@@ -17,7 +27,7 @@ export function queryString(filters) {
   const params = new URLSearchParams({ order, dir: String(descending), search, limit: '20' });
   for (const key of ['minyear', 'maxyear']) if (filters[key]) params.set(key, filters[key]);
   for (const key of ['genre', 'developer', 'platform']) {
-    filters[key].forEach(id => params.append(key, id));
+    filters[key].forEach((id) => params.append(key, id));
   }
   if (mode !== 'covers') {
     params.set('screenshots', 'true');

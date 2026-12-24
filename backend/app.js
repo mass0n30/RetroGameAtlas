@@ -10,11 +10,16 @@ const { homeRouter } = require('./routes/home');
 const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
-app.use(cors({
-  origin: process.env.CLIENT_ORIGIN || (process.env.NODE_ENV === 'production'
-    ? 'https://retro-game-atlas.vercel.app' : 'http://localhost:5173'),
-  methods: ['GET', 'POST', 'PUT'],
-}));
+app.use(
+  cors({
+    origin:
+      process.env.CLIENT_ORIGIN ||
+      (process.env.NODE_ENV === 'production'
+        ? 'https://retro-game-atlas.vercel.app'
+        : 'http://localhost:5173'),
+    methods: ['GET', 'POST', 'PUT'],
+  }),
+);
 app.use(express.json({ limit: '16kb' }));
 app.use(passport.initialize());
 

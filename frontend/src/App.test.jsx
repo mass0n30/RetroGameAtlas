@@ -3,28 +3,41 @@ import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import routes from './routes';
 
-const game = { igdbId: 42, name: 'Sky Racer', genres: [], platforms: [], screenshots: [], coverUrl: null };
+const game = {
+  igdbId: 42,
+  name: 'Sky Racer',
+  genres: [],
+  platforms: [],
+  screenshots: [],
+  coverUrl: null,
+};
 const extra = { related: {}, artwork: [], listings: [], runs: [] };
-const session = () => ({ user: { id: 1, alias: 'Sam' }, userProfile: { savedGames: [], completedGames: [], recentGames: [] } });
+const session = () => ({
+  user: { id: 1, alias: 'Sam' },
+  userProfile: { savedGames: [], completedGames: [], recentGames: [] },
+});
 const response = (body, status = 200) => ({ ok: status < 400, status, json: async () => body });
 const calls = [];
 let router;
 function open(path, handler = () => undefined) {
-  vi.stubGlobal('fetch', vi.fn(async (url, options) => {
-    const path = new URL(url, 'https://mock.invalid').pathname.replace(/^\/mock/, '');
-    calls.push({ path, url, options });
-    const custom = handler(path, options, url);
-    if (custom) return custom;
-    if (path === '/home/details/data/42') return response(extra);
-    if (path === '/home/details/42') return response({ game });
-    if (path === '/home') return response(session());
-    if (path === '/home/games') return response({ games: [game], hasMore: false });
-    throw new Error('Unexpected mock route ' + path);
-  }));
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url, options) => {
+      const path = new URL(url, 'https://mock.invalid').pathname.replace(/^\/mock/, '');
+      calls.push({ path, url, options });
+      const custom = handler(path, options, url);
+      if (custom) return custom;
+      if (path === '/home/details/data/42') return response(extra);
+      if (path === '/home/details/42') return response({ game });
+      if (path === '/home') return response(session());
+      if (path === '/home/games') return response({ games: [game], hasMore: false });
+      throw new Error('Unexpected mock route ' + path);
+    }),
+  );
   router = createMemoryRouter(routes, { initialEntries: [path] });
-  render(<RouterProvider router={router}/>);
+  render(<RouterProvider router={router} />);
 }
-const button = name => screen.getByRole('button', { name });
+const button = (name) => screen.getByRole('button', { name });
 beforeEach(() => {
   localStorage.clear();
   calls.length = 0;
@@ -36,11 +49,11 @@ afterEach(() => {
 });
 
 it('opens guest game deep links without loading an unrelated catalog or requiring media', async () => {
-  open('/home/details/42', path => path.includes('/data/') && response({}, 503));
+  open('/home/details/42', (path) => path.includes('/data/') && response({}, 503));
   expect(await screen.findByRole('heading', { name: game.name })).toBeVisible();
   expect(screen.getByText('Sign in to save')).toBeVisible();
   expect(await screen.findByText(/Extra media is unavailable/)).toBeVisible();
-  expect(calls.map(c => c.path)).toEqual(['/home/details/42', '/home/details/data/42']);
+  expect(calls.map((c) => c.path)).toEqual(['/home/details/42', '/home/details/data/42']);
 });
 
 it('displays missing-game errors instead of an empty page', async () => {
@@ -97,14 +110,20 @@ it('loads the persisted library via its old URL', async () => {
 it('renders screenshot cards, resets pagination and ignores obsolete results', async () => {
   let resolveOld;
   open('/home/discover', (path, options, url) => {
-    if (url.includes('screenshots=true')) return response({ games: [{ ...game, screenshot: '//example.org/shot' }], hasMore: false });
-    if (url.includes('offset=1')) return new Promise(resolve => { resolveOld = resolve; });
+    if (url.includes('screenshots=true'))
+      return response({ games: [{ ...game, screenshot: '//example.org/shot' }], hasMore: false });
+    if (url.includes('offset=1'))
+      return new Promise((resolve) => {
+        resolveOld = resolve;
+      });
     return response({ games: [game], hasMore: true });
   });
   fireEvent.click(await screen.findByText('Load more'));
   await waitFor(() => expect(resolveOld).toBeDefined());
   fireEvent.click(button('Screenshots'));
-  await waitFor(() => expect(document.querySelector('.shot-grid img')).toHaveAttribute('src', 'https://example.org/shot'));
+  await waitFor(() =>
+    expect(document.querySelector('.shot-grid img')).toHaveAttribute('src', 'https://example.org/shot'),
+  );
   resolveOld(response({ games: [{ ...game, igdbId: 1, name: 'Old game' }] }));
   expect(calls.at(-1).url).toContain('offset=0');
   expect(screen.queryByText('Old game')).toBeNull();
@@ -113,7 +132,10 @@ it('renders screenshot cards, resets pagination and ignores obsolete results', a
 });
 
 it('supports an empty result and retrying a new search', async () => {
-  open('/home/discover', (path, options, url) => !url.includes('search=sky') && response({ games: [], hasMore: false }));
+  open(
+    '/home/discover',
+    (path, options, url) => !url.includes('search=sky') && response({ games: [], hasMore: false }),
+  );
   expect(await screen.findByText(/No games found/)).toBeVisible();
   fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'sky' } });
   fireEvent.submit(screen.getByRole('search'));
@@ -125,4 +147,40 @@ it('rejects malformed login responses without storing a token', async () => {
   fireEvent.submit(button('Sign in').closest('form'));
   expect(await screen.findByText('Unable to sign in')).toBeVisible();
   expect(localStorage.getItem('usertoken')).toBeNull();
+});
+
+it('loads marketplace listings on demand and allows screenshot navigation', async () => {
+  open('/home/details/42', (path, options, url) => {
+    if (url.includes('section=listings')) return response({ listings: [] });
+    if (path === '/home/details/42')
+      return response({
+        game: {
+          ...game,
+          screenshots: [{ url: '//images.example/first' }, { url: '//images.example/second' }],
+        },
+      });
+  });
+  const listings = await screen.findByText(/physical copy/);
+  expect(calls.some((c) => c.url.includes('section='))).toBe(false);
+  fireEvent.click(button('Next screenshot'));
+  expect(screen.getByAltText('Sky Racer gameplay')).toHaveAttribute(
+    'src',
+    'https://images.example/second',
+  );
+  fireEvent.click(listings);
+  expect(await screen.findByText('No listings available.')).toBeVisible();
+});
+
+it('keeps a guest’s game destination through registration and login', async () => {
+  open('/home/details/42', (path) => {
+    if (path === '/sign-up') return response({ message: 'Created' }, 201);
+    if (path === '/') return response({ token: 'mock' });
+  });
+  fireEvent.click(await screen.findByText('Sign in to save'));
+  fireEvent.click(await screen.findByText('Create a free account'));
+  fireEvent.submit(button('Create account').closest('form'));
+  await screen.findByText(/Account created/);
+  fireEvent.submit(button('Sign in').closest('form'));
+  expect(await screen.findByText('Save game')).toBeVisible();
+  expect(router.state.location.pathname).toBe('/home/details/42');
 });

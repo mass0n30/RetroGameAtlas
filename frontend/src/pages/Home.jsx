@@ -24,55 +24,114 @@ export default function Home() {
     setNotice(message);
   }, []);
 
-  const request = useCallback(async (path, options = {}) => {
-    try {
-      return await api(path, { ...options, token });
-    } catch (error) {
-      if (error.status === 401 && current.current === token && token) signOut('Session expired. Sign in again to access your library.');
-      throw error;
-    }
-  }, [token, signOut]);
+  const request = useCallback(
+    async (path, options = {}) => {
+      try {
+        return await api(path, { ...options, token });
+      } catch (error) {
+        if (error.status === 401 && current.current === token && token)
+          signOut('Session expired. Sign in again to access your library.');
+        throw error;
+      }
+    },
+    [token, signOut],
+  );
 
   useEffect(() => {
     if (!token) return;
     const controller = new AbortController();
-    request('/home', { signal: controller.signal }).then(data => {
-      if (!controller.signal.aborted) setSession(data);
-    }).catch(error => {
-      if (!controller.signal.aborted && error.status !== 401) setNotice('Could not load your account. Refresh to retry.');
-    });
+    request('/home', { signal: controller.signal })
+      .then((data) => {
+        if (!controller.signal.aborted && current.current === token) setSession(data);
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted && error.status !== 401)
+          setNotice('Could not load your account. Refresh to retry.');
+      });
     return () => controller.abort();
   }, [token, request]);
 
+  useEffect(() => {
+    function sync(event) {
+      if (event.key !== 'usertoken' && event.key !== null) return;
+      const latest = localStorage.getItem('usertoken');
+      if (latest === current.current) return;
+      current.current = latest;
+      setSession(null);
+      setNotice('');
+      setToken(latest);
+    }
+    window.addEventListener('storage', sync);
+    return () => window.removeEventListener('storage', sync);
+  }, []);
+
   function updateLibrary(game, flags) {
-    setSession(previous => {
+    if (token !== current.current) return;
+    setSession((previous) => {
       if (!previous) return previous;
       const profile = { ...previous.userProfile };
-      for (const [field, list] of [['isSaved', 'savedGames'], ['isCompleted', 'completedGames']]) {
-        const rest = profile[list].filter(g => g.igdbId !== game.igdbId);
+      for (const [field, list] of [
+        ['isSaved', 'savedGames'],
+        ['isCompleted', 'completedGames'],
+      ]) {
+        const rest = profile[list].filter((g) => g.igdbId !== game.igdbId);
         profile[list] = flags[field] ? [game, ...rest] : rest;
       }
       return { ...previous, userProfile: profile };
     });
   }
 
-  const remember = useCallback(game => {
-    setSession(prev => {
+  const remember = useCallback((game) => {
+    setSession((prev) => {
       if (!prev) return prev;
-      const recent = prev.userProfile.recentGames.filter(g => g.igdbId !== game.igdbId);
-      return { ...prev, userProfile: { ...prev.userProfile, recentGames: [game, ...recent].slice(0, 12) } };
+      const recent = prev.userProfile.recentGames.filter((g) => g.igdbId !== game.igdbId);
+      return {
+        ...prev,
+        userProfile: { ...prev.userProfile, recentGames: [game, ...recent].slice(0, 12) },
+      };
     });
   }, []);
 
-  return <>
-    <Sidebar profile={session?.userProfile} />
-    <div className="md:ml-60">
-      <Navbar key={filters.search} search={filters.search} setFilters={setFilters} session={session} signOut={signOut} signedIn={!!token}/>
-      <main className="mx-auto max-w-[1600px] space-y-7 px-4 pt-5 pb-28 sm:px-7 md:pb-14 lg:px-10 lg:pt-8">
-        {notice && <div className="panel p-4" role="alert">{notice} <Link className="text-blue-300" to="/log-in" state={{ from: pathname }}>Sign in</Link></div>}
-        <Outlet context={{ session, signedIn: !!token, request, updateLibrary, remember,
-          filters, setFilters, results, setResults, featured, setFeatured, categories, setCategories }}/>
-      </main>
-    </div>
-  </>;
+  return (
+    <>
+      <Sidebar profile={session?.userProfile} />
+      <div className="md:ml-60">
+        <Navbar
+          key={filters.search}
+          search={filters.search}
+          setFilters={setFilters}
+          session={session}
+          signOut={signOut}
+          signedIn={!!token}
+        />
+        <main className="mx-auto max-w-[1600px] space-y-7 px-4 pt-5 pb-28 sm:px-7 md:pb-14 lg:px-10 lg:pt-8">
+          {notice && (
+            <div className="panel p-4" role="alert">
+              {notice}{' '}
+              <Link className="text-blue-300" to="/log-in" state={{ from: pathname }}>
+                Sign in
+              </Link>
+            </div>
+          )}
+          <Outlet
+            context={{
+              session,
+              signedIn: !!token,
+              request,
+              updateLibrary,
+              remember,
+              filters,
+              setFilters,
+              results,
+              setResults,
+              featured,
+              setFeatured,
+              categories,
+              setCategories,
+            }}
+          />
+        </main>
+      </div>
+    </>
+  );
 }

@@ -15,42 +15,109 @@ export default function Dashboard() {
     Promise.all([
       api('/home/featured', { signal }),
       api('/home/games?order=Popularity&limit=12', { signal }),
-    ]).then(([{ game }, { games }]) => {
-      if (!signal.aborted) setFeatured({ game, games });
-    }).catch(() => { if (!signal.aborted) setError(true); });
+    ])
+      .then(([{ game }, { games }]) => {
+        if (!signal.aborted) setFeatured({ game, games });
+      })
+      .catch(() => {
+        if (!signal.aborted) setError(true);
+      });
     return () => controller.abort();
   }, [featured, setFeatured, error]);
 
-  if (error) return <button className="secondary" onClick={() => setError(false)}>Retry dashboard</button>;
-  if (!featured) return <div role="status" className="hero skeleton">Loading archive…</div>;
+  const featuredId = featured?.game?.igdbId;
+  useEffect(() => {
+    if (!featuredId || featured?.artwork !== undefined) return;
+    const controller = new AbortController();
+    api('/home/details/data/' + featuredId + '?section=artwork', { signal: controller.signal })
+      .then(({ artwork }) => {
+        if (!controller.signal.aborted)
+          setFeatured((previous) => ({ ...previous, artwork: artwork?.[0] || null }));
+      })
+      .catch(() => {
+        /* Keep the local screenshot when artwork is unavailable. */
+      });
+    return () => controller.abort();
+  }, [featuredId, featured?.artwork, setFeatured]);
+
+  if (error)
+    return (
+      <button className="secondary" onClick={() => setError(false)}>
+        Retry dashboard
+      </button>
+    );
+  if (!featured)
+    return (
+      <div role="status" className="hero skeleton">
+        Loading archive…
+      </div>
+    );
   const { game, games } = featured;
   const profile = session?.userProfile;
-  return <>
-    {game && <section className="hero">
-      <GameImage eager src={image(game.screenshots?.[0]?.url, 't_1080p') || game.coverUrl} className="backdrop-art"/>
-      <div className="hero-copy">
-        <div className="eyebrow flex items-center gap-2"><Sparkles size={16}/>Featured classic</div>
-        <h1>{game.name}</h1>
-        <div className="flex flex-wrap gap-2 text-sm font-semibold text-blue-100">{[year(game), game.originalPlatform, game.developer?.name].filter(Boolean).join('  •  ')}</div>
-        {game.summary && <p className="line-clamp-3 max-w-[32rem] text-slate-200">{game.summary}</p>}
-        <div className="flex flex-wrap gap-3 pt-2">
-          <Link to={'/home/details/' + game.igdbId} className="primary"><Play size={16} fill="currentColor"/>View game</Link>
-          <Link to="/home/discover" className="secondary" onClick={() => setFilters({ ...freshFilters(), mode: 'shuffle' })}><Shuffle size={16}/>Surprise me</Link>
-        </div>
-      </div>
-    </section>}
-    {[
-      ['Jump back in', profile?.recentGames],
-      ['Popular classics', games, '/home/discover'],
-      ['Saved games', profile?.savedGames, '/home/collection'],
-    ].map(([label, list, href]) => list?.length ? <section key={label} className="space-y-4">
-      <div className="flex items-center justify-between gap-2"><h2>{label}</h2>
-        {href && <Link to={href} className="flex items-center gap-2 text-sm font-bold text-blue-300" onClick={() => {
-          if (href.endsWith('discover')) setFilters({ ...freshFilters(), order: 'Popularity' });
-        }}>View all <ArrowRight size={16}/></Link>}
-      </div>
-      <GameGrid games={list.slice(0, 12)}/>
-    </section> : null)}
-    {!game && !games.length && <p>The archive is empty.</p>}
-  </>;
+  return (
+    <>
+      {game && (
+        <section className="hero">
+          <GameImage
+            eager
+            src={image(featured.artwork || game.screenshots?.[0]?.url, 't_1080p') || game.coverUrl}
+            fallback={image(game.screenshots?.[0]?.url) || game.coverUrl}
+            className="backdrop-art"
+          />
+          <div className="hero-copy">
+            <div className="eyebrow flex items-center gap-2">
+              <Sparkles size={16} />
+              Featured classic
+            </div>
+            <h1>{game.name}</h1>
+            <div className="flex flex-wrap gap-2 text-sm font-semibold text-blue-100">
+              {[year(game), game.originalPlatform, game.developer?.name].filter(Boolean).join('  •  ')}
+            </div>
+            {game.summary && <p className="line-clamp-3 max-w-[32rem] text-slate-200">{game.summary}</p>}
+            <div className="flex flex-wrap gap-3 pt-2">
+              <Link to={'/home/details/' + game.igdbId} className="primary">
+                <Play size={16} fill="currentColor" />
+                View game
+              </Link>
+              <Link
+                to="/home/discover"
+                className="secondary"
+                onClick={() => setFilters({ ...freshFilters(), mode: 'shuffle' })}
+              >
+                <Shuffle size={16} />
+                Surprise me
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
+      {[
+        ['Jump back in', profile?.recentGames],
+        ['Popular classics', games, '/home/discover'],
+        ['Saved games', profile?.savedGames, '/home/collection'],
+      ].map(([label, list, href]) =>
+        list?.length ? (
+          <section key={label} className="space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <h2>{label}</h2>
+              {href && (
+                <Link
+                  to={href}
+                  className="flex items-center gap-2 text-sm font-bold text-blue-300"
+                  onClick={() => {
+                    if (href.endsWith('discover'))
+                      setFilters({ ...freshFilters(), order: 'Popularity' });
+                  }}
+                >
+                  View all <ArrowRight size={16} />
+                </Link>
+              )}
+            </div>
+            <GameGrid games={list.slice(0, 12)} />
+          </section>
+        ) : null,
+      )}
+      {!game && !games.length && <p>The archive is empty.</p>}
+    </>
+  );
 }

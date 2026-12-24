@@ -5,33 +5,30 @@ let twitchTokenExpiresAt = null;
 const apicalypse = require('apicalypse').default;
 const {prisma} = require("../db/prismaClient.js");
 
+let pendingToken;
 async function getTwitchToken() {
-  const now = Date.now();
+  if (twitchAccessToken && Date.now() < twitchTokenExpiresAt) return twitchAccessToken;
+  if (!pendingToken) pendingToken = refreshToken().finally(() => { pendingToken = null; });
+  return pendingToken;
+}
 
-  if (twitchAccessToken && now < twitchTokenExpiresAt) {
-    return twitchAccessToken;
-  } else {
-    const clientId = process.env.CLIENT_ID;
-    const clientSecret = process.env.CLIENT_SECRET;
-
-  const response = await fetch(`https://id.twitch.tv/oauth2/token?client_id=${clientId}&client_secret=${clientSecret}&grant_type=client_credentials`, {
-    method: 'POST', signal: AbortSignal.timeout(4000)
+async function refreshToken() {
+  const response = await fetch('https://id.twitch.tv/oauth2/token', {
+    method: 'POST', signal: AbortSignal.timeout(4000),
+    body: new URLSearchParams({
+      client_id: process.env.CLIENT_ID, client_secret: process.env.CLIENT_SECRET,
+      grant_type: 'client_credentials',
+    }),
   });
-
-  if (!response.ok) {
-    throw new Error('Failed to get Twitch token');
-  }
-
+  if (!response.ok) throw new Error('Failed to get Twitch token');
   const data = await response.json();
   twitchAccessToken = data.access_token;
-  twitchTokenExpiresAt = Date.now() + data.expires_in * 1000; 
-  return data.access_token;
-  }
-};
+  twitchTokenExpiresAt = Date.now() + data.expires_in * 1000 - 30000;
+  return twitchAccessToken;
+}
 
 async function requestOptions() {
   const token = await getTwitchToken();
-  // console.log(token);
   return {
     timeout: 5000, queryMethod: 'body',
     method: 'post',
@@ -431,7 +428,7 @@ async function getGameArtwork(gameigdbId) {
 
 }
 
-async function getRelatedGames(igdbId, platforms, developer, genres) {
+async function getRelatedGames(igdbId, platforms, genres) {
   const select = { id: true, igdbId: true, name: true, coverUrl: true, originalPlatform: true, firstReleaseDate: true };
   const genreIds = genres.map(g => g.id);
   const local = genreIds.length ? await prisma.game.findMany({

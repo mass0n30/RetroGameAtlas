@@ -1,3 +1,20 @@
+# RetroGameAtlas
+
+## Current development setup
+
+Use Node 20.19+ and the separate package directories. The archived project notes below describe earlier versions.
+
+**Database hold** — read [the library migration and backup checklist](DATABASE-FOLLOWUP.md) before any database work. The existing migration drops legacy saved and completed relationships. Application startup does not seed or migrate.
+
+- Backend — install the locked dependencies in `backend` with `npm ci`. Use a dedicated development database and a new random JWT_SECRET of at least 32 bytes. Set DATABASE_URL and CLIENT_ORIGIN. Run `npm run dev` with the prepared development environment. PORT defaults to 5000.
+- Frontend — install the locked dependencies in `frontend` with `npm ci`. Set VITE_API_URL to the API origin. Run `npm run dev`. The default development frontend origin is `http://localhost:5173`.
+- Verification — run `npm test` in backend and `npm test -- --run`, `npm run lint`, and `npm run build` in frontend. Tests mock database and provider calls. Backend tests use a temporary loopback port.
+- Optional integrations use CLIENT_ID and CLIENT_SECRET for IGDB, EBAY_APP_ID and EBAY_APP_SECRET for eBay, and public Speedrun.com data. Open the relevant panels to load listings and records.
+
+The API and UI in this revision should be released together after the database hold is cleared. Authentication uses expiring bearer tokens. Sign-out clears the browser token. Catalog details work anonymously. Changes to a game use `PUT /home/details/:gameIgdbId` with `field` equal to `isSaved` or `isCompleted` and an explicit boolean `value`.
+
+## Archived project notes
+
 
 // TO DO
 - Update schema adding explicit relation tables for recently viewed and watchlist/saved user content

@@ -1,8 +1,9 @@
-const base = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
+const base = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 
-export async function api(path, { token, body, signal, method = "GET" } = {}) {
+export async function api(path, { token, body, signal, method = 'GET' } = {}) {
   const response = await fetch(base + path, {
-    method, signal,
+    method,
+    signal,
     headers: {
       ...(token && { Authorization: 'Bearer ' + token }),
       ...(body && { 'Content-Type': 'application/json' }),

@@ -1,3 +1,4 @@
+const speedrun = require('../services/speedrun');
 const { Router } = require('express');
 const { requireUser } = require('../config/passport');
 const { gameDetails, gameData } = require('../controllers/viewController');
@@ -12,21 +13,31 @@ gameDetailsRouter.param('gameIgdbId', (req, res, next, value) => {
   next();
 });
 
-gameDetailsRouter.get('/:gameIgdbId', (req, res, next) => {
-  if (req.headers.authorization) return requireUser(req, res, next);
-  next();
-}, async (req, res) => {
-  const game = await gameDetails(req.igdbId);
-  if (!game) return res.status(404).json({ message: 'Game not found' });
-  if (req.user) {
-    // Optional history must never prevent reading the catalog.
-    await updateLastViewed(req.user.id, game.id).catch(() => console.warn('History update unavailable'));
-  }
-  res.json({ game });
-});
+gameDetailsRouter.get(
+  '/:gameIgdbId',
+  (req, res, next) => {
+    if (req.headers.authorization) return requireUser(req, res, next);
+    next();
+  },
+  async (req, res) => {
+    const game = await gameDetails(req.igdbId);
+    if (!game) return res.status(404).json({ message: 'Game not found' });
+    if (req.user) {
+      // Optional history must never prevent reading the catalog.
+      await updateLastViewed(req.user.id, game.id).catch(() =>
+        console.warn('History update unavailable'),
+      );
+    }
+    res.json({ game });
+  },
+);
 
 gameDetailsRouter.get('/data/:gameIgdbId', async (req, res) => {
-  const game = await gameData(req.igdbId);
+  const { section } = req.query;
+  if (section !== undefined && !['artwork', 'runs', 'listings'].includes(section)) {
+    return res.status(400).json({ message: 'Unknown media section' });
+  }
+  const game = await gameData(req.igdbId, section);
   if (!game) return res.status(404).json({ message: 'Game not found' });
   res.json(game);
 });
@@ -39,6 +50,13 @@ gameDetailsRouter.put('/:gameIgdbId', requireUser, async (req, res) => {
   const entry = await updateUserGame(req.user.id, req.igdbId, field, value);
   if (!entry) return res.status(404).json({ message: 'Game or profile not found' });
   res.json(entry);
+});
+
+gameDetailsRouter.get('/data/runs/:category', async (req, res) => {
+  if (!/^[a-zA-Z0-9]{1,24}$/.test(req.params.category)) {
+    return res.status(400).json({ message: 'Invalid category' });
+  }
+  res.json({ records: await speedrun.records(req.params.category) });
 });
 
 module.exports = { gameDetailsRouter };
