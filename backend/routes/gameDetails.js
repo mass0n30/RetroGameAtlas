@@ -1,43 +1,44 @@
-const { Router } = require("express");
+const { Router } = require('express');
+const { requireUser } = require('../config/passport');
+const { gameDetails, gameData } = require('../controllers/viewController');
+const { updateLastViewed, updateUserGame } = require('../controllers/dataController/updateController');
 const gameDetailsRouter = Router();
-const passport = require('passport');
-const {handleGetGameDetails, handleGetGameData} = require('../controllers/viewController');
 
-gameDetailsRouter.get('/:gameIgdbId', passport.authenticate('jwt', {session:false}), async (req, res, next) => {
-
- const gameDetails = await handleGetGameDetails(req, res, next);
-
-  res.json({
-    game: gameDetails,
-  })
-});
-
-gameDetailsRouter.post('/data', async (req, res, next) => {
-  
- const gameData = await handleGetGameData(req, res, next);
-
-  res.json({
-    game: gameData,
-  })
-});
-
-
- const {updateUserSavedGames, updateUserCompletedGames} = require('../controllers/dataController/updateController.js');
-
-gameDetailsRouter.post('/:gameIgdbId', passport.authenticate('jwt', {session:false} ),  async (req, res, next) => {
-  let updatedProfile;
-  if (req.body.type == "save") {
-      updatedProfile = await updateUserSavedGames(req, res, next);
-  } else {
-     updatedProfile = await updateUserCompletedGames(req, res, next);
+gameDetailsRouter.param('gameIgdbId', (req, res, next, value) => {
+  if (!/^[1-9]\d{0,9}$/.test(value) || Number(value) > 2147483647) {
+    return res.status(400).json({ message: 'Invalid game ID' });
   }
-
-  res.json({
-    updatedProfile: updatedProfile
-  })
+  req.igdbId = Number(value);
+  next();
 });
 
+gameDetailsRouter.get('/:gameIgdbId', (req, res, next) => {
+  if (req.headers.authorization) return requireUser(req, res, next);
+  next();
+}, async (req, res) => {
+  const game = await gameDetails(req.igdbId);
+  if (!game) return res.status(404).json({ message: 'Game not found' });
+  if (req.user) {
+    // Optional history must never prevent reading the catalog.
+    await updateLastViewed(req.user.id, game.id).catch(() => console.warn('History update unavailable'));
+  }
+  res.json({ game });
+});
 
+gameDetailsRouter.get('/data/:gameIgdbId', async (req, res) => {
+  const game = await gameData(req.igdbId);
+  if (!game) return res.status(404).json({ message: 'Game not found' });
+  res.json(game);
+});
 
+gameDetailsRouter.put('/:gameIgdbId', requireUser, async (req, res) => {
+  const { field, value } = req.body || {};
+  if (!['isSaved', 'isCompleted'].includes(field) || typeof value !== 'boolean') {
+    return res.status(400).json({ message: 'Invalid library preference' });
+  }
+  const entry = await updateUserGame(req.user.id, req.igdbId, field, value);
+  if (!entry) return res.status(404).json({ message: 'Game or profile not found' });
+  res.json(entry);
+});
 
-module.exports = {gameDetailsRouter};
+module.exports = { gameDetailsRouter };

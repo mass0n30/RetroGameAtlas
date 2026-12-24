@@ -1,19 +1,20 @@
-let recordName = null;
-let recordNameAlt = null;
+function get(url) {
+  return fetch(url, { signal: AbortSignal.timeout(4000) });
+}
 
 
 async function getAllWorldRecordRunTimes(gameName, gameConsole) {
 
-  const search = await fetch(`https://www.speedrun.com/api/v1/games?name=${encodeURIComponent(gameName)}`);
+  const search = await get(`https://www.speedrun.com/api/v1/games?name=${encodeURIComponent(gameName)}`);
   const game = (await search.json()).data[0];
   if (!game) return null;
 
-  const categories = await fetch(`https://www.speedrun.com/api/v1/games/${game.id}/categories`);
+  const categories = await get(`https://www.speedrun.com/api/v1/games/${game.id}/categories`);
   const categoriesJson = await categories.json();
   const allCategoryData = categoriesJson.data;
 
   const allTop3Data = (categoriesJson.data.length > 0) ? await Promise.all(
-    allCategoryData.map(async (category) => {
+    allCategoryData.slice(0, 8).map(async (category) => {
       const top3Runs = await getTop3RunsForCategory(category.id);
       return {
         categoryName: category.name,
@@ -31,7 +32,7 @@ async function getAllWorldRecordRunTimes(gameName, gameConsole) {
 
 async function getTop3RunsForCategory(categoryId) {
 
-  const wr = await fetch(`https://www.speedrun.com/api/v1/categories/${categoryId}/records?top=3`);
+  const wr = await get(`https://www.speedrun.com/api/v1/categories/${categoryId}/records?top=3`);
  
   const records = (await wr.json()).data[0] || [];
 
@@ -82,7 +83,7 @@ async function convertRunData(run) {
 async function getUsernameById(userId) {
   if (!userId) return null;
 
-  const res = await fetch(`https://www.speedrun.com/api/v1/users/${userId}`);
+  const res = await get(`https://www.speedrun.com/api/v1/users/${userId}`);
 
   if (!res.ok) return null;
 

@@ -13,7 +13,7 @@ let ebayTokenExpiresAt = null;
 
   const res = await fetch('https://api.ebay.com/identity/v1/oauth2/token',
     {
-      method:'POST',
+      method:'POST', signal: AbortSignal.timeout(3500),
       
       headers: {
         'Content-Type' : 'application/x-www-form-urlencoded',
@@ -38,46 +38,23 @@ let ebayTokenExpiresAt = null;
 };
 
 async function getGamePrice(gameName, platform) {
-  const token = await getEbayToken();  
-
-  if (token == null) {
-    console.log('ebay token is null')
-    return null
-  };
-
-  // try fetching w authentic and ridding reproduction keywords first
-  let res = await fetch(
-    `https://api.ebay.com/buy/browse/v1/item_summary/search?q=${encodeURIComponent(`${gameName} ${platform}authentic -repro -reproduction -bootleg -fake`)}&fieldgroups=MATCHING_ITEMS&aspect_filter=category_id:139973,Title:${gameName}&limit=3&filter=conditions:{NEW|USED},buyingOptions:{FIXED_PRICE}`,
-    {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "X-EBAY-C-MARKETPLACE-ID": "EBAY_US",
-      },
-    }
-  );
-
-  if (!res.ok) {
-    return null;
+  if (!process.env.EBAY_APP_ID || !process.env.EBAY_APP_SECRET) return [];
+  const token = await getEbayToken();
+  if (!token) return [];
+  const signal = AbortSignal.timeout(5000);
+  for (const suffix of [' authentic -repro -reproduction -bootleg -fake', '']) {
+    const query = new URLSearchParams({
+      q: gameName + ' ' + platform + suffix,
+      category_ids: '139973', limit: '5', filter: 'buyingOptions:{FIXED_PRICE}',
+    });
+    const res = await fetch('https://api.ebay.com/buy/browse/v1/item_summary/search?' + query, {
+      signal, headers: { Authorization: 'Bearer ' + token, 'X-EBAY-C-MARKETPLACE-ID': 'EBAY_US' },
+    });
+    if (!res.ok) return [];
+    const { itemSummaries } = await res.json();
+    if (itemSummaries?.length) return itemSummaries;
   }
+  return [];
+}
 
-  if (!res.itemSummaries) {
-    res = await fetch(
-      `https://api.ebay.com/buy/browse/v1/item_summary/search?q=${encodeURIComponent(`${gameName} ${platform}`
-      )}&fieldgroups=MATCHING_ITEMS&aspect_filter=category_id:139973,Title:${gameName}&limit=5&filter=conditions:{NEW|USED},buyingOptions:{FIXED_PRICE}`,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "X-EBAY-C-MARKETPLACE-ID": "EBAY_US",
-        },
-      }
-    );
-  }
-
-  if (res) {
-    const data = await res.json();
-    return data.itemSummaries;
-  }
-
-};
-
-module.exports = { getGamePrice};
+module.exports = { getGamePrice };

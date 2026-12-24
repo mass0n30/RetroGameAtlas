@@ -15,7 +15,7 @@ async function getTwitchToken() {
     const clientSecret = process.env.CLIENT_SECRET;
 
   const response = await fetch(`https://id.twitch.tv/oauth2/token?client_id=${clientId}&client_secret=${clientSecret}&grant_type=client_credentials`, {
-    method: 'POST'
+    method: 'POST', signal: AbortSignal.timeout(4000)
   });
 
   if (!response.ok) {
@@ -33,7 +33,7 @@ async function requestOptions() {
   const token = await getTwitchToken();
   // console.log(token);
   return {
-    queryMethod: 'body', 
+    timeout: 5000, queryMethod: 'body',
     method: 'post',
     baseURL: 'https://api.igdb.com/v4',
     headers: {
@@ -61,39 +61,6 @@ async function populateAllGames(req, res, next) {
     }
   }
 };
-
-async function getGameGenres(gameIgdbId) {
-  try {
-    const options = await requestOptions();
-
-    const response = await apicalypse(options)
-      .fields('genres')
-      .where(`id = ${gameIgdbId};`)
-      .request('/games');
-
-    const gameData = response.data[0];
-
-    const genres = [];
-
-    // finding and pushing genres from poplulated db
-    for (let i=0; i<gameData.genres.length;i++) {
-      const genre = await prisma.genre.findUnique({
-        where: {igdbId:gameData.genres[i]}
-      })
-
-      if (genre) {
-        genres.push(genre)
-      }
-    }
-
-  return genres;
-
-  } catch (error) {
-    console.error('Error fetching game genres:', error);
-    return null;
-  }
-}
-
 
 async function getGamesByYear(req, res, next, year, page) { 
   try {   
@@ -146,7 +113,7 @@ async function getGamesByYear(req, res, next, year, page) {
     }
 
   } catch (error) {
-    console.log(error)
+    console.warn('Import request failed')
   //   next(error);
   }
   return false;
@@ -190,7 +157,7 @@ async function getGamesByPlatform(req, res, next) {
 
     .request('/games'); 
     } catch (error) {
-      console.log(error)
+      console.warn('Import request failed')
    // next(error);
   }
 };   
@@ -218,8 +185,8 @@ function filterGame(game) {
   const platformIds = [];
   const releaseOrderIds = [];
 
-  for (i = 0; i < allPlatFormsData.length; i++) {
-    for (j = 0; j < game.platforms.length; j++) {
+  for (let i = 0; i < allPlatFormsData.length; i++) {
+    for (let j = 0; j < game.platforms.length; j++) {
       if (game.platforms[j] == allPlatFormsData[i].id) {
         platformIds.push(game.platforms[j]);
         releaseOrderIds.push(allPlatFormsData[i].releaseOrder);
@@ -295,7 +262,7 @@ async function getGenre(igdbId, options) {
     options = await requestOptions();
   }
 
-  const genres = await getGameGenres(igdbId);
+  const genres = [];
 
   if (igdbId.genres) {
     for (let i = 0; i < igdbId.genres.length; i++) {
@@ -435,10 +402,11 @@ async function mapGameData(game, platformData) {
   await handleUpdateGameDeveloper(gameDeveloper, savedGame);
 };
 
-const { getGame, getGameByIGDB } = require('../db/queries.js');
+
 
 
 async function getGameArtwork(gameigdbId) {
+  if (!process.env.CLIENT_ID || !process.env.CLIENT_SECRET) return [];
   try {
     const options = await requestOptions();
 
@@ -457,187 +425,49 @@ async function getGameArtwork(gameigdbId) {
 
     return gameWorkImages;
   } catch(error) {
-    console.error('Error fetching game artwork:', error);
+    console.warn('Artwork unavailable');
     return null;
   }
 
 }
 
-async function getRelatedGames(gameigdbId, platforms, developer, genres, ageRating) {
+async function getRelatedGames(igdbId, platforms, developer, genres) {
+  const select = { id: true, igdbId: true, name: true, coverUrl: true, originalPlatform: true, firstReleaseDate: true };
+  const genreIds = genres.map(g => g.id);
+  const local = genreIds.length ? await prisma.game.findMany({
+    where: {
+      igdbId: { not: igdbId }, coverUrl: { not: null },
+      genres: { some: { id: { in: genreIds } } },
+      ...(platforms.length && { platforms: { some: { id: { in: platforms.map(p => p.id) } } } }),
+    },
+    orderBy: [{ totalRatingCount: { sort: 'desc', nulls: 'last' } }, { id: 'asc' }],
+    take: 12, select,
+  }) : [];
+  const fallback = { franchiseGames: [], similarGames: local, gameVideos: [] };
+  if (!process.env.CLIENT_ID || !process.env.CLIENT_SECRET) return fallback;
   try {
     const options = await requestOptions();
-
-    // fetching for franchise and similar games ids
     const response = await apicalypse(options)
-      .fields('franchise, similar_games, videos' )
-      .where(`id = ${gameigdbId};`)
-      .request('/games');
-
-
-    const gameData = response.data[0];
-  
-
-    if (!gameData) return { franchiseGames: null, similarGames: null };
-
-    const franchiseId = gameData.franchise || null; // id is franchise id for request
-    const similarGameIds = gameData.similar_games || [];
-
-    // fetch for franchise games
-    let franchiseGamesIds = null;
-    if (franchiseId) {
-      const franchiseResp = await apicalypse(options)
-        .fields('id, name, cover, slug, platforms')
-        .where(`franchise = ${franchiseId};`)
-        .request('/games');
-      franchiseGamesIds = franchiseResp.data.map(game => game.id) || null;
-    }
-
-    // fetch for game videos
-    let gameVideos = null;
-    if (gameData.videos && gameData.videos.length > 0) {
-      gameVideos = [];
-      for (let i = 0; i < gameData.videos.length; i++) {
-        await delay(100);
-        const videoResp = await apicalypse(options)
-          .fields('video_id, name, game')
-          .where(`id = ${gameData.videos[i]};`)
-          .request('/game_videos');
-        if (videoResp.data[0] ) {
-          gameVideos.push(videoResp.data[0]);
-        }
-      }
-    }
-
-    // check my DB for franchise games
-    let franchiseGames = null;
-    if (franchiseGamesIds && franchiseGamesIds.length > 0) {
-      console.log(franchiseGamesIds, 'ids');
-      franchiseGames = [];
-      for (let i = 0; i < franchiseGamesIds.length; i++) {
-        const game = await getGameByIGDB(franchiseGamesIds[i]);
-        if (game && game.igdbId !== gameigdbId) {
-          franchiseGames.push(game);
-        } else {
-          continue;
-        }
-      }
-    }
-
-    // fetch for similar games
-    const similarGames = [];
-    if (similarGameIds.length > 0) {
-      for (let i = 0; i < similarGameIds.length; i++) {
-        if (franchiseGames && franchiseGames.length > 0) {
-          const check = franchiseGames.find(g => g.igdbId === similarGameIds[i]);
-          if (check) continue; // skip if already in franchise games
-        }
-        const game = await getGameByIGDB(similarGameIds[i]);
-        if (game) similarGames.push(game);
-      }
-    }
-
-    // look for additional game from same genre 
-      const additionalSimilarGames = [];
-      for (let i = 0; i < 100; i++) {
-        const game = await getAdditionalSimilarGame(gameigdbId, genres, ageRating, platforms, developer);
-        if (game && game.length > 0) {
-          additionalSimilarGames.push(game);
-        }
-        if (additionalSimilarGames.length >= 10) {
-          break;
-        }
-      }
-      for (let i = 0; i < additionalSimilarGames.length; i++) {
-        const existsInSimilar = similarGames.find(g => g.igdbId === additionalSimilarGames[i].igdbId);
-        const existsInFranchise = franchiseGames ? franchiseGames.find(g => g.igdbId === additionalSimilarGames[i].igdbId) : null;
-        const checkAlreadyAdded = additionalSimilarGames.find(g => g[0].igdbId === additionalSimilarGames[i][0].igdbId && g !== additionalSimilarGames[i]);
-        if (checkAlreadyAdded) continue; // skip if already added from additional similar games
-        if (!existsInSimilar && !existsInFranchise) {
-          similarGames.push(additionalSimilarGames[i][0]);
-        }
-      }
-
-
-    return { franchiseGames, similarGames, gameVideos };
-
-  } catch (error) {
-    console.error('Error fetching games:', error);
-    return { franchiseGames: null, similarGames: null, gameVideos: null};
+      .fields('franchise.games, similar_games, videos.video_id, videos.name')
+      .where(`id = ${igdbId};`).request('/games');
+    const game = response.data[0];
+    if (!game) return fallback;
+    const franchise = new Set(game.franchise?.games || []);
+    const ids = [...new Set([...franchise, ...(game.similar_games || [])])]
+      .filter(id => id !== igdbId).slice(0, 100);
+    const matches = ids.length ? await prisma.game.findMany({
+      where: { igdbId: { in: ids }, coverUrl: { not: null } }, select,
+    }) : [];
+    const similar = [...matches, ...local].filter(g => !franchise.has(g.igdbId));
+    return {
+      franchiseGames: matches.filter(g => franchise.has(g.igdbId)).slice(0, 12),
+      similarGames: [...new Map(similar.map(g => [g.igdbId, g])).values()].slice(0, 12),
+      gameVideos: game.videos || [],
+    };
+  } catch {
+    return fallback;
   }
 }
-
-
-async function getAdditionalSimilarGame(gameigdbId, genres, ageRating, platforms, developer) {
-
-  let genre = {};
-
-  const getRandomGenreIndex = Math.floor(Math.random() * genres.length);
-
-  if (genres) {
-    genre = genres[getRandomGenreIndex];
-  }
-  const ageRatingId = ageRating ? ageRating.id : null;
-  const platformIds = platforms ? platforms.map(p => p.id) : [];
-  const developerId = developer ? developer.id : null;
-
-  // getting count of games in same genre, with same age rating, on same platforms
-  const genreGameCount = await prisma.game.count({
-    where: {
-      genres: {
-        some: {
-          id:genre.id,
-        },
-      },
-      ageRating: {
-        id : ageRatingId || undefined,
-      },
-      platforms: {
-        some: {
-          id: { in: platformIds }
-        }
-      }, 
-      developer: {
-        id: developerId || undefined,
-      },
-      rating: { gte: 60 },
-      totalRatingCount: { gte: 10 },
-    },
-  });
-
-  // selecting a random offset to get a random game from same genre w/ same age rating
-  const randomLimit = { min: 1, max: genreGameCount - 1 };
-  const randomInt = Math.floor(Math.random() * (randomLimit.max - randomLimit.min + 1)) + randomLimit.min;
-
-  // fetching the similar game
-  const similarGame = await prisma.game.findMany({
-    where: {
-      igdbId: { not: gameigdbId },
-      genres: {
-        some: {
-          id:genre.id,
-        },
-      },
-      developer: {
-        id: developerId || undefined,
-      },
-      platforms: {
-        some: {
-          id: { in: platformIds }
-        }
-      },
-      ageRatingId: ageRatingId || undefined,
-      rating: { gte: 60 },
-      totalRatingCount: { gte: 5 },
-    },
-    skip: randomInt,
-    take: 1,
-  });
-
-  return similarGame;
- 
-}
-
-
 
 async function populateGameGenres() {
   try {
@@ -647,7 +477,10 @@ async function populateGameGenres() {
     const allGames = await prisma.game.findMany();
 
     for (let i = 0; i < allGames.length; i++) {
-      const gameGenres = await getGenre(allGames[i], options);
+      const response = await apicalypse(options).fields('genres.name, genres.slug')
+        .where(`id = ${allGames[i].igdbId};`).request('/games');
+      const gameGenres = response.data[0]?.genres;
+      if (!gameGenres?.length) continue;
       
       const fetchGenres = [];
       for (let j = 0; j < gameGenres.length; j++) {
@@ -671,7 +504,7 @@ async function populateGameGenres() {
     }
 
   } catch (error) {
-    console.error('Error populating game genres:', error);
+    console.warn('Genre import failed');
   }
 }
 

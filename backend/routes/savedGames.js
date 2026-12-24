@@ -1,17 +1,10 @@
-const { Router } = require("express");
+const { Router } = require('express');
+const { requireUser } = require('../config/passport');
+const { getUserProfile } = require('../controllers/viewController');
 const savedGamesRouter = Router();
-const {getUserProfile} = require('../controllers/viewController');
-const passport = require('passport');
-
-
-savedGamesRouter.get('/', passport.authenticate('jwt', { session: false }), async (req, res, next ) => {
-  const savedGames = await getUserProfile(req, res, next, req.user.id);
-
-  res.json({
-    savedGames
-  });
+savedGamesRouter.get('/', requireUser, async (req, res) => {
+  const savedGames = await getUserProfile(req.user.id);
+  if (!savedGames) return res.status(404).json({ message: 'Profile not found' });
+  res.json({ savedGames });
 });
-
-
-
-module.exports = {savedGamesRouter};
+module.exports = { savedGamesRouter };

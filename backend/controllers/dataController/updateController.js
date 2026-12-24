@@ -1,59 +1,18 @@
-// update controller 
-const { prisma } = require("../../db/prismaClient.js");
+const { prisma } = require('../../db/prismaClient');
 
-async function updateUserSavedGames(req, res, next) {
-  return updateUserGame(req, 'isSaved');
-}
-
-async function updateUserCompletedGames(req, res, next) {
-  return updateUserGame(req, 'isCompleted');
-}
-
-async function updateUserGame(req, field) {
-
-  const igdbId = Number(req.body.gameDetails.igdbId);
-
-  const userProfile = await prisma.userProfile.findUniqueOrThrow({
-    where: { userId: req.user.id },
+async function updateUserGame(userId, igdbId, field, value) {
+  const [profile, game] = await Promise.all([
+    prisma.userProfile.findUnique({ where: { userId }, select: { id: true } }),
+    prisma.game.findUnique({ where: { igdbId }, select: { id: true } }),
+  ]);
+  if (!profile || !game) return null;
+  const ids = { profileId: profile.id, gameId: game.id };
+  return prisma.userGame.upsert({
+    where: { profileId_gameId: ids },
+    create: { ...ids, [field]: value },
+    update: { [field]: value },
+    select: { isSaved: true, isCompleted: true },
   });
-
-  const game = await prisma.game.findUniqueOrThrow({
-    where: { igdbId },
-    select: { id: true },
-  });
-
-  // checking existing game relationship
-  const ids = { profileId: userProfile.id, gameId: game.id };
-  const where = { profileId_gameId: ids };
-
-  const userGame = await prisma.userGame.findUnique({ where });
-
-  // create or toggle saved/completed status
-  await prisma.userGame.upsert({
-    where,
-    create: {
-      ...ids,
-      [field]: true,
-    },
-    update: {
-      [field]: !userGame?.[field],
-    },
-  });
-
-  // retrieving updated games
-  const games = await prisma.userGame.findMany({
-    where: {
-      profileId: userProfile.id,
-      OR: [{ isSaved: true }, { isCompleted: true }],
-    },
-    include: { game: true },
-  });
-
-  return {
-    ...userProfile,
-    savedGames: games.filter(g => g.isSaved).map(g => g.game),
-    completedGames: games.filter(g => g.isCompleted).map(g => g.game),
-  };
 }
 
 async function updateLastViewed(userId, gameId) {
@@ -133,4 +92,4 @@ async function handleUpdateGameDeveloper(gameDeveloperId, game) {
   }
 };
 
-module.exports = { updateUserCompletedGames, updateLastViewed, updateUserSavedGames, handleUpdateGamePlatforms, handleUpdateGameAgeRating, handleUpdateGameDeveloper};
+module.exports = { updateUserGame, updateLastViewed, handleUpdateGamePlatforms, handleUpdateGameAgeRating, handleUpdateGameDeveloper};
