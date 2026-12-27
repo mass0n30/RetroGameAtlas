@@ -30,7 +30,7 @@ export default function Home() {
         return await api(path, { ...options, token });
       } catch (error) {
         if (error.status === 401 && current.current === token && token)
-          signOut('Session expired. Sign in again to access your library.');
+          signOut('Your session expired. Sign in again to access your collection.');
         throw error;
       }
     },
@@ -46,7 +46,7 @@ export default function Home() {
       })
       .catch((error) => {
         if (!controller.signal.aborted && error.status !== 401)
-          setNotice('Could not load your account. Refresh to retry.');
+          setNotice('We couldn’t load your account. Refresh the page to try again.');
       });
     return () => controller.abort();
   }, [token, request]);
@@ -108,15 +108,18 @@ export default function Home() {
           {notice && (
             <div className="panel p-4" role="alert">
               {notice}{' '}
-              <Link className="text-blue-300" to="/log-in" state={{ from: pathname }}>
-                Sign in
-              </Link>
+              {!token && (
+                <Link className="text-blue-300" to="/log-in" state={{ from: pathname }}>
+                  Sign in
+                </Link>
+              )}
             </div>
           )}
           <Outlet
             context={{
               session,
               signedIn: !!token,
+              accountLoadFailed: !!token && !!notice,
               request,
               updateLibrary,
               remember,

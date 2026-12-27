@@ -38,6 +38,14 @@ export default defineConfig({
     setupFiles: './src/tests/setup.js',
   },
   server: {
-    host: true,
+    host: '127.0.0.1',
+    port: 5175,
+    strictPort: true,
+    proxy: {
+      '/api': {
+        target: 'http://127.0.0.1:5000',
+        rewrite: (path) => path.replace(/^\/api/, ''),
+      },
+    },
   }, 
 })

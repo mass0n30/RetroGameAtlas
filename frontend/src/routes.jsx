@@ -16,8 +16,8 @@ export default [
     children: [
       { index: true, element: <Navigate to="/home" replace /> },
       { path: 'login', element: <Navigate to="/log-in" replace /> },
-      { path: 'log-in', element: <Account /> },
-      { path: 'sign-up', element: <Account signup /> },
+      { path: 'log-in', element: <Account key="login" /> },
+      { path: 'sign-up', element: <Account key="signup" signup /> },
       {
         path: 'home',
         element: <Home />,

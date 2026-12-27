@@ -2,6 +2,7 @@ import { beforeEach, afterEach, expect, it, vi } from 'vitest';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import routes from './routes';
+import * as apiModule from './api';
 
 const game = {
   igdbId: 42,
@@ -45,6 +46,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   router.dispose();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
@@ -142,11 +144,76 @@ it('supports an empty result and retrying a new search', async () => {
   expect(await screen.findByText(game.name)).toBeVisible();
 });
 
-it('rejects malformed login responses without storing a token', async () => {
-  open('/log-in', () => response({}));
+it.each([
+  ['network failure', () => Promise.reject(new TypeError('Failed to fetch'))],
+  ['server error', () => response({ message: 'Internal database failure' }, 500)],
+  ['missing token', () => response({})],
+  ['malformed token', () => response({ token: {} })],
+])('shows a friendly sign-in error on %s without storing a token', async (_, reply) => {
+  open('/log-in', reply);
   fireEvent.submit(button('Sign in').closest('form'));
-  expect(await screen.findByText('Unable to sign in')).toBeVisible();
+  expect(await screen.findByRole('alert')).toHaveTextContent('Failed to sign in. Please try again.');
   expect(localStorage.getItem('usertoken')).toBeNull();
+});
+
+it.each([
+  ['/log-in', 401, /Incorrect email or password/],
+  ['/log-in', 429, /Too many attempts/],
+  ['/sign-up', 409, /email is already registered/],
+  ['/sign-up', 403, /Sign-up is currently unavailable/],
+  ['/sign-up', 500, /Failed to create your account/],
+  ['/sign-up', 400, /Enter a valid email address/],
+])('gives guidance for %s status %i without exposing server messages', async (path, status, message) => {
+  open(path, () => response({ message: 'Internal details', errors: [{ path: 'username' }] }, status));
+  fireEvent.submit(button(path === '/log-in' ? 'Sign in' : 'Create account').closest('form'));
+  expect(await screen.findByRole('alert')).toHaveTextContent(message);
+  expect(screen.queryByText(/Internal details/)).toBeNull();
+});
+
+it('explains which account to use when a development sign-in fails', async () => {
+  vi.spyOn(apiModule, 'readOnly', 'get').mockReturnValue(true);
+  open('/log-in', () => response({}, 401));
+  fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'Example@test.org' } });
+  fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'Example123!' } });
+  fireEvent.submit(button('Sign in').closest('form'));
+  expect(await screen.findByRole('alert')).toHaveTextContent(/account from this development database/);
+  expect(JSON.parse(calls[0].options.body)).toEqual({
+    username: 'Example@test.org',
+    password: 'Example123!',
+  });
+  expect(localStorage.getItem('usertoken')).toBeNull();
+});
+
+it('allows viewing sign-up in read-only mode without sending registration requests', async () => {
+  vi.spyOn(apiModule, 'readOnly', 'get').mockReturnValue(true);
+  open('/log-in');
+  fireEvent.click(screen.getByRole('link', { name: 'Sign up' }));
+  expect(await screen.findByRole('status')).toHaveTextContent(/Sign-up is currently unavailable/);
+  expect(button('Create account')).toBeDisabled();
+  fireEvent.submit(button('Create account').closest('form'));
+  expect(calls).toHaveLength(0);
+  fireEvent.click(screen.getByRole('link', { name: 'Sign in' }));
+  expect(await screen.findByRole('button', { name: 'Sign in' })).toBeEnabled();
+});
+
+it('clears a login error on sign-up and checks password confirmation before sending', async () => {
+  open('/log-in', () => response({}, 401));
+  fireEvent.submit(button('Sign in').closest('form'));
+  await screen.findByRole('alert');
+  fireEvent.click(screen.getByRole('link', { name: 'Sign up' }));
+  const submit = await screen.findByRole('button', { name: 'Create account' });
+  expect(screen.queryByRole('alert')).toBeNull();
+  fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'Example123!' } });
+  fireEvent.submit(submit.closest('form'));
+  expect(await screen.findByRole('alert')).toHaveTextContent(/Passwords don’t match/);
+  expect(calls).toHaveLength(1);
+});
+
+it('lets users retry a failed game search', async () => {
+  open('/home/discover', () => calls.length === 1 && response({}, 503));
+  expect(await screen.findByRole('alert')).toHaveTextContent(/couldn’t load the games/);
+  fireEvent.click(button('Try again'));
+  expect(await screen.findByText(game.name)).toBeVisible();
 });
 
 it('loads marketplace listings on demand and allows screenshot navigation', async () => {
@@ -177,7 +244,7 @@ it('keeps a guest’s game destination through registration and login', async ()
     if (path === '/') return response({ token: 'mock' });
   });
   fireEvent.click(await screen.findByText('Sign in to save'));
-  fireEvent.click(await screen.findByText('Create a free account'));
+  fireEvent.click(await screen.findByRole('link', { name: 'Sign up' }));
   fireEvent.submit(button('Create account').closest('form'));
   await screen.findByText(/Account created/);
   fireEvent.submit(button('Sign in').closest('form'));

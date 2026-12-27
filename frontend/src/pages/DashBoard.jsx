@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { ArrowRight, Shuffle, Play, Sparkles } from 'lucide-react';
 import GameGrid, { GameImage } from '../components/GameCard';
+import LoadError from '../components/LoadError';
 import { api } from '../api';
 import { image, year, freshFilters } from '../helpers';
 
@@ -30,9 +31,14 @@ export default function Dashboard() {
     if (!featuredId || featured?.artwork !== undefined) return;
     const controller = new AbortController();
     api('/home/details/data/' + featuredId + '?section=artwork', { signal: controller.signal })
-      .then(({ artwork }) => {
-        if (!controller.signal.aborted)
-          setFeatured((previous) => ({ ...previous, artwork: artwork?.[0] || null }));
+      .then(async ({ artwork }) => {
+        const next = artwork?.[0] || null;
+        if (next) {
+          const preload = new Image();
+          preload.src = image(next, 't_1080p');
+          await preload.decode();
+        }
+        if (!controller.signal.aborted) setFeatured((previous) => ({ ...previous, artwork: next }));
       })
       .catch(() => {
         /* Keep the local screenshot when artwork is unavailable. */
@@ -42,9 +48,7 @@ export default function Dashboard() {
 
   if (error)
     return (
-      <button className="secondary" onClick={() => setError(false)}>
-        Retry dashboard
-      </button>
+      <LoadError message="We couldn’t load the dashboard." onRetry={() => setError(false)} />
     );
   if (!featured)
     return (

@@ -6,8 +6,24 @@ Use Node 20.19+ and the separate package directories. The archived project notes
 
 **Database hold** — read [the library migration and backup checklist](DATABASE-FOLLOWUP.md) before any database work. The existing migration drops legacy saved and completed relationships. Application startup does not seed or migrate.
 
-- Backend — install the locked dependencies in `backend` with `npm ci`. Use a dedicated development database and a new random JWT_SECRET of at least 32 bytes. Set DATABASE_URL and CLIENT_ORIGIN. Run `npm run dev` with the prepared development environment. PORT defaults to 5000.
-- Frontend — install the locked dependencies in `frontend` with `npm ci`. Set VITE_API_URL to the API origin. Run `npm run dev`. The default development frontend origin is `http://localhost:5173`.
+### Read-only local development
+
+With dependencies installed, start both processes in separate terminals from the repository root.
+
+```sh
+npm --prefix backend run dev
+```
+
+```sh
+npm --prefix frontend run dev
+```
+
+Open [RetroGameAtlas](http://localhost:5175/home). The [local health endpoint](http://localhost:5175/api/health) should return both `ok` and `readOnly` as true. Vite proxies `/api` to the loopback API on port 5000. Keep that port available and use the default backend PORT. Development ignores the deployed VITE_API_URL.
+
+The backend loads DATABASE_URL and JWT_SECRET from `backend/.env` unless already set in the shell. Development sets PostgreSQL's read-only transaction default on every Prisma connection and checks it before listening. Existing accounts can sign in to view their libraries. Registration, saving, completion changes and history updates are disabled. Use the dev commands above for this workflow. The production start command and standalone database scripts do not provide the same guards. Never run migrations or catalog imports as part of startup.
+
+For a new checkout, install the locked dependencies with `npm ci` in each package directory. Production builds use VITE_API_URL for the API origin. Supply a random JWT_SECRET of at least 32 bytes on the backend only.
+
 - Verification — run `npm test` in backend and `npm test -- --run`, `npm run lint`, and `npm run build` in frontend. Tests mock database and provider calls. Backend tests use a temporary loopback port.
 - Optional integrations use CLIENT_ID and CLIENT_SECRET for IGDB, EBAY_APP_ID and EBAY_APP_SECRET for eBay, and public Speedrun.com data. Open the relevant panels to load listings and records.
 

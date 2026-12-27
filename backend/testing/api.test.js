@@ -65,6 +65,65 @@ test('nested signup hashes password, login issues a bearer token', async () => {
   assert.ok(token);
 });
 
+test('read-only sign-in accepts different email casing, verifies the password and loads the right profile', async (t) => {
+  app.locals.readOnly = true;
+  t.after(() => { app.locals.readOnly = false; });
+  const password = 'MixedCase-test1!';
+  const row = { id: 17, password: await require('bcryptjs').hash(password, 4) };
+  const input = { username: '  Test_User@Example.org ', password };
+  const find = prisma.user.findUnique;
+  const query = prisma.$queryRaw;
+  const profile = prisma.userProfile.findUnique;
+  const recent = prisma.userGame.findMany;
+  t.after(() => {
+    prisma.user.findUnique = find;
+    prisma.$queryRaw = query;
+    prisma.userProfile.findUnique = profile;
+    prisma.userGame.findMany = recent;
+  });
+  prisma.user.findUnique = async ({ where }) => {
+    if (where.id === row.id) return { id: row.id, alias: 'Test' };
+    return where.email === 'test_user@example.org' ? row : null;
+  };
+  let matches = [row];
+  prisma.$queryRaw = async (strings, email) => {
+    assert.match(strings.join('?'), /lower\(email\) = lower\(\?\)/);
+    assert.equal(email, input.username.trim());
+    return matches;
+  };
+  prisma.userProfile.findUnique = async ({ where }) => {
+    assert.equal(where.userId, row.id);
+    return { games: [{ isSaved: true, isCompleted: true, game: { igdbId: 42 } }] };
+  };
+  prisma.userGame.findMany = async () => [];
+  const result = await request('/', 'POST', input);
+  assert.equal(result.status, 200);
+  const home = await request('/home', 'GET', undefined, result.data.token);
+  assert.equal(home.status, 200);
+  assert.deepEqual(home.data.userProfile, {
+    savedGames: [{ igdbId: 42 }], completedGames: [{ igdbId: 42 }], recentGames: [],
+  });
+  const log = t.mock.method(console, 'info', () => {});
+  const originalMode = process.env.NODE_ENV;
+  t.after(() => { process.env.NODE_ENV = originalMode; });
+  process.env.NODE_ENV = 'development';
+  const wrong = await request('/', 'POST', { ...input, password: password.toLowerCase() });
+  assert.equal(wrong.status, 401);
+  matches = [];
+  assert.deepEqual(await request('/', 'POST', input), wrong);
+  matches = [row, { ...row, id: 18 }];
+  assert.deepEqual(await request('/', 'POST', input), wrong);
+  assert.equal((await request('/', 'POST', { ...input, username: 'test_user@example.org' })).status, 200);
+  assert.deepEqual(log.mock.calls.map((call) => call.arguments), [
+    ['[sign-in] Account found. Password verification failed.'],
+    ['[sign-in] No unique account matched the email in the development database.'],
+    ['[sign-in] No unique account matched the email in the development database.'],
+  ]);
+  process.env.NODE_ENV = 'production';
+  assert.deepEqual(await request('/', 'POST', input), wrong);
+  assert.equal(log.mock.callCount(), 3);
+});
+
 test('guest details use local genres and never write history, missing games are 404', async () => {
   prisma.game.findUnique = async ({ where }) => (where.igdbId === 42 ? { id: 1, genres: [] } : null);
   assert.equal((await request('/home/details/42')).data.game.id, 1);
@@ -219,4 +278,41 @@ test('successful marketplace search does not trigger a second search', async (t)
   assert.deepEqual(await getGamePrice('Sky & Clouds', 'PS2'), [{ itemId: 'mock' }]);
   assert.equal(requests.length, 2);
   assert.match(new URL(requests[1]).searchParams.get('q'), /^Sky & Clouds PS2 authentic/);
+});
+
+test('read-only development blocks mutations and skips history even with a valid token', async (t) => {
+  app.locals.readOnly = true;
+  t.after(() => { app.locals.readOnly = false; });
+  const write = t.mock.fn();
+  prisma.userGame.upsert = write;
+  prisma.user.create = write;
+  prisma.user.findUnique = async () => ({ id: 7 });
+  prisma.userProfile.findUnique = async () => ({ id: 5 });
+  prisma.game.findUnique = async () => ({ id: 1, igdbId: 42 });
+  const path = '/home/details/42';
+  assert.equal((await request(path, 'GET', undefined, token)).status, 200);
+  assert.equal((await request(path, 'PUT', { field: 'isSaved', value: true }, token)).status, 403);
+  assert.equal((await request('/sign-up', 'POST', {})).status, 403);
+  assert.equal(write.mock.callCount(), 0);
+});
+
+test('IGDB media uses numeric IDs, expanded franchises and a single statement terminator', async (t) => {
+  const { getGameArtwork, getRelatedGames } = require('../services/twitch');
+  process.env.CLIENT_ID = 'mock';
+  process.env.CLIENT_SECRET = 'mock';
+  const queries = [];
+  t.mock.method(global, 'fetch', async (url, options) => {
+    if (url.includes('oauth2')) return { ok: true, json: async () => ({ access_token: 'mock', expires_in: 60 }) };
+    queries.push(options.body);
+    const data = url.endsWith('/artworks') ? [{ image_id: 'sky' }]
+      : [{ franchises: [{ games: [42, 7] }], similar_games: [7, 9] }];
+    return { ok: true, json: async () => data };
+  });
+  prisma.game.findMany = async ({ where }) => where.igdbId.in.map(igdbId => ({ igdbId }));
+  assert.match((await getGameArtwork(42))[0], /\/sky\.jpg$/);
+  const related = await getRelatedGames(42, [], []);
+  assert.deepEqual(related.franchiseGames, [{ igdbId: 7 }]);
+  assert.deepEqual(related.similarGames, [{ igdbId: 9 }]);
+  assert.match(queries[0], /where game = 42; limit 10;$/);
+  assert.match(queries[1], /franchises\.games.*where id = 42;$/);
 });

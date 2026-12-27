@@ -2,7 +2,10 @@ import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Link, useOutletContext, useParams } from 'react-router-dom';
 import { ArrowLeft, ChevronLeft, ChevronRight, Expand, Heart, Share2, Trophy, X } from 'lucide-react';
 import { GameImage } from '../components/GameCard';
+import Rating from '../components/GameDetailsComponents/Rating';
+import Storyline from '../components/GameDetailsComponents/Storyline';
 import { image, year } from '../helpers';
+import { readOnly } from '../api';
 
 const Extras = lazy(() => import('../components/GameDetailsComponents/GameDetailsData'));
 
@@ -33,13 +36,13 @@ function Details() {
       })
       .catch((e) => {
         if (!controller.signal.aborted)
-          setError(e.status === 404 ? 'Game not found' : 'Cannot load this game');
+          setError(e.status === 404 ? 'Game not found' : 'We couldn’t load this game.');
       });
     return () => controller.abort();
   }, [gameIgdbId, request, retry]);
 
   useEffect(() => {
-    if (game && userId) remember(game);
+    if (!readOnly && game && userId) remember(game);
   }, [game, userId, remember]);
 
   useEffect(() => {
@@ -83,7 +86,8 @@ function Details() {
         setFeedback('Link copied');
       }
     } catch (e) {
-      if (e.name !== 'AbortError') setFeedback(url);
+      if (e.name !== 'AbortError')
+        setFeedback('Couldn’t share this game. Copy this link instead. ' + url);
     }
   }
 
@@ -131,7 +135,7 @@ function Details() {
         <ArrowLeft size={16} />
         Discover games
       </Link>
-      <section className="hero detail-hero">
+      <section className={game.storyline ? 'hero detail-hero group/story sm:pt-20' : 'hero detail-hero'}>
         <GameImage
           eager
           fallback={game.coverUrl}
@@ -146,27 +150,33 @@ function Details() {
         >
           <GameImage eager src={game.coverUrl} className="aspect-[3/4]" alt={game.name + ' cover'} />
         </button>
-        <div className="hero-copy">
+        <div className="hero-copy transition-opacity group-has-[[aria-expanded=true]]/story:invisible group-has-[[aria-expanded=true]]/story:opacity-0">
           <div className="eyebrow">
             {[game.originalPlatform, year(game)].filter(Boolean).join(' · ')}
           </div>
           <h1>{game.name}</h1>
-          <div className="flex flex-wrap items-center gap-2 text-sm">
-            {game.rating > 0 && (
-              <span className="rounded-md bg-emerald-400/15 px-2 py-1 font-bold text-emerald-300">
-                {Math.round(game.rating)} / 100
-              </span>
-            )}
-            {game.developer?.name}
-            {game.genres.map((g) => (
-              <span key={g.id} className="rounded-md bg-white/10 px-2 py-1">
-                {g.name}
-              </span>
-            ))}
-            {game.ageRating && <span>ESRB {game.ageRating.rating}</span>}
+          <div className="flex items-center gap-3 text-sm">
+            <Rating rating={game.ageRating?.rating} />
+            <div className="flex min-w-0 flex-wrap items-center gap-2 [overflow-wrap:anywhere]">
+              {game.rating > 0 && (
+                <span className="rounded-md bg-emerald-400/15 px-2 py-1 font-bold text-emerald-300">
+                  {Math.round(game.rating)} / 100
+                </span>
+              )}
+              {game.developer?.name}
+              {game.genres.map((g) => (
+                <span key={g.id} className="rounded-md bg-white/10 px-2 py-1">
+                  {g.name}
+                </span>
+              ))}
+            </div>
           </div>
           <div className="flex flex-wrap gap-2 pt-2">
-            {signedIn ? (
+            {readOnly ? (
+              <span className="self-center text-sm text-slate-300">
+                {[saved && 'Saved', completed && 'Completed', 'Read-only'].filter(Boolean).join(' · ')}
+              </span>
+            ) : signedIn ? (
               <>
                 <button
                   className="primary"
@@ -204,6 +214,7 @@ function Details() {
             </p>
           )}
         </div>
+        {game.storyline && <Storyline text={game.storyline} />}
       </section>
       <div className="grid items-start gap-6 lg:grid-cols-[1.55fr_1fr]">
         {shots.length > 0 && (
@@ -249,12 +260,6 @@ function Details() {
               <strong className="text-white">Platforms </strong>
               {game.platforms.map((p) => p.displayabbrev || p.name).join(', ')}
             </p>
-          )}
-          {game.storyline && (
-            <details>
-              <summary className="cursor-pointer font-bold text-blue-300">Storyline</summary>
-              <p className="mt-2">{game.storyline}</p>
-            </details>
           )}
         </article>
       </div>

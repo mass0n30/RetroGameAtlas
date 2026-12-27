@@ -5,6 +5,7 @@ import { api } from '../api';
 import { freshFilters, queryString } from '../helpers';
 import GameGrid from '../components/GameCard';
 import FilterDrop from '../components/FilterDrop';
+import LoadError from '../components/LoadError';
 
 export default function Discover() {
   const { filters, setFilters, results, setResults } = useOutletContext();
@@ -118,15 +119,13 @@ export default function Discover() {
       {page && <GameGrid games={page.games} shots={filters.mode !== 'covers'} />}
       <div className="text-center" ref={sentinel}>
         {failed ? (
-          <button
-            className="secondary"
-            onClick={() => {
+          <LoadError
+            message={page ? 'We couldn’t load more games.' : 'We couldn’t load the games.'}
+            onRetry={() => {
               setFailure(null);
               setLoadMore(!!page);
             }}
-          >
-            Retry loading games
-          </button>
+          />
         ) : pending ? (
           <p role="status">Loading games…</p>
         ) : !page.games.length ? (

@@ -14,7 +14,7 @@ async function getTwitchToken() {
 
 async function refreshToken() {
   const response = await fetch('https://id.twitch.tv/oauth2/token', {
-    method: 'POST', signal: AbortSignal.timeout(4000),
+    method: 'POST', redirect: 'error', signal: AbortSignal.timeout(16000),
     body: new URLSearchParams({
       client_id: process.env.CLIENT_ID, client_secret: process.env.CLIENT_SECRET,
       grant_type: 'client_credentials',
@@ -402,30 +402,31 @@ async function mapGameData(game, platformData) {
 
 
 
-async function getGameArtwork(gameigdbId) {
+// Only numeric catalog IDs reach these two live queries. Keep catalog imports
+// on their existing APICalypse client and use explicit IGDB queries for media.
+async function mediaQuery(endpoint, body) {
+  const { headers } = await requestOptions();
+  const response = await fetch('https://api.igdb.com/v4/' + endpoint, {
+    method: 'POST',
+    headers,
+    body,
+    redirect: 'error',
+    signal: AbortSignal.timeout(18000),
+  });
+  if (!response.ok) throw new Error('IGDB media unavailable');
+  return response.json();
+}
+
+async function getGameArtwork(igdbId) {
   if (!process.env.CLIENT_ID || !process.env.CLIENT_SECRET) return [];
   try {
-    const options = await requestOptions();
-
-    const response = await apicalypse(options)
-    .fields('animated,image_id,width,height,url')
-    .where(`game = ${gameigdbId};`)
-      .limit(10)
-      .request('/artworks');
-
-    const gameArtworkIds = response.data.map(artwork => artwork.image_id) || null;
-    const gameWorkImages  =[];
-
-    for (let i = 0; i < gameArtworkIds.length; i++) {
-      gameWorkImages[i] = `https://images.igdb.com/igdb/image/upload/t_720p/${gameArtworkIds[i]}.jpg`;
-    }
-
-    return gameWorkImages;
-  } catch(error) {
-    console.warn('Artwork unavailable');
-    return null;
+    const artwork = await mediaQuery('artworks', `fields image_id; where game = ${igdbId}; limit 10;`);
+    return artwork.filter(art => art.image_id).map(
+      art => `https://images.igdb.com/igdb/image/upload/t_720p/${art.image_id}.jpg`,
+    );
+  } catch {
+    return [];
   }
-
 }
 
 async function getRelatedGames(igdbId, platforms, genres) {
@@ -443,15 +444,14 @@ async function getRelatedGames(igdbId, platforms, genres) {
   const fallback = { franchiseGames: [], similarGames: local, gameVideos: [] };
   if (!process.env.CLIENT_ID || !process.env.CLIENT_SECRET) return fallback;
   try {
-    const options = await requestOptions();
-    const response = await apicalypse(options)
-      .fields('franchise.games, similar_games, videos.video_id, videos.name')
-      .where(`id = ${igdbId};`).request('/games');
-    const game = response.data[0];
+    const [game] = await mediaQuery(
+      'games',
+      `fields franchises.games, similar_games, videos.video_id, videos.name; where id = ${igdbId};`,
+    );
     if (!game) return fallback;
-    const franchise = new Set(game.franchise?.games || []);
-    const ids = [...new Set([...franchise, ...(game.similar_games || [])])]
-      .filter(id => id !== igdbId).slice(0, 100);
+    const franchise = new Set((game.franchises || []).flatMap(f => f.games || []));
+    const ids = [...new Set([...(game.similar_games || []), ...franchise])]
+      .filter(id => Number.isInteger(id) && id !== igdbId).slice(0, 100);
     const matches = ids.length ? await prisma.game.findMany({
       where: { igdbId: { in: ids }, coverUrl: { not: null } }, select,
     }) : [];

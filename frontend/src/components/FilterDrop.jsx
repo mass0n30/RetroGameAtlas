@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { api } from '../api';
 import { freshFilters } from '../helpers';
+import LoadError from './LoadError';
 
 const keys = { Consoles: 'platform', Developers: 'developer', Genres: 'genre' };
 const years = Array.from({ length: 39 }, (_, i) => 1974 + i);
@@ -31,9 +32,7 @@ export default function FilterDrop() {
   return (
     <section className="panel max-h-[60dvh] space-y-3 overflow-auto p-4" aria-label="Game filters">
       {error && (
-        <button className="secondary" onClick={() => setError(false)}>
-          Retry filters
-        </button>
+        <LoadError message="We couldn’t load the filters." onRetry={() => setError(false)} />
       )}
       {categories?.map(({ category, array }) => {
         const key = keys[category];

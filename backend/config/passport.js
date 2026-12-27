@@ -10,11 +10,34 @@ if (!secret || Buffer.byteLength(secret.trim()) < 32) {
   throw new Error('Set JWT_SECRET to a random secret of at least 32 bytes');
 }
 
+async function findLoginUser(email) {
+  const select = { id: true, password: true };
+  const exact = await prisma.user.findUnique({ where: { email }, select });
+  if (exact) return exact;
+
+  // Older accounts kept their original casing. Never choose between two
+  // distinct accounts that differ only in capitalization.
+  const matches = await prisma.$queryRaw`
+    SELECT id, password FROM "User"
+    WHERE lower(email) = lower(${email})
+    LIMIT 2`;
+  return matches.length === 1 ? matches[0] : null;
+}
+
 passport.use(
   new LocalStrategy(async (email, password, done) => {
     try {
-      const user = await prisma.user.findUnique({ where: { email } });
-      done(null, user && (await bcrypt.compare(password, user.password)) ? user : false);
+      const user = await findLoginUser(email);
+      const verified = user && (await bcrypt.compare(password, user.password));
+      // Keep diagnostics in the local server console, never in the HTTP response.
+      if (!verified && process.env.NODE_ENV === 'development') {
+        console.info(
+          user
+            ? '[sign-in] Account found. Password verification failed.'
+            : '[sign-in] No unique account matched the email in the development database.',
+        );
+      }
+      done(null, verified ? user : false);
     } catch (error) {
       done(error);
     }

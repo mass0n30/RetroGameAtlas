@@ -22,7 +22,7 @@ gameDetailsRouter.get(
   async (req, res) => {
     const game = await gameDetails(req.igdbId);
     if (!game) return res.status(404).json({ message: 'Game not found' });
-    if (req.user) {
+    if (req.user && !req.app.locals.readOnly) {
       // Optional history must never prevent reading the catalog.
       await updateLastViewed(req.user.id, game.id).catch(() =>
         console.warn('History update unavailable'),
