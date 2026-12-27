@@ -4,6 +4,8 @@ import PropTypes from 'prop-types';
 import { api } from '../../api';
 import { replaySource } from './videoSource';
 import Video from './Youtube';
+import Bookmark from '../library/Bookmark';
+import { RUN } from '../library/library';
 
 export default function Speedruns({ id }) {
   const [open, setOpen] = useState(false);
@@ -133,16 +135,19 @@ export default function Speedruns({ id }) {
                     </li>
                   ))}
                 </ol>
-                {/^https:\/\//.test(run.runLink) && (
-                  <a
-                    className="inline-flex items-center gap-1 text-sm font-bold text-blue-300 hover:underline"
-                    href={run.runLink}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    View run <ArrowUpRight size={16} aria-hidden />
-                  </a>
-                )}
+                <div className="flex items-center justify-between">
+                  {/^https:\/\//.test(run.runLink) && (
+                    <a
+                      className="inline-flex items-center gap-1 text-sm font-bold text-blue-300 hover:underline"
+                      href={run.runLink}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      View run <ArrowUpRight size={16} aria-hidden />
+                    </a>
+                  )}
+                  {run.runId && <Bookmark type={RUN} externalId={run.runId} igdbId={id} />}
+                </div>
               </>
             )}
           </div>

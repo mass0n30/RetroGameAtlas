@@ -8,7 +8,7 @@ process.env.JWT_SECRET = randomBytes(32).toString('hex');
 const client = require.resolve('../db/prismaClient');
 assert.throws(() => require(client), /mock Prisma/);
 
-const prisma = { user: {}, game: {}, userGame: {}, userProfile: {}, platform: {} };
+const prisma = { user: {}, game: {}, userGame: {}, userContent: {}, userProfile: {}, platform: {} };
 require.cache[client] = { loaded: true, exports: { prisma } };
 const app = require('../app');
 const { once } = require('node:events');
@@ -101,7 +101,7 @@ test('read-only sign-in accepts different email casing, verifies the password an
   const home = await request('/home', 'GET', undefined, result.data.token);
   assert.equal(home.status, 200);
   assert.deepEqual(home.data.userProfile, {
-    savedGames: [{ igdbId: 42 }], completedGames: [{ igdbId: 42 }], recentGames: [],
+    savedGames: [{ igdbId: 42 }], completedGames: [{ igdbId: 42 }], recentGames: [], bookmarks: [],
   });
   const log = t.mock.method(console, 'info', () => {});
   const originalMode = process.env.NODE_ENV;
@@ -150,6 +150,9 @@ test('updates require login, use the route ID and set one explicit flag', async 
   assert.deepEqual(calls[0].update, { isSaved: true });
   assert.deepEqual(calls[1], calls[0]);
   await request(path, 'GET', undefined, token);
+  assert.equal(calls.length, 2);
+  assert.equal((await request(path + '/view', 'POST')).status, 401);
+  assert.equal((await request(path + '/view', 'POST', undefined, token)).status, 200);
   assert.ok(calls[2].update.lastViewedAt instanceof Date);
 });
 
@@ -272,10 +275,14 @@ test('successful marketplace search does not trigger a second search', async (t)
     const data =
       requests.length === 1
         ? { access_token: 'mock', expires_in: 60 }
-        : { itemSummaries: [{ itemId: 'mock' }] };
+        : { itemSummaries: [{ itemId: 'v1|123|0', title: 'Sky', itemWebUrl: 'https://www.ebay.com/itm/123' }] };
     return { ok: true, json: async () => data };
   });
-  assert.deepEqual(await getGamePrice('Sky & Clouds', 'PS2'), [{ itemId: 'mock' }]);
+  const search = () => getGamePrice('Sky & Clouds', 'PS2');
+  const [first, second] = await Promise.all([search(), search()]);
+  assert.equal(first[0].itemId, 'v1|123|0');
+  assert.deepEqual(second, first);
+  assert.deepEqual(await search(), first);
   assert.equal(requests.length, 2);
   assert.match(new URL(requests[1]).searchParams.get('q'), /^Sky & Clouds PS2 authentic/);
 });
@@ -315,4 +322,106 @@ test('IGDB media uses numeric IDs, expanded franchises and a single statement te
   assert.deepEqual(related.similarGames, [{ igdbId: 9 }]);
   assert.match(queries[0], /where game = 42; limit 10;$/);
   assert.match(queries[1], /franchises\.games.*where id = 42;$/);
+});
+
+test('bookmarks validate IDs and scope every read and write to the signed-in profile', async (t) => {
+  const endpoint = '/home/library';
+  const body = { igdbId: 42, type: 'SPEEDRUN', externalId: 'run1', saved: true, profileId: 100 };
+  const key = { profileId: 5, type: 'SPEEDRUN', externalId: 'run1' };
+  prisma.user.findUnique = async ({ where }) => ({ id: where.id });
+  prisma.userProfile.findUnique = async ({ where }) => (where.userId === 7 ? { id: 5 } : null);
+  prisma.game.findUnique = async ({ where }) => (where.igdbId === 42 ? { id: 2 } : null);
+  prisma.userContent.upsert = t.mock.fn();
+  prisma.userContent.updateMany = t.mock.fn();
+  prisma.userContent.findMany = t.mock.fn(async () => [{ externalId: 'run1', game: { igdbId: 42 } }]);
+  assert.equal((await request(endpoint, 'PUT', body)).status, 401);
+  assert.equal((await request(endpoint + '/SPEEDRUN')).status, 401);
+  for (const invalid of [
+    { type: 'YOUTUBE' },
+    { externalId: '../' },
+    { type: 'EBAY_LISTING' },
+    { saved: 'true' },
+  ]) {
+    assert.equal((await request(endpoint, 'PUT', { ...body, ...invalid }, token)).status, 400);
+  }
+  assert.equal((await request(endpoint, 'PUT', body, token)).status, 200);
+  const [write] = prisma.userContent.upsert.mock.calls;
+  assert.deepEqual(write.arguments[0].where.profileId_type_externalId, key);
+  assert.equal(write.arguments[0].create.gameId, 2);
+  assert.ok(write.arguments[0].update.savedAt instanceof Date);
+  t.mock.method(require('../services/speedrun'), 'byId', async () => {
+    throw new Error('provider offline');
+  });
+  const read = (path) => request(endpoint + path, 'GET', undefined, token);
+  assert.equal((await read('/SPEEDRUN?limit=99')).status, 400);
+  assert.equal((await read('/SPEEDRUN?userId=99')).data.items[0].unavailable, true);
+  assert.deepEqual(prisma.userContent.findMany.mock.calls[0].arguments[0].where, {
+    profile: { userId: 7 },
+    type: 'SPEEDRUN',
+    savedAt: { not: null },
+  });
+  assert.equal((await request(endpoint, 'PUT', { ...body, saved: false }, token)).status, 200);
+  assert.deepEqual(prisma.userContent.updateMany.mock.calls[0].arguments[0], {
+    where: key,
+    data: { savedAt: null },
+  });
+});
+
+test('asking price comparisons require permission and fresh comparable observations', (t) => {
+  const { listing } = require('../services/ebay');
+  const original = process.env.EBAY_ALLOW_PRICE_COMPARISONS;
+  t.after(() => {
+    if (original === undefined) delete process.env.EBAY_ALLOW_PRICE_COMPARISONS;
+    else process.env.EBAY_ALLOW_PRICE_COMPARISONS = original;
+  });
+  const id = 'v1|111|0';
+  const observe = (value, time, currency = 'USD', option = 'FIXED_PRICE') =>
+    listing(
+      {
+        itemId: id,
+        itemWebUrl: 'https://www.ebay.com/itm/111',
+        title: 'Test',
+        buyingOptions: [option],
+        price: { currency, value },
+      },
+      id,
+      time,
+    );
+  delete process.env.EBAY_ALLOW_PRICE_COMPARISONS;
+  assert.equal(observe('20', 1).change, undefined);
+  process.env.EBAY_ALLOW_PRICE_COMPARISONS = 'true';
+  assert.equal(observe('15', 2).change, undefined);
+  assert.equal(observe('10', 3).change.direction, 'down');
+  assert.equal(observe('15', 4).change.direction, 'up');
+  assert.equal(observe('12', 5, 'EUR').change, undefined);
+  assert.equal(observe('11', 2000000, 'EUR').change, undefined);
+  assert.equal(observe('9', 2000001, 'EUR', 'AUCTION').price, null);
+  assert.equal(listing(null, id).status, 'ended');
+});
+
+test('eBay distinguishes a missing listing from an outage and caches failed requests', async (t) => {
+  const { getListing } = require('../services/ebay');
+  let calls = 0;
+  t.mock.method(global, 'fetch', async (url) => {
+    if (url.includes('oauth2')) return Response.json({ access_token: 'mock', expires_in: 3600 });
+    calls++;
+    return Response.json({}, { status: url.includes('222') ? 404 : 503 });
+  });
+  assert.equal((await getListing('v1|222|0')).status, 'ended');
+  await assert.rejects(getListing('v1|333|0'));
+  await assert.rejects(getListing('v1|333|0'));
+  assert.equal(calls, 2);
+});
+
+test('eBay rate limiting pauses additional lookups across listing IDs', async (t) => {
+  const { getListing } = require('../services/ebay');
+  let calls = 0;
+  t.mock.method(global, 'fetch', async (url) => {
+    if (url.includes('oauth2')) return Response.json({ access_token: 'mock', expires_in: 3600 });
+    calls++;
+    return Response.json({}, { status: 429, headers: { 'Retry-After': '120' } });
+  });
+  await assert.rejects(getListing('v1|444|0'));
+  await assert.rejects(getListing('v1|555|0'));
+  assert.equal(calls, 1);
 });

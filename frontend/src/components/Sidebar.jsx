@@ -1,6 +1,7 @@
 import { NavLink, Link } from 'react-router-dom';
-import { House, Compass, LibraryBig, Heart, Trophy } from 'lucide-react';
+import { House, Compass, LibraryBig } from 'lucide-react';
 import PropTypes from 'prop-types';
+import { libraryTabs } from './library/library';
 import { readOnly } from '../api';
 
 const links = [
@@ -28,14 +29,17 @@ export default function Sidebar({ profile }) {
         {profile ? (
           <>
             <div className="eyebrow">My library</div>
-            <div className="flex items-center gap-3">
-              <Heart size={17} className="text-blue-300" />
-              Saved<span className="ml-auto">{profile.savedGames.length}</span>
-            </div>
-            <div className="flex items-center gap-3">
-              <Trophy size={17} className="text-blue-300" />
-              Completed<span className="ml-auto">{profile.completedGames.length}</span>
-            </div>
+            {libraryTabs(profile).map(({ key, title, icon: Icon, count }) => (
+              <Link
+                key={key}
+                to={'/home/collection?tab=' + key}
+                className="flex items-center gap-2 hover:text-blue-300"
+              >
+                <Icon size={17} className="text-blue-300" aria-hidden />
+                {title}
+                <span className="ml-auto tabular-nums">{count}</span>
+              </Link>
+            ))}
           </>
         ) : readOnly ? (
           <p>Read-only catalog. Sign in to view an existing collection.</p>

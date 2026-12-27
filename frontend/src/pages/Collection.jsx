@@ -1,53 +1,63 @@
-import { readOnly } from '../api';
 import { Link, useOutletContext, useSearchParams } from 'react-router-dom';
 import GameGrid from '../components/GameCard';
+import { libraryTabs } from '../components/library/library';
+import SavedContent from '../components/library/SavedContent';
 
 export default function Collection() {
   const { session, signedIn, accountLoadFailed } = useOutletContext();
   const [params, setParams] = useSearchParams();
-  const completed = params.get('tab') === 'completed';
-  const games = session?.userProfile[completed ? 'completedGames' : 'savedGames'];
+  const tabs = libraryTabs(session?.userProfile);
+  const tab = tabs.find((t) => t.key === params.get('tab')) || tabs[0];
   return (
     <>
       <h1>My collection</h1>
+      <div className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap">
+        {tabs.map(({ key, icon: Icon, title, count }) => (
+          <button
+            key={key}
+            className="mode max-sm:justify-start max-sm:text-xs xs:text-sm"
+            aria-pressed={tab.key === key}
+            onClick={() => setParams({ tab: key })}
+          >
+            <Icon size={16} aria-hidden />
+            {title}
+            {session && ' (' + count + ')'}
+          </button>
+        ))}
+      </div>
       {!signedIn ? (
         <section className="panel space-y-5 p-8 text-center">
-          <p>
-            {readOnly
-              ? 'Sign in to view your saved and completed games.'
-              : 'Sign in to save games and track your completed titles.'}
-          </p>
-          <Link className="primary" to="/log-in" state={{ from: '/home/collection' }}>
+          <p>Sign in to save games, bookmark speedruns and watch eBay listings.</p>
+          <Link className="primary" to="/log-in" state={{ from: '/home/collection?tab=' + tab.key }}>
             Sign in to your library
           </Link>
         </section>
-      ) : !games ? (
+      ) : !session ? (
         !accountLoadFailed && <p role="status">Loading your collection…</p>
+      ) : !tab.count ? (
+        <section className="panel space-y-3 px-5 py-12 text-center">
+          <tab.icon size={28} className="mx-auto text-blue-300" aria-hidden />
+          <h2>
+            {tab.key === 'ebay' ? 'Your watchlist is empty' : 'No ' + tab.title.toLowerCase() + ' yet'}
+          </h2>
+          <p>
+            {
+              {
+                ebay: 'Open eBay listings on a game page and tap the heart to watch a listing.',
+                speedruns: 'Tap the heart beside a speedrun to keep it here.',
+                completed: 'Mark a game as completed on its details page.',
+                saved: 'Tap the heart on a game page to add it here.',
+              }[tab.key]
+            }
+          </p>
+          <Link className="primary" to="/home/discover">
+            Explore games
+          </Link>
+        </section>
+      ) : tab.games ? (
+        <GameGrid games={tab.games} />
       ) : (
-        <>
-          <div className="flex gap-2">
-            <button className="secondary" aria-pressed={!completed} onClick={() => setParams({})}>
-              Saved ({session.userProfile.savedGames.length})
-            </button>
-            <button
-              className="secondary"
-              aria-pressed={completed}
-              onClick={() => setParams({ tab: 'completed' })}
-            >
-              Completed ({session.userProfile.completedGames.length})
-            </button>
-          </div>
-          {games.length ? (
-            <GameGrid games={games} />
-          ) : (
-            <p>
-              No {completed ? 'completed' : 'saved'} games yet.{' '}
-              <Link className="text-blue-300" to="/home/discover">
-                Explore games
-              </Link>
-            </p>
-          )}
-        </>
+        <SavedContent key={session.user.id + tab.key} type={tab.type} count={tab.count} />
       )}
     </>
   );

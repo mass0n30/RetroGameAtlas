@@ -63,6 +63,8 @@ app.post(['/', '/sign-up'], rateLimit(20, 60000));
 app.use('/', indexRouter);
 app.use('/sign-up', signupRouter);
 app.use('/home/details/data', rateLimit(30, 60000));
+app.use('/home/marketplace', rateLimit(15, 60000));
+app.use('/home/library', rateLimit(40, 60000));
 app.use('/home/games', rateLimit(120, 60000));
 app.use('/home', homeRouter);
 app.use((req, res) => res.status(404).json({ message: 'Not found' }));

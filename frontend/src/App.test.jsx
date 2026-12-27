@@ -29,6 +29,7 @@ function open(path, handler = () => undefined) {
       const custom = handler(path, options, url);
       if (custom) return custom;
       if (path === '/home/details/data/42') return response(extra);
+      if (path === '/home/details/42/view') return response({ lastViewedAt: new Date().toISOString() });
       if (path === '/home/details/42') return response({ game });
       if (path === '/home') return response(session());
       if (path === '/home/games') return response({ games: [game], hasMore: false });
@@ -95,8 +96,8 @@ it('synchronizes independent saved and completed flags across navigation', async
   fireEvent.click(button('Mark complete'));
   await waitFor(() => expect(button('Completed')).toHaveAttribute('aria-pressed', 'true'));
   fireEvent.click(screen.getByText('Collection'));
-  expect(await screen.findByText('Saved (1)')).toBeVisible();
-  fireEvent.click(button('Completed (1)'));
+  expect(await screen.findByText('Saved Games (1)')).toBeVisible();
+  fireEvent.click(button('Completed Games (1)'));
   expect(screen.getByText(game.name)).toBeVisible();
 });
 
@@ -250,4 +251,100 @@ it('keeps a guest’s game destination through registration and login', async ()
   fireEvent.submit(button('Sign in').closest('form'));
   expect(await screen.findByText('Save game')).toBeVisible();
   expect(router.state.location.pathname).toBe('/home/details/42');
+});
+
+it('records guest details locally but keeps dashboard previews out of history', async () => {
+  open('/home', (path) => {
+    if (path === '/home/featured') return response({ game });
+    if (path === '/home/marketplace') return response({}, 503);
+  });
+  expect(await screen.findByText('Marketplace Activity')).toBeVisible();
+  expect(await screen.findByText(/eBay is unavailable/)).toBeVisible();
+  expect(localStorage.getItem('rga.recent')).toBeNull();
+  fireEvent.click(screen.getByText('View game'));
+  await screen.findByText('Sign in to save');
+  await waitFor(() =>
+    expect(JSON.parse(localStorage.getItem('rga.recent'))).toMatchObject([{ igdbId: 42 }]),
+  );
+  fireEvent.click(screen.getByText('Dashboard'));
+  expect(await screen.findByText('Just now')).toBeVisible();
+  expect(calls.some((c) => c.options.method !== 'GET')).toBe(false);
+});
+
+it('posts one view for a visible game and saves a listing independently of its game', async () => {
+  localStorage.setItem('usertoken', 'mock');
+  const listing = {
+    itemId: 'v1|101|0',
+    title: 'Racer boxed',
+    price: { currency: 'USD', value: '9.99' },
+    checkedAt: Date.now(),
+  };
+  open('/home/details/42', (path, options, url) => {
+    if (url.includes('section=listings')) return response({ listings: [listing] });
+    if (path === '/home/library') return response(JSON.parse(options.body));
+    if (path === '/home/library/EBAY_LISTING')
+      return response({ items: [{ game, externalId: listing.itemId, listing }] });
+    if (path === '/home/featured') return response({ game });
+  });
+  fireEvent.click(await screen.findByText(/physical copy/));
+  fireEvent.click(await screen.findByRole('button', { name: 'Save listing' }));
+  await screen.findByRole('button', { name: 'Remove listing' });
+  expect(button('Save game')).toHaveAttribute('aria-pressed', 'false');
+  fireEvent.click(screen.getByText('Dashboard'));
+  expect(await screen.findByText('Watchlist Alerts')).toBeVisible();
+  expect(await screen.findByText('$9.99')).toBeVisible();
+  expect(calls.some((c) => c.path === '/home/marketplace')).toBe(false);
+  fireEvent.click(screen.getByText('View Watchlist'));
+  expect(router.state.location.search).toBe('?tab=ebay');
+  fireEvent.click(await screen.findByRole('button', { name: 'Remove listing' }));
+  expect(await screen.findByText('Your watchlist is empty')).toBeVisible();
+  expect(calls.filter((c) => c.path.endsWith('/view') && c.options.method === 'POST')).toHaveLength(1);
+  expect(
+    calls.filter((c) => c.options.method === 'PUT').map((c) => JSON.parse(c.options.body).saved),
+  ).toEqual([true, false]);
+});
+
+it('plays a saved speedrun on demand and keeps unavailable bookmarks removable', async () => {
+  localStorage.setItem('usertoken', 'mock');
+  const account = session();
+  const bookmarks = ['r1', 'r2'].map((externalId) => ({ type: 'SPEEDRUN', externalId }));
+  account.userProfile.bookmarks = bookmarks;
+  open('/home/collection?tab=speedruns', (path) => {
+    if (path === '/home') return response(account);
+    if (path === '/home/library/SPEEDRUN')
+      return response({
+        items: [
+          {
+            game,
+            externalId: 'r1',
+            run: {
+              username: 'Kim',
+              category: 'Any%',
+              timeConverted: '0:12:03',
+              videoLink: 'https://youtu.be/abcdefghijk',
+            },
+          },
+          { game, externalId: 'r2', unavailable: true },
+        ],
+      });
+  });
+  expect(await screen.findByText('Kim · Any% · 0:12:03')).toBeVisible();
+  expect(screen.getAllByRole('button', { name: 'Remove speedrun' })).toHaveLength(2);
+  expect(screen.getByText('Video unavailable')).toBeVisible();
+  expect(document.querySelector('iframe')).toBeNull();
+  fireEvent.click(button('Play video'));
+  expect(document.querySelector('iframe').src).toContain('autoplay=0');
+});
+
+it('waits until the details tab is visible before recording a visit', async () => {
+  localStorage.setItem('usertoken', 'mock');
+  const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+  open('/home/details/42');
+  await screen.findByText('Save game');
+  const views = () => calls.filter((c) => c.path.endsWith('/view'));
+  expect(views()).toHaveLength(0);
+  visibility.mockReturnValue('visible');
+  fireEvent(document, new Event('visibilitychange'));
+  fireEvent(document, new Event('visibilitychange'));
+  await waitFor(() => expect(views()).toHaveLength(1));
 });

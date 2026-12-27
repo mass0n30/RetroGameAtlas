@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { ArrowUpRight, Play, VideoOff } from 'lucide-react';
 import PropTypes from 'prop-types';
 
-export default function Video({ title, source }) {
-  const [active, setActive] = useState(false);
+export default function Video({ title, source, opened = false }) {
+  const [active, setActive] = useState(opened);
   const [failed, setFailed] = useState(false);
   const unavailable = (
     <p
@@ -84,6 +84,7 @@ export default function Video({ title, source }) {
   );
 }
 Video.propTypes = {
+  opened: PropTypes.bool,
   title: PropTypes.string,
   source: PropTypes.shape({ youtube: PropTypes.string, twitch: PropTypes.string }),
 };

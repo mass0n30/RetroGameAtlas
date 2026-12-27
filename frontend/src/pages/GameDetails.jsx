@@ -5,7 +5,6 @@ import { GameImage } from '../components/GameCard';
 import Rating from '../components/GameDetailsComponents/Rating';
 import Storyline from '../components/GameDetailsComponents/Storyline';
 import { image, year } from '../helpers';
-import { readOnly } from '../api';
 
 const Extras = lazy(() => import('../components/GameDetailsComponents/GameDetailsData'));
 
@@ -16,7 +15,7 @@ export default function GameDetails() {
 
 function Details() {
   const { gameIgdbId } = useParams();
-  const { session, request, signedIn, updateLibrary, remember } = useOutletContext();
+  const { session, request, signedIn, updateLibrary, remember, locked } = useOutletContext();
   const [game, setGame] = useState(null);
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
@@ -25,6 +24,7 @@ function Details() {
   const [feedback, setFeedback] = useState('');
   const [zoom, setZoom] = useState('');
   const modal = useRef(null);
+  const viewed = useRef(false);
   const userId = session?.user.id;
 
   useEffect(() => {
@@ -42,8 +42,16 @@ function Details() {
   }, [gameIgdbId, request, retry]);
 
   useEffect(() => {
-    if (!readOnly && game && userId) remember(game);
-  }, [game, userId, remember]);
+    if (!game || (signedIn && !userId) || viewed.current) return;
+    function record() {
+      if (document.visibilityState === 'hidden' || viewed.current) return;
+      viewed.current = true;
+      remember(game);
+    }
+    record();
+    document.addEventListener('visibilitychange', record);
+    return () => document.removeEventListener('visibilitychange', record);
+  }, [game, signedIn, userId, remember]);
 
   useEffect(() => {
     if (!game) return;
@@ -172,7 +180,7 @@ function Details() {
             </div>
           </div>
           <div className="flex flex-wrap gap-2 pt-2">
-            {readOnly ? (
+            {locked && signedIn ? (
               <span className="self-center text-sm text-slate-300">
                 {[saved && 'Saved', completed && 'Completed', 'Read-only'].filter(Boolean).join(' · ')}
               </span>
@@ -264,7 +272,7 @@ function Details() {
         </article>
       </div>
       <Suspense fallback={null}>
-        <Extras id={game.igdbId} enlarge={enlarge} />
+        <Extras game={game} id={game.igdbId} enlarge={enlarge} />
       </Suspense>
     </>
   );

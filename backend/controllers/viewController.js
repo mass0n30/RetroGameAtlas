@@ -16,6 +16,10 @@ async function getUserProfile(userId) {
   const profile = await prisma.userProfile.findUnique({
     where: { userId },
     select: {
+      content: {
+        where: { type: { in: ['SPEEDRUN', 'EBAY_LISTING'] }, savedAt: { not: null } },
+        select: { type: true, externalId: true },
+      },
       games: {
         where: { OR: [{ isSaved: true }, { isCompleted: true }] },
         orderBy: { gameId: 'desc' },
@@ -27,13 +31,14 @@ async function getUserProfile(userId) {
   const recent = await prisma.userGame.findMany({
     where: { profile: { userId }, lastViewedAt: { not: null } },
     orderBy: [{ lastViewedAt: 'desc' }, { gameId: 'asc' }],
-    take: 12,
-    select: { game: { select: card } },
+    take: 5,
+    select: { lastViewedAt: true, game: { select: card } },
   });
   return {
     savedGames: profile.games.filter((g) => g.isSaved).map((g) => g.game),
     completedGames: profile.games.filter((g) => g.isCompleted).map((g) => g.game),
-    recentGames: recent.map((g) => g.game),
+    recentGames: recent.map(({ game, lastViewedAt }) => ({ ...game, lastViewedAt })),
+    bookmarks: profile.content || [],
   };
 }
 
@@ -127,4 +132,4 @@ async function featuredGame() {
   });
 }
 
-module.exports = { getUserProfile, gameDetails, gameData, featuredGame, getAllCategoryData };
+module.exports = { card, getUserProfile, gameDetails, gameData, featuredGame, getAllCategoryData };

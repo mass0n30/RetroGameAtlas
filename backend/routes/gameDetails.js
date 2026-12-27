@@ -2,7 +2,7 @@ const speedrun = require('../services/speedrun');
 const { Router } = require('express');
 const { requireUser } = require('../config/passport');
 const { gameDetails, gameData } = require('../controllers/viewController');
-const { updateLastViewed, updateUserGame } = require('../controllers/dataController/updateController');
+const { updateUserGame } = require('../controllers/dataController/updateController');
 const gameDetailsRouter = Router();
 
 gameDetailsRouter.param('gameIgdbId', (req, res, next, value) => {
@@ -22,21 +22,23 @@ gameDetailsRouter.get(
   async (req, res) => {
     const game = await gameDetails(req.igdbId);
     if (!game) return res.status(404).json({ message: 'Game not found' });
-    if (req.user && !req.app.locals.readOnly) {
-      // Optional history must never prevent reading the catalog.
-      await updateLastViewed(req.user.id, game.id).catch(() =>
-        console.warn('History update unavailable'),
-      );
-    }
     res.json({ game });
   },
 );
+
+// Only a visible details screen posts a view. Catalog reads and previews are inert.
+gameDetailsRouter.post('/:gameIgdbId/view', requireUser, async (req, res) => {
+  const entry = await updateUserGame(req.user.id, req.igdbId, 'lastViewedAt', new Date());
+  if (!entry) return res.status(404).json({ message: 'Game or profile not found' });
+  res.json(entry);
+});
 
 gameDetailsRouter.get('/data/:gameIgdbId', async (req, res) => {
   const { section } = req.query;
   if (section !== undefined && !['artwork', 'runs', 'listings'].includes(section)) {
     return res.status(400).json({ message: 'Unknown media section' });
   }
+  if (section === 'listings') res.set('Cache-Control', 'no-store');
   const game = await gameData(req.igdbId, section);
   if (!game) return res.status(404).json({ message: 'Game not found' });
   res.json(game);

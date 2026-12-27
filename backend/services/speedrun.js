@@ -1,4 +1,8 @@
-async function get(path) {
+const { providerCache } = require('./providerCache');
+const cached = providerCache(10 * 60000);
+const get = (path) => cached(path, () => load(path));
+
+async function load(path) {
   const res = await fetch('https://www.speedrun.com/api/v1/' + path, {
     signal: AbortSignal.timeout(4000),
   });
@@ -19,30 +23,42 @@ async function categories(name) {
 async function records(category) {
   const data = await get('categories/' + encodeURIComponent(category) + '/records?top=3');
   const runs = data[0]?.runs || [];
-  return Promise.all(
-    runs.slice(0, 3).map(async ({ run }) => {
-      const player = run.players?.[0];
-      const user = player?.id
-        ? await get('users/' + encodeURIComponent(player.id)).catch(() => null)
-        : null;
-      const ms = Math.round(run.times.primary_t * 1000);
-      const pad = (n) => String(n).padStart(2, '0');
-      return {
-        runId: run.id,
-        runLink: run.weblink,
-        username: user?.names?.international || player?.name || 'Unknown runner',
-        videoLink: run.videos?.links?.[0]?.uri,
-        timeConverted:
-          [
-            Math.floor(ms / 3600000),
-            pad(Math.floor(ms / 60000) % 60),
-            pad(Math.floor(ms / 1000) % 60),
-          ].join(':') +
-          '.' +
-          String(ms % 1000).padStart(3, '0'),
-      };
-    }),
-  );
+  return Promise.all(runs.slice(0, 3).map(({ run }) => describe(run)));
 }
 
-module.exports = { categories, records };
+async function describe(run) {
+  const player = (run.players?.data || run.players)?.[0];
+  const user = player?.names
+    ? player
+    : player?.id
+      ? await get('users/' + encodeURIComponent(player.id)).catch(() => null)
+      : null;
+  const ms = Math.round(run.times.primary_t * 1000);
+  const pad = (n) => String(n).padStart(2, '0');
+  return {
+    runId: run.id,
+    runLink: run.weblink,
+    username: user?.names?.international || player?.name || 'Unknown runner',
+    videoLink: run.videos?.links?.[0]?.uri,
+    timeConverted:
+      [Math.floor(ms / 3600000), pad(Math.floor(ms / 60000) % 60), pad(Math.floor(ms / 1000) % 60)].join(
+        ':',
+      ) +
+      '.' +
+      String(ms % 1000).padStart(3, '0'),
+  };
+}
+
+// Fetch bookmarked runs by ID even after they leave the top three.
+async function byId(id) {
+  const run = await get('runs/' + encodeURIComponent(id) + '?embed=category,players');
+  if (run?.id !== id) throw new Error('Run unavailable');
+  const category =
+    run.category?.data ||
+    (typeof run.category === 'string'
+      ? await get('categories/' + encodeURIComponent(run.category)).catch(() => null)
+      : null);
+  return { ...(await describe(run)), category: category?.name };
+}
+
+module.exports = { categories, records, byId };

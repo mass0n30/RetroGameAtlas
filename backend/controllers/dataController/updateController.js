@@ -11,26 +11,7 @@ async function updateUserGame(userId, igdbId, field, value) {
     where: { profileId_gameId: ids },
     create: { ...ids, [field]: value },
     update: { [field]: value },
-    select: { isSaved: true, isCompleted: true },
-  });
-}
-
-async function updateLastViewed(userId, gameId) {
-  if (!userId) return;
-
-  const userProfile = await prisma.userProfile.findUnique({
-    where: { userId },
-  });
-
-  if (!userProfile) return;
-
-  const ids = { profileId: userProfile.id, gameId };
-  const lastViewedAt = new Date();
-
-  await prisma.userGame.upsert({
-    where: { profileId_gameId: ids },
-    create: { ...ids, lastViewedAt },
-    update: { lastViewedAt },
+    select: field === 'lastViewedAt' ? { lastViewedAt: true } : { isSaved: true, isCompleted: true },
   });
 }
 
@@ -90,7 +71,6 @@ async function handleUpdateGameDeveloper(gameDeveloperId, game) {
 
 module.exports = {
   updateUserGame,
-  updateLastViewed,
   handleUpdateGamePlatforms,
   handleUpdateGameAgeRating,
   handleUpdateGameDeveloper,

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { ArrowRight, Shuffle, Play, Sparkles } from 'lucide-react';
 import GameGrid, { GameImage } from '../components/GameCard';
+import DashboardPanels from '../components/library/DashboardPanels';
 import LoadError from '../components/LoadError';
 import { api } from '../api';
 import { image, year, freshFilters } from '../helpers';
@@ -47,9 +48,7 @@ export default function Dashboard() {
   }, [featuredId, featured?.artwork, setFeatured]);
 
   if (error)
-    return (
-      <LoadError message="We couldn’t load the dashboard." onRetry={() => setError(false)} />
-    );
+    return <LoadError message="We couldn’t load the dashboard." onRetry={() => setError(false)} />;
   if (!featured)
     return (
       <div role="status" className="hero skeleton">
@@ -59,69 +58,76 @@ export default function Dashboard() {
   const { game, games } = featured;
   const profile = session?.userProfile;
   return (
-    <>
-      {game && (
-        <section className="hero">
-          <GameImage
-            eager
-            src={image(featured.artwork || game.screenshots?.[0]?.url, 't_1080p') || game.coverUrl}
-            fallback={image(game.screenshots?.[0]?.url) || game.coverUrl}
-            className="backdrop-art"
-          />
-          <div className="hero-copy">
-            <div className="eyebrow flex items-center gap-2">
-              <Sparkles size={16} />
-              Featured classic
-            </div>
-            <h1>{game.name}</h1>
-            <div className="flex flex-wrap gap-2 text-sm font-semibold text-blue-100">
-              {[year(game), game.originalPlatform, game.developer?.name].filter(Boolean).join('  •  ')}
-            </div>
-            {game.summary && <p className="line-clamp-3 max-w-[32rem] text-slate-200">{game.summary}</p>}
-            <div className="flex flex-wrap gap-3 pt-2">
-              <Link to={'/home/details/' + game.igdbId} className="primary">
-                <Play size={16} fill="currentColor" />
-                View game
-              </Link>
-              <Link
-                to="/home/discover"
-                className="secondary"
-                onClick={() => setFilters({ ...freshFilters(), mode: 'shuffle' })}
-              >
-                <Shuffle size={16} />
-                Surprise me
-              </Link>
-            </div>
-          </div>
-        </section>
-      )}
-      {[
-        ['Jump back in', profile?.recentGames],
-        ['Popular classics', games, '/home/discover'],
-        ['Saved games', profile?.savedGames, '/home/collection'],
-      ].map(([label, list, href]) =>
-        list?.length ? (
-          <section key={label} className="space-y-4">
-            <div className="flex items-center justify-between gap-2">
-              <h2>{label}</h2>
-              {href && (
-                <Link
-                  to={href}
-                  className="flex items-center gap-2 text-sm font-bold text-blue-300"
-                  onClick={() => {
-                    if (href.endsWith('discover'))
-                      setFilters({ ...freshFilters(), order: 'Popularity' });
-                  }}
-                >
-                  View all <ArrowRight size={16} />
-                </Link>
+    <div className="dashboard grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,7fr)_minmax(274px,3fr)]">
+      <div className="contents md:block md:min-w-0 md:space-y-7">
+        {game && (
+          <section className="hero order-first">
+            <GameImage
+              eager
+              src={image(featured.artwork || game.screenshots?.[0]?.url, 't_1080p') || game.coverUrl}
+              fallback={image(game.screenshots?.[0]?.url) || game.coverUrl}
+              className="backdrop-art"
+            />
+            <div className="hero-copy">
+              <div className="eyebrow flex items-center gap-2">
+                <Sparkles size={16} />
+                Featured classic
+              </div>
+              <h1>{game.name}</h1>
+              <div className="flex flex-wrap gap-2 text-sm font-semibold text-blue-100">
+                {[year(game), game.originalPlatform, game.developer?.name].filter(Boolean).join('  •  ')}
+              </div>
+              {game.summary && (
+                <p className="line-clamp-2 max-w-[32rem] text-slate-200">{game.summary}</p>
               )}
+              <div className="flex flex-wrap gap-3 pt-2">
+                <Link to={'/home/details/' + game.igdbId} className="primary">
+                  <Play size={16} fill="currentColor" />
+                  View game
+                </Link>
+                <Link
+                  to="/home/discover"
+                  className="secondary"
+                  onClick={() => setFilters({ ...freshFilters(), mode: 'shuffle' })}
+                >
+                  <Shuffle size={16} />
+                  Surprise me
+                </Link>
+              </div>
             </div>
-            <GameGrid games={list.slice(0, 12)} />
           </section>
-        ) : null,
-      )}
-      {!game && !games.length && <p>The archive is empty.</p>}
-    </>
+        )}
+        {[
+          ['Popular classics', games, '/home/discover'],
+          ['Saved games', profile?.savedGames, '/home/collection'],
+        ].map(([label, list, href]) =>
+          list?.length ? (
+            <section
+              key={label}
+              className={label === 'Saved games' ? 'order-5 space-y-4' : 'order-3 space-y-4'}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <h2>{label}</h2>
+                {href && (
+                  <Link
+                    to={href}
+                    className="flex items-center gap-2 text-sm font-bold text-blue-300"
+                    onClick={() => {
+                      if (href.endsWith('discover'))
+                        setFilters({ ...freshFilters(), order: 'Popularity' });
+                    }}
+                  >
+                    View all <ArrowRight size={16} />
+                  </Link>
+                )}
+              </div>
+              <GameGrid games={list.slice(0, 12)} />
+            </section>
+          ) : null,
+        )}
+        {!game && !games.length && <p>The archive is empty.</p>}
+      </div>
+      <DashboardPanels />
+    </div>
   );
 }

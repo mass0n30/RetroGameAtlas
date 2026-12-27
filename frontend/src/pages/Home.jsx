@@ -1,13 +1,27 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
-import { api } from '../api';
+import { guestHistory, recentWith } from '../components/library/library';
+import { api, readOnly } from '../api';
 import { freshFilters } from '../helpers';
 import Navbar from '../components/Navbar';
 import Sidebar from '../components/Sidebar';
 
+// Other tabs reload their own authenticated profile. Never store account data here.
+function notifyLibraryChange() {
+  try {
+    localStorage.setItem('rga.libraryUpdated', String(Date.now()));
+  } catch {
+    /* Storage disabled. */
+  }
+}
+
 export default function Home() {
   const [token, setToken] = useState(() => localStorage.getItem('usertoken'));
+  const [revision, setRevision] = useState(0);
   const [session, setSession] = useState(null);
+  const [guestRecent, setGuestRecent] = useState(guestHistory);
+  const [feedback, setFeedback] = useState(null);
+  const locked = session?.readOnly ?? readOnly;
   const [notice, setNotice] = useState('');
   const [filters, setFilters] = useState(freshFilters);
   const [results, setResults] = useState(null);
@@ -16,11 +30,18 @@ export default function Home() {
   const { pathname } = useLocation();
   const current = useRef(token);
 
+  useEffect(() => {
+    if (!feedback) return;
+    const timer = setTimeout(() => setFeedback(null), 3000);
+    return () => clearTimeout(timer);
+  }, [feedback]);
+
   const signOut = useCallback((message = '') => {
     localStorage.removeItem('usertoken');
     current.current = null;
     setToken(null);
     setSession(null);
+    setFeedback(null);
     setNotice(message);
   }, []);
 
@@ -49,10 +70,12 @@ export default function Home() {
           setNotice('We couldn’t load your account. Refresh the page to try again.');
       });
     return () => controller.abort();
-  }, [token, request]);
+  }, [token, request, revision]);
 
   useEffect(() => {
     function sync(event) {
+      if (event.key === 'rga.libraryUpdated' && current.current) setRevision((n) => n + 1);
+      if (event.key === 'rga.recent' || event.key === null) setGuestRecent(guestHistory());
       if (event.key !== 'usertoken' && event.key !== null) return;
       const latest = localStorage.getItem('usertoken');
       if (latest === current.current) return;
@@ -67,6 +90,7 @@ export default function Home() {
 
   function updateLibrary(game, flags) {
     if (token !== current.current) return;
+    notifyLibraryChange();
     setSession((previous) => {
       if (!previous) return previous;
       const profile = { ...previous.userProfile };
@@ -81,19 +105,70 @@ export default function Home() {
     });
   }
 
-  const remember = useCallback((game) => {
-    setSession((prev) => {
-      if (!prev) return prev;
-      const recent = prev.userProfile.recentGames.filter((g) => g.igdbId !== game.igdbId);
-      return {
-        ...prev,
-        userProfile: { ...prev.userProfile, recentGames: [game, ...recent].slice(0, 12) },
-      };
-    });
-  }, []);
+  async function setBookmark(body) {
+    try {
+      const result = await request('/home/library', { method: 'PUT', body });
+      if (current.current !== token) return;
+      const { type, externalId, saved } = body;
+      if (result.saved !== saved || result.type !== type || result.externalId !== externalId)
+        throw new Error();
+      setSession((prev) => {
+        if (!prev) return prev;
+        const bookmarks = (prev.userProfile.bookmarks || []).filter(
+          (b) => b.type !== type || b.externalId !== externalId,
+        );
+        if (saved) bookmarks.unshift({ type, externalId });
+        return { ...prev, userProfile: { ...prev.userProfile, bookmarks } };
+      });
+      notifyLibraryChange();
+      setFeedback({ text: saved ? 'Saved to your collection' : 'Bookmark removed' });
+    } catch {
+      if (current.current === token)
+        setFeedback({ error: true, text: 'Couldn’t update this bookmark. Please try again.' });
+    }
+  }
+
+  const remember = useCallback(
+    async (game) => {
+      if (!token) {
+        const next = recentWith(guestHistory(), game, new Date().toISOString());
+        setGuestRecent(next);
+        try {
+          localStorage.setItem('rga.recent', JSON.stringify(next));
+        } catch {
+          /* Memory only. */
+        }
+        return;
+      }
+      try {
+        const { lastViewedAt } = locked
+          ? { lastViewedAt: new Date().toISOString() }
+          : await request('/home/details/' + game.igdbId + '/view', { method: 'POST' });
+        if (current.current !== token || !lastViewedAt) return;
+        if (!locked) notifyLibraryChange();
+        setSession((prev) => {
+          if (!prev) return prev;
+          const recentGames = recentWith(prev.userProfile.recentGames, game, lastViewedAt);
+          return { ...prev, userProfile: { ...prev.userProfile, recentGames } };
+        });
+      } catch {
+        if (current.current === token)
+          setFeedback({ error: true, text: 'Couldn’t update your recent games.' });
+      }
+    },
+    [token, locked, request],
+  );
 
   return (
     <>
+      {feedback && (
+        <div
+          role={feedback.error ? 'alert' : 'status'}
+          className="panel fixed inset-x-4 bottom-24 z-50 mx-auto w-fit px-5 py-3 text-sm font-bold shadow-2xl md:bottom-8"
+        >
+          {feedback.text}
+        </div>
+      )}
       <Sidebar profile={session?.userProfile} />
       <div className="md:ml-60">
         <Navbar
@@ -123,6 +198,9 @@ export default function Home() {
               request,
               updateLibrary,
               remember,
+              guestRecent,
+              setBookmark,
+              locked,
               filters,
               setFilters,
               results,

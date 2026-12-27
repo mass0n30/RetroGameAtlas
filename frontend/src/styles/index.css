@@ -240,3 +240,44 @@
     font-size: 0.8rem;
   }
 }
+
+.dashboard .hero {
+  min-height: clamp(325px, 26vw, 390px);
+  padding: clamp(1rem, 2.3vw, 2.5rem);
+}
+.dashboard .hero h1 {
+  font-size: clamp(1.85rem, 3vw, 3rem);
+}
+@media (min-width: 1000px) {
+  .dashboard .hero-copy {
+    max-width: max(70%, 330px);
+  }
+  .dashboard .game-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1200px) {
+  .dashboard .game-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1640px) {
+  .dashboard .game-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+@media (max-width: 999px) {
+  .dashboard .game-grid > :nth-child(n+5) {
+    display: none;
+  }
+}
+@media (min-width: 640px) and (max-width: 759px) {
+  .dashboard .game-grid > :nth-child(4) {
+    display: none;
+  }
+}
+@media (max-width: 639px) {
+  .dashboard .hero::before {
+    background: linear-gradient(0deg, #090e19 2%, #090e19e6 38%, #090e198c 80%, #090e1926);
+  }
+}

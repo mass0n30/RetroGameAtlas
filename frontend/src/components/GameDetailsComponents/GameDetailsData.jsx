@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { api } from '../../api';
 import GameGrid from '../GameCard';
-import { Film, Play } from 'lucide-react';
+import { ChevronDown, Film, Play, ShoppingBag } from 'lucide-react';
 import Video from './Youtube';
 import { youtubeSource } from './videoSource';
 import Speedruns from './Speedruns';
+import Listing from '../library/Listing';
+import { refreshWhileVisible, useMinute } from '../library/useItems';
 
-export default function GameDetailsData({ id, enlarge }) {
+export default function GameDetailsData({ id, game, enlarge }) {
   const data = useMedia('/home/details/data/' + id);
   const [clip, setClip] = useState(0);
   const { related = {}, artwork = [] } = data || {};
@@ -75,46 +77,7 @@ export default function GameDetailsData({ id, enlarge }) {
         </section>
       )}
       <Speedruns id={id} />
-      <ExtraPanel
-        title="Find a physical copy on eBay"
-        path={'/home/details/data/' + id + '?section=listings'}
-      >
-        {({ listings }) =>
-          listings.length ? (
-            <>
-              {listings
-                .filter((p) => /^https:\/\//.test(p.itemWebUrl))
-                .map((p) => (
-                  <div key={p.itemId} className="flex items-center gap-4">
-                    {p.image && (
-                      <button className="shrink-0" onClick={() => enlarge(p.image.imageUrl)}>
-                        <img
-                          src={p.image.imageUrl}
-                          alt="Enlarge listing"
-                          className="size-16 rounded-lg object-cover"
-                        />
-                      </button>
-                    )}
-                    <a
-                      className="text-sm text-blue-200"
-                      href={p.itemWebUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {p.title} ↗
-                      <p>
-                        {p.price?.value} {p.price?.currency} · {p.condition} · {p.seller?.username}{' '}
-                        {p.seller?.feedbackPercentage}%
-                      </p>
-                    </a>
-                  </div>
-                ))}
-            </>
-          ) : (
-            <p>No listings available.</p>
-          )
-        }
-      </ExtraPanel>
+      <Listings game={game || { igdbId: id }} enlarge={enlarge} />
       {[
         ['In this series', related.franchiseGames],
         ['You may also like', related.similarGames],
@@ -129,44 +92,68 @@ export default function GameDetailsData({ id, enlarge }) {
     </>
   );
 }
-GameDetailsData.propTypes = { id: PropTypes.number, enlarge: PropTypes.func };
+GameDetailsData.propTypes = { id: PropTypes.number, game: PropTypes.object, enlarge: PropTypes.func };
 
-function useMedia(path) {
+function useMedia(path, refresh = false) {
   const [result, setResult] = useState(null);
   useEffect(() => {
     if (!path) return;
     const controller = new AbortController();
-    api(path, { signal: controller.signal })
-      .then((data) => {
-        if (!controller.signal.aborted) setResult(data);
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setResult(false);
-      });
-    return () => controller.abort();
-  }, [path]);
+    function load() {
+      api(path, { signal: controller.signal })
+        .then((data) => {
+          if (!controller.signal.aborted) setResult(data);
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) setResult(false);
+        });
+    }
+    load();
+    const stop = refresh ? refreshWhileVisible(load) : null;
+    return () => {
+      stop?.();
+      controller.abort();
+    };
+  }, [path, refresh]);
   return result;
 }
 
-function ExtraPanel({ title, path, children }) {
-  const [opened, setOpened] = useState(false);
-  const data = useMedia(opened ? path : null);
+function Listings({ game, enlarge }) {
+  const [open, setOpen] = useState(false);
+  const data = useMedia(open ? '/home/details/data/' + game.igdbId + '?section=listings' : null, true);
+  const now = useMinute();
   return (
     <details
-      onToggle={(e) => {
-        if (e.currentTarget.open) setOpened(true);
-      }}
-      className="panel min-w-0 space-y-4 p-5"
+      onToggle={(e) => setOpen(e.currentTarget.open)}
+      className="group/listings min-w-0 border-t border-border"
     >
-      <summary className="cursor-pointer font-bold">{title}</summary>
-      {data === false ? (
-        <p>We couldn’t load this section. Please try again later.</p>
-      ) : data ? (
-        children(data)
-      ) : (
-        <p>Loading…</p>
+      <summary className="flex list-none items-center justify-between gap-3 pt-6 hover:text-blue-300 [&::-webkit-details-marker]:hidden">
+        <h2 className="flex items-center gap-3">
+          <ShoppingBag size={22} className="shrink-0 text-blue-300" aria-hidden />
+          Find a physical copy on eBay
+        </h2>
+        <ChevronDown
+          className="shrink-0 transition-transform group-open/listings:rotate-180"
+          size={20}
+          aria-hidden
+        />
+      </summary>
+      {open && (
+        <div className="mt-3 divide-y divide-border">
+          {data === false ? (
+            <p>We couldn’t reach eBay. Please try again later.</p>
+          ) : !data ? (
+            <p>Loading listings…</p>
+          ) : data.listings.length ? (
+            data.listings.map((listing) => (
+              <Listing key={listing.itemId} entry={{ listing, game }} now={now} enlarge={enlarge} />
+            ))
+          ) : (
+            <p>No listings available.</p>
+          )}
+        </div>
       )}
     </details>
   );
 }
-ExtraPanel.propTypes = { title: PropTypes.string, path: PropTypes.string, children: PropTypes.func };
+Listings.propTypes = { game: PropTypes.object.isRequired, enlarge: PropTypes.func };
