@@ -238,7 +238,7 @@ function Details() {
       </section>
       <div className="grid items-start gap-6 lg:grid-cols-[1.55fr_1fr]">
         {shots.length > 0 && (
-          <section className="relative overflow-hidden rounded-xl">
+          <section className="relative overflow-hidden rounded-xl max-sm:-mx-1.5">
             <button
               className="block w-full"
               onClick={() => enlarge(image(shots[active].url, 't_1080p'))}

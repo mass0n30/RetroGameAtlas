@@ -43,7 +43,10 @@ export default function GameGrid({ games, shots = false }) {
             className={shots ? 'aspect-video' : 'aspect-[3/4]'}
             src={shots ? image(game.screenshot) : game.coverUrl}
           />
-          <span className="mt-2 block truncate font-bold" title={game.name}>
+          <span
+            className="mt-2 font-bold max-sm:line-clamp-2 max-sm:leading-snug max-sm:[overflow-wrap:anywhere] sm:block sm:truncate"
+            title={game.name}
+          >
             {game.name}
           </span>
           <span className="block truncate text-xs text-muted">
