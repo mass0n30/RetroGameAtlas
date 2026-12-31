@@ -6,9 +6,11 @@ Use Node 20.19+ and the separate package directories. The archived project notes
 
 **Database hold** — read [the library migration and backup checklist](DATABASE-FOLLOWUP.md) before any database work. The existing migration drops legacy saved and completed relationships. Application startup does not seed or migrate.
 
-### Read-only local development
+### Local development
 
-With dependencies installed, start both processes in separate terminals from the repository root.
+Development writes to the PostgreSQL database selected by `DATABASE_URL`. Confirm it points to your development database before starting. The API reads `backend/.env` and gives existing shell variables priority. Use a separate, randomly generated `JWT_SECRET` of at least 32 bytes for each environment.
+
+Install dependencies with `npm ci` in each package directory. Start both processes in separate terminals from the repository root.
 
 ```sh
 npm --prefix backend run dev
@@ -18,21 +20,21 @@ npm --prefix backend run dev
 npm --prefix frontend run dev
 ```
 
-Open [RetroGameAtlas](http://localhost:5175/home). The [local health endpoint](http://localhost:5175/api/health) should return both `ok` and `readOnly` as true. Vite proxies `/api` to the loopback API on port 5000. Keep that port available and use the default backend PORT. Development ignores the deployed VITE_API_URL.
+Open [RetroGameAtlas](http://localhost:5175/home). The [local health endpoint](http://localhost:5175/api/health) should return `{"ok":true}`. This checks the API process. Vite proxies `/api` to the loopback API on port 5000 and ignores the deployed `VITE_API_URL` during development. Production builds use `VITE_API_URL` for the API origin.
 
-The backend loads DATABASE_URL and JWT_SECRET from `backend/.env` unless already set in the shell. Development sets PostgreSQL's read-only transaction default on every Prisma connection and checks it before listening. Existing accounts can sign in to view their libraries. Registration and all library writes are disabled. Signed-in views only update in memory in this mode. Guest history uses browser storage. Use the dev commands above for this workflow. The production start command and standalone database scripts do not provide the same guards. Never run migrations or catalog imports as part of startup.
-
-For a new checkout, install the locked dependencies with `npm ci` in each package directory. Production builds use VITE_API_URL for the API origin. Supply a random JWT_SECRET of at least 32 bytes on the backend only.
+Registration, game flags, signed-in viewing history and media bookmarks persist through Prisma. Guest history stays in browser storage. The app ignores old browser-only preview selections and never imports them automatically. Sign in and reselect any preview items you want to keep. Startup never runs migrations or catalog imports.
 
 - Verification — run `npm test` in backend and `npm test -- --run`, `npm run lint`, and `npm run build` in frontend. Tests mock database and provider calls. Backend tests use a temporary loopback port.
 - Optional integrations use CLIENT_ID and CLIENT_SECRET for IGDB, EBAY_APP_ID and EBAY_APP_SECRET for eBay, and public Speedrun.com data. The dashboard loads marketplace activity. Game Details requests listings and records when their panels open.
 
-The API and UI in this revision should be released together after the database hold is cleared. Authentication uses expiring bearer tokens. Sign-out clears the browser token. Catalog details work anonymously. Changes to a game use `PUT /home/details/:gameIgdbId` with `field` equal to `isSaved` or `isCompleted` and an explicit boolean `value`.
+The API and UI in this revision should be released together after the database hold is cleared. Authentication uses expiring bearer tokens. Sign-out clears the browser token. Catalog details work anonymously. Changes to a game use `PUT /home/details/:gameIgdbId` with `field` equal to `isSaved`, `isCompleted` or `inCollection` and an explicit boolean `value`.
 
 ### Personal library and marketplace
 
-- A visible Game Details visit sends `POST /home/details/:gameIgdbId/view` on writable servers. Catalog, preview and detail GET requests leave history untouched. Jump Back In shows the latest five distinct games on desktop and three on mobile.
-- `PUT /home/library` accepts `type` (SPEEDRUN or EBAY_LISTING), provider `externalId`, `igdbId` and boolean `saved`. The signed-in profile owns the bookmark independently of any saved game. `GET /home/library/:type` resolves the requested page by ID with `offset` and `limit` (up to eight).
+Owned Games tracks distinct games marked “In collection”. Saved and completed flags are independent. The count does not estimate dollar value, copies, platform variants or condition.
+
+- A signed-in visit to a visible Game Details page sends `POST /home/details/:gameIgdbId/view`. Catalog, preview and detail GET requests leave history untouched. Jump Back In shows the latest five distinct games on desktop and three on mobile.
+- `PUT /home/library` accepts `type` (SPEEDRUN, YOUTUBE or EBAY_LISTING), provider `externalId`, `igdbId` and boolean `saved`. The signed-in profile owns the bookmark independently of any saved game. `GET /home/library/:type` resolves the requested page by ID with `offset` and `limit` (up to eight).
 - `GET /home/marketplace` returns recent fixed-price offers for popular catalog titles. Prices are asking prices. Provider errors leave saved IDs removable and do not count as ended listings.
 - eBay lookups share a five-minute cache and a per-process limit of 60 requests per minute and 4,500 per rolling day. Set `EBAY_DAILY_LIMIT` lower to fit the allocated quota. Multiple instances need a shared quota or separate per-instance budgets.
 - Leave `EBAY_ALLOW_PRICE_COMPARISONS` unset unless RGA has permission under the [eBay API License Agreement](https://developer.ebay.com/support/api-license-agreement). Setting it to `true` enables comparison against a previous fixed asking price for the same listing ID and currency observed within 30 minutes in the same process. There is no persistent price history or aggregate trend calculation.

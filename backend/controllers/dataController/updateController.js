@@ -11,7 +11,7 @@ async function updateUserGame(userId, igdbId, field, value) {
     where: { profileId_gameId: ids },
     create: { ...ids, [field]: value },
     update: { [field]: value },
-    select: field === 'lastViewedAt' ? { lastViewedAt: true } : { isSaved: true, isCompleted: true },
+    select: field === 'lastViewedAt' ? { lastViewedAt: true } : { isSaved: true, isCompleted: true, inCollection: true },
   });
 }
 

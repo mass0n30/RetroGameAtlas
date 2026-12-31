@@ -417,6 +417,14 @@ async function mediaQuery(endpoint, body) {
   return response.json();
 }
 
+// A single lookup labels a page of saved videos. Playback only needs the saved ID.
+async function getVideoTitles(ids) {
+  if (!process.env.CLIENT_ID || !process.env.CLIENT_SECRET || !ids.length) return new Map();
+  const games = await mediaQuery('games',
+    `fields videos.video_id, videos.name; where id = (${ids.join(',')}); limit 8;`);
+  return new Map(games.flatMap(game => (game.videos || []).map(video => [video.video_id, video.name])));
+}
+
 async function getGameArtwork(igdbId) {
   if (!process.env.CLIENT_ID || !process.env.CLIENT_SECRET) return [];
   try {
@@ -507,4 +515,4 @@ async function populateGameGenres() {
 
 
 
-module.exports = { getGamesByYear, getGamesByPlatform, populateAllGames, getGameArtwork, getRelatedGames, getGenre, populateGameGenres };
+module.exports = { getVideoTitles, getGamesByYear, getGamesByPlatform, populateAllGames, getGameArtwork, getRelatedGames, getGenre, populateGameGenres };

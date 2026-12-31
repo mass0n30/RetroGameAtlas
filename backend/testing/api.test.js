@@ -65,9 +65,7 @@ test('nested signup hashes password, login issues a bearer token', async () => {
   assert.ok(token);
 });
 
-test('read-only sign-in accepts different email casing, verifies the password and loads the right profile', async (t) => {
-  app.locals.readOnly = true;
-  t.after(() => { app.locals.readOnly = false; });
+test('sign-in accepts different email casing, verifies the password and loads the right profile', async (t) => {
   const password = 'MixedCase-test1!';
   const row = { id: 17, password: await require('bcryptjs').hash(password, 4) };
   const input = { username: '  Test_User@Example.org ', password };
@@ -101,7 +99,7 @@ test('read-only sign-in accepts different email casing, verifies the password an
   const home = await request('/home', 'GET', undefined, result.data.token);
   assert.equal(home.status, 200);
   assert.deepEqual(home.data.userProfile, {
-    savedGames: [{ igdbId: 42 }], completedGames: [{ igdbId: 42 }], recentGames: [], bookmarks: [],
+    savedGames: [{ igdbId: 42 }], completedGames: [{ igdbId: 42 }], ownedGames: [], recentGames: [], bookmarks: [],
   });
   const log = t.mock.method(console, 'info', () => {});
   const originalMode = process.env.NODE_ENV;
@@ -287,20 +285,46 @@ test('successful marketplace search does not trigger a second search', async (t)
   assert.match(new URL(requests[1]).searchParams.get('q'), /^Sky & Clouds PS2 authentic/);
 });
 
-test('read-only development blocks mutations and skips history even with a valid token', async (t) => {
-  app.locals.readOnly = true;
-  t.after(() => { app.locals.readOnly = false; });
-  const write = t.mock.fn();
-  prisma.userGame.upsert = write;
-  prisma.user.create = write;
-  prisma.user.findUnique = async () => ({ id: 7 });
-  prisma.userProfile.findUnique = async () => ({ id: 5 });
-  prisma.game.findUnique = async () => ({ id: 1, igdbId: 42 });
-  const path = '/home/details/42';
-  assert.equal((await request(path, 'GET', undefined, token)).status, 200);
-  assert.equal((await request(path, 'PUT', { field: 'isSaved', value: true }, token)).status, 403);
-  assert.equal((await request('/sign-up', 'POST', {})).status, 403);
-  assert.equal(write.mock.callCount(), 0);
+test('the API refuses to start without a sufficiently long signing key', () => {
+  const { spawnSync } = require('node:child_process');
+  for (const secret of ['', 'short-test-key']) {
+    const check = spawnSync(
+      process.execPath,
+      [
+        '-e',
+        `
+      const client = require.resolve('./db/prismaClient');
+      require.cache[client] = { loaded: true, exports: { prisma: {} } };
+      require('./app');
+    `,
+      ],
+      {
+        cwd: require('node:path').resolve(__dirname, '..'),
+        env: { NODE_ENV: 'production', JWT_SECRET: secret },
+        encoding: 'utf8',
+      },
+    );
+    assert.notEqual(check.status, 0);
+    assert.match(check.stderr, /Set JWT_SECRET/);
+    assert.doesNotMatch(check.stderr, /short-test-key/);
+  }
+});
+
+test('a token issued under a previous JWT secret cannot read or change a library', async (t) => {
+  const retired = require('jsonwebtoken').sign({ id: 7 }, randomBytes(32).toString('hex'), {
+    issuer: 'retro-game-atlas',
+    algorithm: 'HS256',
+    expiresIn: '2d',
+  });
+  const lookup = t.mock.fn();
+  prisma.user.findUnique = lookup;
+  assert.equal((await request('/home', 'GET', undefined, retired)).status, 401);
+  assert.equal(
+    (await request('/home/details/42', 'PUT', { field: 'isSaved', value: true }, retired)).status,
+    401,
+  );
+  assert.equal((await request('/home/library', 'PUT', {}, retired)).status, 401);
+  assert.equal(lookup.mock.callCount(), 0);
 });
 
 test('IGDB media uses numeric IDs, expanded franchises and a single statement terminator', async (t) => {
@@ -424,4 +448,48 @@ test('eBay rate limiting pauses additional lookups across listing IDs', async (t
   await assert.rejects(getListing('v1|444|0'));
   await assert.rejects(getListing('v1|555|0'));
   assert.equal(calls, 1);
+});
+
+test('ownership changes one flag and returns all three without clearing the others', async (t) => {
+  prisma.user.findUnique = async () => ({ id: 7 });
+  prisma.userProfile.findUnique = async () => ({ id: 5 });
+  prisma.game.findUnique = async () => ({ id: 2 });
+  const flags = { isSaved: true, isCompleted: true, inCollection: true };
+  prisma.userGame.upsert = t.mock.fn(async () => flags);
+  const owned = await request('/home/details/42', 'PUT', { field: 'inCollection', value: true }, token);
+  assert.deepEqual(owned.data, flags);
+  const query = prisma.userGame.upsert.mock.calls[0].arguments[0];
+  assert.deepEqual(query.update, { inCollection: true });
+  assert.deepEqual(query.select, flags);
+  assert.equal(
+    (await request('/home/details/42', 'PUT', { field: 'inCollection', value: 1 }, token)).status,
+    400,
+  );
+});
+
+test('archive videos use YouTube IDs and reject client-supplied library previews', async (t) => {
+  prisma.user.findUnique = async () => ({ id: 7 });
+  prisma.userProfile.findUnique = async () => ({ id: 5 });
+  const game = { id: 2, igdbId: 42 };
+  prisma.game.findUnique = async () => game;
+  prisma.game.findMany = async () => [game];
+  const body = { type: 'YOUTUBE', igdbId: 42, externalId: 'abc-_123456', saved: true };
+  prisma.userContent.upsert = t.mock.fn();
+  prisma.userContent.findMany = t.mock.fn(async () => [{ externalId: body.externalId, game }]);
+  const network = global.fetch;
+  t.mock.method(global, 'fetch', async (url, options) => {
+    if (url.startsWith('http://127.0.0.1:')) return network(url, options);
+    if (url.includes('oauth2')) return Response.json({ access_token: 'mock', expires_in: 60 });
+    return Response.json([{ videos: [{ video_id: body.externalId, name: 'Trailer' }] }]);
+  });
+  assert.equal((await request('/home/library', 'PUT', body, token)).status, 200);
+  const key = prisma.userContent.upsert.mock.calls[0].arguments[0].where.profileId_type_externalId;
+  assert.deepEqual(key, { type: 'YOUTUBE', externalId: body.externalId, profileId: 5 });
+  const read = (suffix) => request('/home/library/YOUTUBE' + suffix, 'GET', undefined, token);
+  assert.equal((await read('')).data.items[0].externalId, body.externalId);
+  assert.equal(prisma.userContent.findMany.mock.calls[0].arguments[0].where.profile.userId, 7);
+  const preview = '?preview=42:abc-_123456';
+  assert.equal((await read(preview)).status, 400);
+  assert.equal(prisma.userContent.upsert.mock.callCount(), 1);
+  assert.equal(prisma.userContent.findMany.mock.callCount(), 1);
 });

@@ -7,7 +7,7 @@ homeRouter.get('/', requireUser, async (req, res) => {
   const { id, alias } = req.user;
   const userProfile = await getUserProfile(id);
   if (!userProfile) return res.status(404).json({ message: 'Profile not found' });
-  res.json({ user: { id, alias }, userProfile, readOnly: Boolean(req.app.locals.readOnly) });
+  res.json({ user: { id, alias }, userProfile });
 });
 homeRouter.get('/guest', async (req, res) => {
   res.json({ guest: true, categoryData: await getAllCategoryData() });

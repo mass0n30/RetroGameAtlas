@@ -1,5 +1,7 @@
-export const readOnly = import.meta.env.MODE === 'development';
-const base = readOnly ? '/api' : (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+const base =
+  import.meta.env.MODE === 'development'
+    ? '/api'
+    : (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 
 export async function api(path, { token, body, signal, method = 'GET' } = {}) {
   const response = await fetch(base + path, {

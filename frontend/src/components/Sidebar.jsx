@@ -2,7 +2,6 @@ import { NavLink, Link } from 'react-router-dom';
 import { House, Compass, LibraryBig } from 'lucide-react';
 import PropTypes from 'prop-types';
 import { libraryTabs } from './library/library';
-import { readOnly } from '../api';
 
 const links = [
   ['/home', House, 'Dashboard'],
@@ -41,8 +40,6 @@ export default function Sidebar({ profile }) {
               </Link>
             ))}
           </>
-        ) : readOnly ? (
-          <p>Read-only catalog. Sign in to view an existing collection.</p>
         ) : (
           <>
             <div className="eyebrow">Your collection</div>

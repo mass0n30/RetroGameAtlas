@@ -11,7 +11,7 @@ export default function Collection() {
   return (
     <>
       <h1>My collection</h1>
-      <div className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap">
+      <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 min-[1440px]:flex min-[1440px]:flex-wrap">
         {tabs.map(({ key, icon: Icon, title, count }) => (
           <button
             key={key}
@@ -27,7 +27,7 @@ export default function Collection() {
       </div>
       {!signedIn ? (
         <section className="panel space-y-5 p-8 text-center">
-          <p>Sign in to save games, bookmark speedruns and watch eBay listings.</p>
+          <p>Sign in to track games you own, save videos and speedruns, and watch eBay listings.</p>
           <Link className="primary" to="/log-in" state={{ from: '/home/collection?tab=' + tab.key }}>
             Sign in to your library
           </Link>
@@ -45,6 +45,8 @@ export default function Collection() {
               {
                 ebay: 'Open eBay listings on a game page and tap the heart to watch a listing.',
                 speedruns: 'Tap the heart beside a speedrun to keep it here.',
+                owned: 'Choose “Add to collection” on a game page to track games you own.',
+                videos: 'Tap the heart beside a video in the video archive to save it here.',
                 completed: 'Mark a game as completed on its details page.',
                 saved: 'Tap the heart on a game page to add it here.',
               }[tab.key]

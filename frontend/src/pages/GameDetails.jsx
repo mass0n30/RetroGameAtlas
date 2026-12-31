@@ -1,6 +1,16 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Link, useOutletContext, useParams } from 'react-router-dom';
-import { ArrowLeft, ChevronLeft, ChevronRight, Expand, Heart, Share2, Trophy, X } from 'lucide-react';
+import {
+  ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
+  Expand,
+  Heart,
+  LibraryBig,
+  Share2,
+  Trophy,
+  X,
+} from 'lucide-react';
 import { GameImage } from '../components/GameCard';
 import Rating from '../components/GameDetailsComponents/Rating';
 import Storyline from '../components/GameDetailsComponents/Storyline';
@@ -15,7 +25,7 @@ export default function GameDetails() {
 
 function Details() {
   const { gameIgdbId } = useParams();
-  const { session, request, signedIn, updateLibrary, remember, locked } = useOutletContext();
+  const { session, request, signedIn, updateLibrary, remember } = useOutletContext();
   const [game, setGame] = useState(null);
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
@@ -71,12 +81,7 @@ function Details() {
     setBusy(true);
     setFeedback('');
     try {
-      const flags = await request('/home/details/' + game.igdbId, {
-        method: 'PUT',
-        body: { field, value },
-      });
-      if (flags[field] !== value) throw new Error();
-      updateLibrary(game, flags);
+      await updateLibrary(game, field, value);
       setFeedback('Collection updated');
     } catch {
       setFeedback('Could not update your collection. Please try again.');
@@ -117,6 +122,7 @@ function Details() {
   const shots = game.screenshots.filter((s) => s.url);
   const profile = session?.userProfile;
   const saved = !!profile?.savedGames.some((g) => g.igdbId === game.igdbId);
+  const owned = !!profile?.ownedGames?.some((g) => g.igdbId === game.igdbId);
   const completed = !!profile?.completedGames.some((g) => g.igdbId === game.igdbId);
   return (
     <>
@@ -179,12 +185,8 @@ function Details() {
               ))}
             </div>
           </div>
-          <div className="flex flex-wrap gap-2 pt-2">
-            {locked && signedIn ? (
-              <span className="self-center text-sm text-slate-300">
-                {[saved && 'Saved', completed && 'Completed', 'Read-only'].filter(Boolean).join(' · ')}
-              </span>
-            ) : signedIn ? (
+          <div className="grid grid-cols-2 gap-2 pt-2 max-sm:[&>button]:gap-1 max-sm:[&>button]:px-1 max-sm:[&>button]:text-xs sm:flex sm:flex-wrap">
+            {signedIn ? (
               <>
                 <button
                   className="primary"
@@ -204,6 +206,16 @@ function Details() {
                   <Trophy size={16} />
                   {completed ? 'Completed' : 'Mark complete'}
                 </button>
+                <button
+                  className="secondary"
+                  disabled={!profile || busy}
+                  aria-pressed={owned}
+                  title={owned ? 'Remove from owned games' : 'Mark this game as owned'}
+                  onClick={() => change('inCollection', !owned)}
+                >
+                  <LibraryBig size={16} />
+                  {owned ? 'In collection' : 'Add to collection'}
+                </button>
               </>
             ) : (
               <Link className="primary" to="/log-in" state={{ from: '/home/details/' + game.igdbId }}>
@@ -216,11 +228,11 @@ function Details() {
               Share
             </button>
           </div>
-          {feedback && (
-            <p role="status" className="break-all text-sm">
+          {feedback ? (
+            <p role="status" className="text-xs text-slate-300">
               {feedback}
             </p>
-          )}
+          ) : null}
         </div>
         {game.storyline && <Storyline text={game.storyline} />}
       </section>

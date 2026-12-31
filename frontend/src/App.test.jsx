@@ -1,8 +1,7 @@
 import { beforeEach, afterEach, expect, it, vi } from 'vitest';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
 import routes from './routes';
-import * as apiModule from './api';
 
 const game = {
   igdbId: 42,
@@ -171,13 +170,12 @@ it.each([
   expect(screen.queryByText(/Internal details/)).toBeNull();
 });
 
-it('explains which account to use when a development sign-in fails', async () => {
-  vi.spyOn(apiModule, 'readOnly', 'get').mockReturnValue(true);
+it('keeps failed sign-ins anonymous and sends the original credentials', async () => {
   open('/log-in', () => response({}, 401));
   fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'Example@test.org' } });
   fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'Example123!' } });
   fireEvent.submit(button('Sign in').closest('form'));
-  expect(await screen.findByRole('alert')).toHaveTextContent(/account from this development database/);
+  expect(await screen.findByRole('alert')).toHaveTextContent(/Incorrect email or password/);
   expect(JSON.parse(calls[0].options.body)).toEqual({
     username: 'Example@test.org',
     password: 'Example123!',
@@ -185,16 +183,25 @@ it('explains which account to use when a development sign-in fails', async () =>
   expect(localStorage.getItem('usertoken')).toBeNull();
 });
 
-it('allows viewing sign-up in read-only mode without sending registration requests', async () => {
-  vi.spyOn(apiModule, 'readOnly', 'get').mockReturnValue(true);
-  open('/log-in');
+it('enables registration from the login page and submits to the API', async () => {
+  open('/log-in', (path) => path === '/sign-up' && response({ message: 'Created' }, 201));
   fireEvent.click(screen.getByRole('link', { name: 'Sign up' }));
-  expect(await screen.findByRole('status')).toHaveTextContent(/Sign-up is currently unavailable/);
-  expect(button('Create account')).toBeDisabled();
-  fireEvent.submit(button('Create account').closest('form'));
-  expect(calls).toHaveLength(0);
-  fireEvent.click(screen.getByRole('link', { name: 'Sign in' }));
-  expect(await screen.findByRole('button', { name: 'Sign in' })).toBeEnabled();
+  const create = await screen.findByRole('button', { name: 'Create account' });
+  expect(create).toBeEnabled();
+  const form = create.closest('form');
+  for (const [name, value] of Object.entries({
+    firstname: 'Ann',
+    lastname: 'Test',
+    alias: 'ann',
+    username: 'ann@example.org',
+    password: 'Example123!',
+    passwordconfirm: 'Example123!',
+  }))
+    fireEvent.change(form.elements.namedItem(name), { target: { value } });
+  fireEvent.submit(form);
+  expect(await screen.findByText(/Account created/)).toBeVisible();
+  expect(calls[0]).toMatchObject({ path: '/sign-up', options: { method: 'POST' } });
+  expect(JSON.parse(calls[0].options.body).username).toBe('ann@example.org');
 });
 
 it('clears a login error on sign-up and checks password confirmation before sending', async () => {
@@ -347,4 +354,92 @@ it('waits until the details tab is visible before recording a visit', async () =
   fireEvent(document, new Event('visibilitychange'));
   fireEvent(document, new Event('visibilitychange'));
   await waitFor(() => expect(views()).toHaveLength(1));
+});
+
+it('keeps owned, saved and completed independent and bookmarks individual archive videos', async () => {
+  localStorage.setItem('usertoken', 'mock');
+  const flags = { isSaved: false, isCompleted: false, inCollection: false };
+  const video = { id: 1, name: 'Teaser', video_id: 'abc-_123456' };
+  open('/home/details/42', (path, options) => {
+    if (path === '/home/details/data/42') return response({ related: { gameVideos: [video] } });
+    if (path === '/home/details/42' && options.method === 'PUT') {
+      const { field, value } = JSON.parse(options.body);
+      flags[field] = value;
+      return response({ ...flags });
+    }
+    if (path === '/home/library') return response(JSON.parse(options.body));
+    if (path === '/home/library/YOUTUBE')
+      return response({ items: [{ game, externalId: video.video_id, title: video.name }] });
+  });
+  fireEvent.click(await screen.findByRole('button', { name: 'Add to collection' }));
+  expect(await screen.findByRole('button', { name: 'In collection' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  expect(button('Save game')).toHaveAttribute('aria-pressed', 'false');
+  fireEvent.click(button('Mark complete'));
+  await screen.findByText('Completed');
+  fireEvent.click(button('Save game'));
+  await screen.findByText('Saved');
+  fireEvent.click(button('Save video'));
+  await screen.findByRole('button', { name: 'Remove video' });
+  expect(document.querySelector('iframe')).toBeNull();
+  fireEvent.click(screen.getByText('Collection'));
+  fireEvent.click(await screen.findByText('Owned Games (1)'));
+  expect(screen.getByText(game.name)).toBeVisible();
+  fireEvent.click(button('Saved Videos (1)'));
+  fireEvent.click(await screen.findByText('Play video'));
+  expect(document.querySelector('iframe').src).toContain('abc-_123456?autoplay=0');
+  fireEvent.click(button('Remove video'));
+  expect(await screen.findByText('No saved videos yet')).toBeVisible();
+  expect(button('Completed Games (1)')).toBeVisible();
+  expect(button('Saved Games (1)')).toBeVisible();
+});
+
+it('restores authenticated flags and videos from the server, ignoring obsolete browser previews', async () => {
+  localStorage.setItem('usertoken', 'mock');
+  const preview = JSON.stringify({ games: [{ game, field: 'isSaved', value: true }], bookmarks: [] });
+  localStorage.setItem('rga.preview.1', preview);
+  const account = session();
+  const handler = (path, options) => {
+    if (path === '/home') return response(structuredClone(account));
+    if (options.method === 'PUT') {
+      const body = JSON.parse(options.body);
+      if (path === '/home/library') {
+        account.userProfile.bookmarks = [{ type: body.type, externalId: body.externalId }];
+        return response(body);
+      }
+      const list = { isSaved: 'savedGames', isCompleted: 'completedGames', inCollection: 'ownedGames' }[
+        body.field
+      ];
+      account.userProfile[list] = body.value ? [game] : [];
+      return response({ [body.field]: body.value });
+    }
+    if (path === '/home/details/data/42')
+      return response({
+        related: { gameVideos: [{ id: 1, video_id: 'abcdefghijk', name: 'Trailer' }] },
+      });
+  };
+  open('/home/details/42', handler);
+  fireEvent.click(await screen.findByRole('button', { name: 'Save game' }));
+  await screen.findByText('Saved');
+  fireEvent.click(button('Mark complete'));
+  await screen.findByText('Completed');
+  fireEvent.click(button('Add to collection'));
+  await screen.findByText('In collection');
+  fireEvent.click(button('Save video'));
+  await screen.findByRole('button', { name: 'Remove video' });
+  fireEvent.click(button('Saved'));
+  await screen.findByText('Save game');
+  cleanup();
+  router.dispose();
+  open('/home/details/42', handler);
+  await screen.findByRole('button', { name: 'Remove video' });
+  expect(button('Completed')).toHaveAttribute('aria-pressed', 'true');
+  expect(button('In collection')).toHaveAttribute('aria-pressed', 'true');
+  expect(button('Remove video')).toHaveAttribute('aria-pressed', 'true');
+  expect(button('Save game')).toHaveAttribute('aria-pressed', 'false');
+  expect(calls.filter((c) => c.options.method === 'PUT')).toHaveLength(5);
+  expect(calls.filter((c) => c.path.endsWith('/view') && c.options.method === 'POST')).toHaveLength(2);
+  expect(localStorage.getItem('rga.preview.1')).toBe(preview);
 });

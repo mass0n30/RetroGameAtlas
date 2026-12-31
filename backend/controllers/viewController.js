@@ -17,13 +17,13 @@ async function getUserProfile(userId) {
     where: { userId },
     select: {
       content: {
-        where: { type: { in: ['SPEEDRUN', 'EBAY_LISTING'] }, savedAt: { not: null } },
+        where: { type: { in: ['SPEEDRUN', 'EBAY_LISTING', 'YOUTUBE'] }, savedAt: { not: null } },
         select: { type: true, externalId: true },
       },
       games: {
-        where: { OR: [{ isSaved: true }, { isCompleted: true }] },
+        where: { OR: [{ isSaved: true }, { isCompleted: true }, { inCollection: true }] },
         orderBy: { gameId: 'desc' },
-        select: { isSaved: true, isCompleted: true, game: { select: card } },
+        select: { isSaved: true, isCompleted: true, inCollection: true, game: { select: card } },
       },
     },
   });
@@ -37,6 +37,7 @@ async function getUserProfile(userId) {
   return {
     savedGames: profile.games.filter((g) => g.isSaved).map((g) => g.game),
     completedGames: profile.games.filter((g) => g.isCompleted).map((g) => g.game),
+    ownedGames: profile.games.filter((g) => g.inCollection).map((g) => g.game),
     recentGames: recent.map(({ game, lastViewedAt }) => ({ ...game, lastViewedAt })),
     bookmarks: profile.content || [],
   };

@@ -2,33 +2,44 @@ import { useState } from 'react';
 import { Play, X } from 'lucide-react';
 import PropTypes from 'prop-types';
 import { Link } from 'react-router-dom';
-import { replaySource } from '../GameDetailsComponents/videoSource';
+import { replaySource, youtubeSource } from '../GameDetailsComponents/videoSource';
 import Video from '../GameDetailsComponents/Youtube';
 import { GameImage } from '../GameCard';
 import LoadError from '../LoadError';
 import Bookmark from './Bookmark';
 import Listing from './Listing';
 import { useItems, useMinute } from './useItems';
-import { EBAY, RUN } from './library';
+import { EBAY, VIDEO } from './library';
 
-function SavedRun({ entry, playing, toggle }) {
+function SavedVideo({ entry, playing, toggle, type }) {
   const { game, run, externalId } = entry;
-  const source = replaySource(run?.videoLink);
+  const archive = type === VIDEO;
+  const source = archive ? youtubeSource(externalId) : replaySource(run?.videoLink);
+  const title = archive ? entry.title || 'Archive video' : 'Speedrun';
   const Icon = playing ? X : Play;
   return (
     <article className="space-y-4 py-5">
       <div className="flex items-center gap-3 sm:gap-5">
         <Link
-          className="w-16 shrink-0 sm:w-20"
+          className={archive ? 'w-24 shrink-0 sm:w-40' : 'w-16 shrink-0 sm:w-20'}
           to={'/home/details/' + game.igdbId}
           aria-label={game.name}
         >
-          <GameImage src={game.coverUrl} className="aspect-[3/4]" />
+          {archive && source ? (
+            <GameImage
+              src={'https://i.ytimg.com/vi/' + source.youtube + '/hqdefault.jpg'}
+              fallback={game.coverUrl}
+              className="aspect-video"
+            />
+          ) : (
+            <GameImage src={game.coverUrl} className="aspect-[3/4]" />
+          )}
         </Link>
         <div className="min-w-0 flex-1 space-y-1 text-sm [overflow-wrap:anywhere]">
           <Link to={'/home/details/' + game.igdbId} className="text-base font-bold hover:text-blue-300">
             {game.name}
           </Link>
+          {archive && <p>{title}</p>}
           {run && <p>{[run.username, run.category, run.timeConverted].filter(Boolean).join(' · ')}</p>}
           {source ? (
             <button
@@ -43,17 +54,22 @@ function SavedRun({ entry, playing, toggle }) {
             <p>Video unavailable</p>
           )}
         </div>
-        <Bookmark type={RUN} externalId={externalId} igdbId={game.igdbId} />
+        <Bookmark type={type} externalId={externalId} igdbId={game.igdbId} />
       </div>
       {playing && (
         <div className="max-w-3xl">
-          <Video opened title={game.name + ' speedrun'} source={source} />
+          <Video opened title={game.name + ' · ' + title} source={source} />
         </div>
       )}
     </article>
   );
 }
-SavedRun.propTypes = { entry: PropTypes.object, playing: PropTypes.bool, toggle: PropTypes.func };
+SavedVideo.propTypes = {
+  type: PropTypes.string,
+  entry: PropTypes.object,
+  playing: PropTypes.bool,
+  toggle: PropTypes.func,
+};
 
 const size = 8;
 export default function SavedContent({ type, count }) {
@@ -84,7 +100,8 @@ export default function SavedContent({ type, count }) {
           type === EBAY ? (
             <Listing key={entry.externalId} entry={entry} now={now} />
           ) : (
-            <SavedRun
+            <SavedVideo
+              type={type}
               key={entry.externalId}
               entry={entry}
               playing={active === entry.externalId}

@@ -1,7 +1,7 @@
 if (require.main === module) {
   require('dotenv').config({ path: require('node:path').join(__dirname, '.env'), quiet: true });
 }
-const { readOnly, verifyReadOnly } = require('./db/prismaClient');
+const development = process.env.NODE_ENV === 'development';
 const express = require('express');
 const cors = require('cors');
 const passport = require('passport');
@@ -11,7 +11,6 @@ const { signupRouter } = require('./routes/signup');
 const { homeRouter } = require('./routes/home');
 
 const app = express();
-app.locals.readOnly = readOnly;
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
 app.use(
@@ -20,18 +19,10 @@ app.use(
       process.env.CLIENT_ORIGIN ||
       (process.env.NODE_ENV === 'production'
         ? 'https://retro-game-atlas.vercel.app'
-        : 'http://localhost:5173'),
+        : 'http://localhost:5175'),
     methods: ['GET', 'POST', 'PUT'],
   }),
 );
-app.use((req, res, next) => {
-  // Signing in only verifies credentials and issues a stateless bearer token.
-  const login = req.method === 'POST' && req.path === '/';
-  if (app.locals.readOnly && !['GET', 'HEAD'].includes(req.method) && !login) {
-    return res.status(403).json({ message: 'Database changes are disabled in read-only mode.' });
-  }
-  next();
-});
 app.use(express.json({ limit: '16kb' }));
 app.use(passport.initialize());
 
@@ -55,10 +46,7 @@ function rateLimit(max, windowMs) {
   };
 }
 
-app.get('/health', async (req, res) => {
-  if (app.locals.readOnly) await verifyReadOnly();
-  res.json({ ok: true, readOnly: Boolean(app.locals.readOnly) });
-});
+app.get('/health', (req, res) => res.json({ ok: true }));
 app.post(['/', '/sign-up'], rateLimit(20, 60000));
 app.use('/', indexRouter);
 app.use('/sign-up', signupRouter);
@@ -76,17 +64,10 @@ app.use((err, req, res, next) => {
   res.status(500).json({ message: 'Unable to complete this request' });
 });
 
-async function start() {
-  if (readOnly) await verifyReadOnly();
-  const port = Number(process.env.PORT || 5000);
-  app.listen(port, readOnly ? '127.0.0.1' : undefined, () => {
-    console.log(`API listening on port ${port}${readOnly ? ' (PostgreSQL read-only)' : ''}`);
-  });
-}
 if (require.main === module) {
-  start().catch(() => {
-    console.error('API startup failed. Check the database connection and read-only settings.');
-    process.exit(1);
+  const port = Number(process.env.PORT || 5000);
+  app.listen(port, development ? '127.0.0.1' : undefined, () => {
+    console.log(`API listening on port ${port}`);
   });
 }
 module.exports = app;

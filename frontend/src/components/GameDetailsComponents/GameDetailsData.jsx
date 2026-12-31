@@ -6,6 +6,8 @@ import { ChevronDown, Film, Play, ShoppingBag } from 'lucide-react';
 import Video from './Youtube';
 import { youtubeSource } from './videoSource';
 import Speedruns from './Speedruns';
+import Bookmark from '../library/Bookmark';
+import { VIDEO } from '../library/library';
 import Listing from '../library/Listing';
 import { refreshWhileVisible, useMinute } from '../library/useItems';
 
@@ -52,9 +54,9 @@ export default function GameDetailsData({ id, game, enlarge }) {
               className="max-h-72 min-w-0 divide-y divide-border overflow-y-auto"
             >
               {videos.map((video, i) => (
-                <li key={video.id}>
+                <li key={video.id} className="flex items-center gap-1">
                   <button
-                    className="flex w-full items-center gap-4 py-4 text-left font-bold text-muted hover:text-white aria-pressed:text-blue-300"
+                    className="flex min-w-0 flex-1 items-center gap-4 py-4 text-left font-bold text-muted hover:text-white aria-pressed:text-blue-300"
                     aria-pressed={clip === i}
                     onClick={() => setClip(i)}
                   >
@@ -70,6 +72,9 @@ export default function GameDetailsData({ id, game, enlarge }) {
                     </span>
                     <span className="[overflow-wrap:anywhere]">{video.name || 'Video ' + (i + 1)}</span>
                   </button>
+                  {youtubeSource(video.video_id) && (
+                    <Bookmark type={VIDEO} externalId={video.video_id} igdbId={id} />
+                  )}
                 </li>
               ))}
             </ol>

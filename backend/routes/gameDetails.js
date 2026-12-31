@@ -46,7 +46,7 @@ gameDetailsRouter.get('/data/:gameIgdbId', async (req, res) => {
 
 gameDetailsRouter.put('/:gameIgdbId', requireUser, async (req, res) => {
   const { field, value } = req.body || {};
-  if (!['isSaved', 'isCompleted'].includes(field) || typeof value !== 'boolean') {
+  if (!['isSaved', 'isCompleted', 'inCollection'].includes(field) || typeof value !== 'boolean') {
     return res.status(400).json({ message: 'Invalid library preference' });
   }
   const entry = await updateUserGame(req.user.id, req.igdbId, field, value);

@@ -2,14 +2,14 @@ import { useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { Heart } from 'lucide-react';
 import PropTypes from 'prop-types';
-import { EBAY } from './library';
+import { EBAY, VIDEO } from './library';
 
 export default function Bookmark({ type, externalId, igdbId }) {
   const library = useOutletContext();
   const [busy, setBusy] = useState(false);
   if (!library || !externalId) return null;
-  const { signedIn, session, setBookmark, locked } = library;
-  const label = type === EBAY ? 'listing' : 'speedrun';
+  const { signedIn, session, setBookmark } = library;
+  const label = type === EBAY ? 'listing' : type === VIDEO ? 'video' : 'speedrun';
   const saved = !!session?.userProfile.bookmarks?.some(
     (b) => b.type === type && b.externalId === externalId,
   );
@@ -31,9 +31,9 @@ export default function Bookmark({ type, externalId, igdbId }) {
   return (
     <button
       className={style}
-      disabled={busy || locked || !session}
+      disabled={busy || !session}
       aria-label={action}
-      title={locked ? 'Read-only library' : action}
+      title={action}
       aria-pressed={saved}
       onClick={async () => {
         setBusy(true);

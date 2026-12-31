@@ -2,12 +2,17 @@ const { Router } = require('express');
 const { prisma } = require('../db/prismaClient');
 const { card } = require('../controllers/viewController');
 const ebay = require('../services/ebay');
+const { getVideoTitles } = require('../services/twitch');
 const speedrun = require('../services/speedrun');
 const { providerCache } = require('../services/providerCache');
 
 const libraryRouter = Router();
 const cached = providerCache(5 * 60000);
-const types = ['EBAY_LISTING', 'SPEEDRUN'];
+const validators = new Map([
+  ['EBAY_LISTING', ebay.isItemId],
+  ['SPEEDRUN', (id) => /^[a-zA-Z0-9]{1,24}$/.test(id)],
+  ['YOUTUBE', (id) => /^[\w-]{11}$/.test(id)],
+]);
 
 async function marketplace(req, res) {
   res.set('Cache-Control', 'no-store');
@@ -29,10 +34,10 @@ async function marketplace(req, res) {
 libraryRouter.put('/', async (req, res) => {
   const { type, externalId, igdbId, saved } = req.body || {};
   if (
-    !types.includes(type) ||
+    !validators.has(type) ||
     typeof saved !== 'boolean' ||
     typeof externalId !== 'string' ||
-    (type === 'EBAY_LISTING' ? !ebay.isItemId(externalId) : !/^[a-zA-Z0-9]{1,24}$/.test(externalId)) ||
+    !validators.get(type)(externalId) ||
     (saved && (!Number.isInteger(igdbId) || igdbId <= 0 || igdbId > 2147483647))
   ) {
     return res.status(400).json({ message: 'Invalid bookmark' });
@@ -64,7 +69,8 @@ libraryRouter.get('/:type', async (req, res) => {
   const { type } = req.params;
   const { offset = '0', limit = '8' } = req.query;
   if (
-    !types.includes(type) ||
+    !validators.has(type) ||
+    req.query.preview !== undefined ||
     typeof offset !== 'string' ||
     !/^\d{1,7}$/.test(offset) ||
     typeof limit !== 'string' ||
@@ -79,6 +85,13 @@ libraryRouter.get('/:type', async (req, res) => {
     take: Number(limit),
     select: { game: { select: card }, externalId: true, savedAt: true },
   });
+  if (type === 'YOUTUBE') {
+    const ids = [...new Set(rows.map((row) => row.game.igdbId))].sort((a, b) => a - b);
+    const titles = await cached('videos:' + ids.join(','), () => getVideoTitles(ids)).catch(
+      () => new Map(),
+    );
+    return res.json({ items: rows.map((row) => ({ ...row, title: titles.get(row.externalId) })) });
+  }
   const items = await Promise.all(
     rows.map(async (row) => {
       try {

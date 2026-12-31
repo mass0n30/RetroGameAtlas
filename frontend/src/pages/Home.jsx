@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
-import { guestHistory, recentWith } from '../components/library/library';
-import { api, readOnly } from '../api';
+import { guestHistory, recentWith, withFlags, withBookmark } from '../components/library/library';
+import { api } from '../api';
 import { freshFilters } from '../helpers';
 import Navbar from '../components/Navbar';
 import Sidebar from '../components/Sidebar';
 
-// Other tabs reload their own authenticated profile. Never store account data here.
+// Signal other tabs to reload their authenticated profile without transmitting it.
 function notifyLibraryChange() {
   try {
     localStorage.setItem('rga.libraryUpdated', String(Date.now()));
@@ -21,7 +21,6 @@ export default function Home() {
   const [session, setSession] = useState(null);
   const [guestRecent, setGuestRecent] = useState(guestHistory);
   const [feedback, setFeedback] = useState(null);
-  const locked = session?.readOnly ?? readOnly;
   const [notice, setNotice] = useState('');
   const [filters, setFilters] = useState(freshFilters);
   const [results, setResults] = useState(null);
@@ -88,21 +87,15 @@ export default function Home() {
     return () => window.removeEventListener('storage', sync);
   }, []);
 
-  function updateLibrary(game, flags) {
-    if (token !== current.current) return;
-    notifyLibraryChange();
-    setSession((previous) => {
-      if (!previous) return previous;
-      const profile = { ...previous.userProfile };
-      for (const [field, list] of [
-        ['isSaved', 'savedGames'],
-        ['isCompleted', 'completedGames'],
-      ]) {
-        const rest = profile[list].filter((g) => g.igdbId !== game.igdbId);
-        profile[list] = flags[field] ? [game, ...rest] : rest;
-      }
-      return { ...previous, userProfile: profile };
+  async function updateLibrary(game, field, value) {
+    const flags = await request('/home/details/' + game.igdbId, {
+      method: 'PUT',
+      body: { field, value },
     });
+    if (token !== current.current) return;
+    if (flags[field] !== value) throw new Error();
+    notifyLibraryChange();
+    setSession((prev) => prev && { ...prev, userProfile: withFlags(prev.userProfile, game, flags) });
   }
 
   async function setBookmark(body) {
@@ -112,14 +105,7 @@ export default function Home() {
       const { type, externalId, saved } = body;
       if (result.saved !== saved || result.type !== type || result.externalId !== externalId)
         throw new Error();
-      setSession((prev) => {
-        if (!prev) return prev;
-        const bookmarks = (prev.userProfile.bookmarks || []).filter(
-          (b) => b.type !== type || b.externalId !== externalId,
-        );
-        if (saved) bookmarks.unshift({ type, externalId });
-        return { ...prev, userProfile: { ...prev.userProfile, bookmarks } };
-      });
+      setSession((prev) => prev && { ...prev, userProfile: withBookmark(prev.userProfile, body) });
       notifyLibraryChange();
       setFeedback({ text: saved ? 'Saved to your collection' : 'Bookmark removed' });
     } catch {
@@ -141,11 +127,11 @@ export default function Home() {
         return;
       }
       try {
-        const { lastViewedAt } = locked
-          ? { lastViewedAt: new Date().toISOString() }
-          : await request('/home/details/' + game.igdbId + '/view', { method: 'POST' });
+        const { lastViewedAt } = await request('/home/details/' + game.igdbId + '/view', {
+          method: 'POST',
+        });
         if (current.current !== token || !lastViewedAt) return;
-        if (!locked) notifyLibraryChange();
+        notifyLibraryChange();
         setSession((prev) => {
           if (!prev) return prev;
           const recentGames = recentWith(prev.userProfile.recentGames, game, lastViewedAt);
@@ -156,7 +142,7 @@ export default function Home() {
           setFeedback({ error: true, text: 'Couldn’t update your recent games.' });
       }
     },
-    [token, locked, request],
+    [token, request],
   );
 
   return (
@@ -200,7 +186,6 @@ export default function Home() {
               remember,
               guestRecent,
               setBookmark,
-              locked,
               filters,
               setFilters,
               results,

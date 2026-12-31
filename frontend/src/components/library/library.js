@@ -1,12 +1,15 @@
-import { Heart, Trophy, Timer, ShoppingBag } from 'lucide-react';
+import { Heart, Trophy, Timer, ShoppingBag, LibraryBig, Film } from 'lucide-react';
 
 export const EBAY = 'EBAY_LISTING';
 export const RUN = 'SPEEDRUN';
+export const VIDEO = 'YOUTUBE';
 
 export function libraryTabs(profile) {
   return [
     { key: 'saved', title: 'Saved Games', icon: Heart, games: profile?.savedGames },
     { key: 'completed', title: 'Completed Games', icon: Trophy, games: profile?.completedGames },
+    { key: 'owned', title: 'Owned Games', icon: LibraryBig, games: profile?.ownedGames },
+    { key: 'videos', title: 'Saved Videos', icon: Film, type: VIDEO },
     { key: 'speedruns', title: 'Saved Speedruns', icon: Timer, type: RUN },
     { key: 'ebay', title: 'eBay Watchlist', icon: ShoppingBag, type: EBAY },
   ].map((tab) => ({
@@ -54,4 +57,23 @@ export function relativeTime(date, now) {
   if (minutes < 60) return Math.floor(minutes) + 'm ago';
   if (minutes < 1440) return Math.floor(minutes / 60) + 'h ago';
   return Math.floor(minutes / 1440) + 'd ago';
+}
+
+const lists = { isSaved: 'savedGames', isCompleted: 'completedGames', inCollection: 'ownedGames' };
+export function withFlags(profile, game, flags) {
+  const next = { ...profile };
+  for (const [field, list] of Object.entries(lists)) {
+    if (typeof flags[field] !== 'boolean') continue;
+    const rest = (next[list] || []).filter((g) => g.igdbId !== game.igdbId);
+    next[list] = flags[field] ? [game, ...rest] : rest;
+  }
+  return next;
+}
+
+export function withBookmark(profile, { type, externalId, saved }) {
+  const bookmarks = (profile.bookmarks || []).filter(
+    (b) => b.type !== type || b.externalId !== externalId,
+  );
+  if (saved) bookmarks.unshift({ type, externalId });
+  return { ...profile, bookmarks };
 }

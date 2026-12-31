@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight, Eye, EyeOff, Gamepad2, LockKeyhole, Mail } from 'lucide-react';
 import PropTypes from 'prop-types';
-import { api, readOnly } from '../api';
+import { api } from '../api';
 
 const passwordHint =
   'Use at least 10 characters with uppercase and lowercase letters, a number and a symbol.';
@@ -13,8 +13,6 @@ function accountError({ status, field }, signup) {
   if (status === 429) return 'Too many attempts. Wait a minute and try again.';
   if (status === 400 && field === 'username') return 'Enter a valid email address.';
   if (!signup) {
-    if (status === 401 && readOnly)
-      return 'Incorrect email or password. Use an account from this development database. Your live account may be separate.';
     if (status === 401) return 'Incorrect email or password. Please try again.';
     return 'Failed to sign in. Please try again.';
   }
@@ -39,11 +37,10 @@ export default function Account({ signup = false }) {
   const [error, setError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const from = state?.from?.startsWith('/home/') ? state.from : '/home';
-  const unavailable = signup && readOnly;
 
   async function submit(event) {
     event.preventDefault();
-    if (busy || unavailable) return;
+    if (busy) return;
     const body = Object.fromEntries(new FormData(event.currentTarget));
     if (signup && body.password !== body.passwordconfirm) {
       setError('Passwords don’t match. Please enter the same password twice.');
@@ -107,15 +104,7 @@ export default function Account({ signup = false }) {
               Account created. Sign in to start your collection.
             </p>
           )}
-          {unavailable && (
-            <p role="status" className="text-sm text-blue-200">
-              {signupUnavailable}
-            </p>
-          )}
-          <fieldset
-            disabled={unavailable}
-            className={signup ? 'grid min-w-0 gap-3' : 'grid min-w-0 gap-4'}
-          >
+          <fieldset className={signup ? 'grid min-w-0 gap-3' : 'grid min-w-0 gap-4'}>
             {signup && (
               <>
                 <div className="grid grid-cols-2 gap-3">
@@ -198,7 +187,7 @@ export default function Account({ signup = false }) {
                 {error}
               </p>
             )}
-            <button className="primary mt-1 min-h-12 text-base" disabled={busy || unavailable}>
+            <button className="primary mt-1 min-h-12 text-base" disabled={busy}>
               {busy ? 'Please wait…' : signup ? 'Create account' : 'Sign in'}
               <ArrowRight size={18} aria-hidden />
             </button>
