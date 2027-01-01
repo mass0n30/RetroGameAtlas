@@ -228,6 +228,46 @@ it('lets users retry a failed game search', async () => {
   expect(await screen.findByText(game.name)).toBeVisible();
 });
 
+it('uses the existing artwork response for the banner without moving the gallery', async () => {
+  open('/home/details/42', (path, options, url) => {
+    if (path === '/home/details/42')
+      return response({
+        game: { ...game, screenshots: [{ url: '/first.jpg' }, { url: '/second.jpg' }] },
+      });
+    if (path === '/home/details/data/42' && !url.includes('section='))
+      return response({ ...extra, artwork: ['//images.example/t_720p/art.jpg'] });
+  });
+  const gallery = await screen.findByAltText('Sky Racer gameplay');
+  expect(gallery).toHaveAttribute('src', '/first.jpg');
+  const fallback = document.querySelector('.detail-hero .backdrop-art img');
+  expect(fallback).toHaveAttribute('src', '/second.jpg');
+  const banner = () => document.querySelector('.detail-hero > img');
+  await waitFor(() => expect(banner()).toHaveAttribute('src', 'https://images.example/t_1080p/art.jpg'));
+  expect(banner()).toHaveClass('opacity-0');
+  fireEvent.load(banner());
+  expect(banner()).toHaveClass('opacity-100');
+  fireEvent.click(button('Next screenshot'));
+  expect(screen.getByAltText('Sky Racer gameplay')).toHaveAttribute('src', '/second.jpg');
+  expect(banner()).toHaveClass('opacity-100');
+  expect(calls.filter((c) => c.url.includes('section=artwork'))).toHaveLength(0);
+});
+
+it('keeps a screenshot behind failed artwork and falls back to the cover if needed', async () => {
+  open('/home/details/42', (path) => {
+    if (path === '/home/details/42')
+      return response({ game: { ...game, coverUrl: '/cover.jpg', screenshots: [{ url: '/only.jpg' }] } });
+    if (path === '/home/details/data/42') return response({ ...extra, artwork: ['/broken.jpg'] });
+  });
+  await screen.findByAltText('Enlarge artwork 1');
+  const banner = document.querySelector('.detail-hero > img');
+  fireEvent.error(banner);
+  expect(banner).toHaveClass('opacity-0');
+  const fallback = () => document.querySelector('.detail-hero .backdrop-art img');
+  expect(fallback()).toHaveAttribute('src', '/only.jpg');
+  fireEvent.error(fallback());
+  expect(fallback()).toHaveAttribute('src', '/cover.jpg');
+});
+
 it('expands both sections but defers requests until nearby and allows screenshot navigation', async () => {
   const observers = new Map();
   vi.stubGlobal(

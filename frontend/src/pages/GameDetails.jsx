@@ -33,6 +33,9 @@ function Details() {
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
   const [active, setActive] = useState(0);
+  const [bannerSeed] = useState(Math.random);
+  const [artwork, setArtwork] = useState([]);
+  const [loadedArt, setLoadedArt] = useState('');
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState('');
   const [zoom, setZoom] = useState('');
@@ -123,6 +126,10 @@ function Details() {
       </div>
     );
   const shots = game.screenshots.filter((s) => s.url);
+  // Keep one backdrop per visit, independent of the gallery's opening slide and controls.
+  const alternatives = shots.filter((shot) => shot.url !== shots[0].url);
+  const backdrop = alternatives[Math.floor(bannerSeed * alternatives.length)] || shots[0];
+  const banner = image(artwork[Math.floor(bannerSeed * artwork.length)], 't_1080p');
   const profile = session?.userProfile;
   const saved = !!profile?.savedGames.some((g) => g.igdbId === game.igdbId);
   const owned = !!profile?.ownedGames?.some((g) => g.igdbId === game.igdbId);
@@ -157,8 +164,16 @@ function Details() {
           eager
           fallback={game.coverUrl}
           className="backdrop-art"
-          src={image(shots[0]?.url, 't_1080p') || game.coverUrl}
+          src={image(backdrop?.url, 't_1080p') || game.coverUrl}
         />
+        {banner && (
+          <img
+            alt=""
+            src={banner}
+            onLoad={() => setLoadedArt(banner)}
+            className={`absolute inset-0 -z-10 size-full object-cover transition-opacity duration-300 ${loadedArt === banner ? 'opacity-100' : 'opacity-0'}`}
+          />
+        )}
         <button
           className="cover"
           disabled={!game.coverUrl}
@@ -293,7 +308,7 @@ function Details() {
         </article>
       </div>
       <Suspense fallback={null}>
-        <Extras game={game} id={game.igdbId} enlarge={enlarge} />
+        <Extras game={game} id={game.igdbId} enlarge={enlarge} onArtwork={setArtwork} />
       </Suspense>
     </>
   );

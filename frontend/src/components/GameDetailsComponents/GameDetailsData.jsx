@@ -12,11 +12,15 @@ import { VIDEO } from '../library/library';
 import Listing from '../library/Listing';
 import { refreshWhileVisible, useMinute } from '../library/useItems';
 
-export default function GameDetailsData({ id, game, enlarge }) {
+export default function GameDetailsData({ id, game, enlarge, onArtwork }) {
   const data = useMedia('/home/details/data/' + id);
   const [clip, setClip] = useState(0);
   const { related = {}, artwork = [] } = data || {};
   const videos = related.gameVideos || [];
+
+  useEffect(() => {
+    if (data?.artwork?.length) onArtwork?.(data.artwork);
+  }, [data, onArtwork]);
 
   return (
     <>
@@ -102,6 +106,7 @@ GameDetailsData.propTypes = {
   id: PropTypes.number,
   game: PropTypes.object,
   enlarge: PropTypes.func,
+  onArtwork: PropTypes.func,
 };
 
 function useMedia(path, refresh = false) {
