@@ -141,3 +141,34 @@ it('keeps the first leaderboard when a later category fails to load', async () =
   expect(await screen.findByText('Alex')).toBeVisible();
   expect(screen.getByText('Video unavailable')).toBeVisible();
 });
+
+it('retries the failed category without requesting earlier leaderboards again', async () => {
+  api
+    .mockResolvedValueOnce(categories)
+    .mockResolvedValueOnce({ records: [] })
+    .mockRejectedValueOnce(new Error('Unavailable'))
+    .mockResolvedValueOnce({ records: [youtube] });
+  render(<Speedruns id={42} />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Try again' }));
+  expect(await screen.findByText('Sam')).toBeVisible();
+  expect(api.mock.calls.map(([path]) => path)).toEqual([
+    '/home/details/data/42?section=runs',
+    '/home/details/data/runs/any',
+    '/home/details/data/runs/all',
+    '/home/details/data/runs/all',
+  ]);
+});
+
+it('cancels a queued retry when the user leaves the game', async () => {
+  vi.useFakeTimers();
+  try {
+    api.mockRejectedValueOnce(new TypeError('Network interrupted'));
+    const { unmount } = render(<Speedruns id={42} />);
+    await vi.advanceTimersByTimeAsync(100);
+    unmount();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(api).toHaveBeenCalledTimes(1);
+  } finally {
+    vi.useRealTimers();
+  }
+});

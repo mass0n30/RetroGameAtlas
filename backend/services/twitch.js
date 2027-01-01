@@ -1,3 +1,4 @@
+const { providerRead, providerError } = require('./providerRead');
 
 let twitchAccessToken = null;
 let twitchTokenExpiresAt = null;
@@ -406,15 +407,17 @@ async function mapGameData(game, platformData) {
 // on their existing APICalypse client and use explicit IGDB queries for media.
 async function mediaQuery(endpoint, body) {
   const { headers } = await requestOptions();
-  const response = await fetch('https://api.igdb.com/v4/' + endpoint, {
-    method: 'POST',
-    headers,
-    body,
-    redirect: 'error',
-    signal: AbortSignal.timeout(18000),
+  return providerRead(async () => {
+    const response = await fetch('https://api.igdb.com/v4/' + endpoint, {
+      method: 'POST',
+      headers,
+      body,
+      redirect: 'error',
+      signal: AbortSignal.timeout(9000),
+    });
+    if (!response.ok) throw providerError('IGDB media unavailable', response);
+    return response.json();
   });
-  if (!response.ok) throw new Error('IGDB media unavailable');
-  return response.json();
 }
 
 // A single lookup labels a page of saved videos. Playback only needs the saved ID.

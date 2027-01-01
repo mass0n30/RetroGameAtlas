@@ -58,8 +58,53 @@ it('opens guest game deep links without loading an unrelated catalog or requirin
   expect(calls.filter((c) => !c.url.includes('section=')).map((c) => c.path)).toEqual([
     '/home/details/42',
     '/home/details/data/42',
+    '/home/details/data/42',
   ]);
   expect(await screen.findByText(/couldn’t reach eBay/)).toBeVisible();
+});
+
+it('recovers temporary details and provider failures without repeating successful requests', async () => {
+  const failures = new Set();
+  open('/home/details/42', (path, options, url) => {
+    const key = url.split('section=')[1] || path;
+    if (!failures.has(key)) {
+      failures.add(key);
+      if (key === 'listings') return response({}, 502);
+      if (key === '/home/details/42') throw new TypeError('Network offline');
+      if (key === '/home/details/data/runs/any') return response({}, 504);
+    }
+    if (key === 'runs') return response({ runs: [{ id: 'any', name: 'Any%' }] });
+    if (key === '/home/details/data/runs/any')
+      return response({
+        records: [{ runId: 'r1', username: 'Sam', videoLink: 'https://youtu.be/abcdefghijk' }],
+      });
+  });
+  expect(await screen.findByText('Sam', {}, { timeout: 2500 })).toBeVisible();
+  expect(await screen.findByText('No listings available.')).toBeVisible();
+  expect(screen.queryByRole('alert')).toBeNull();
+  expect(calls.filter((c) => c.path === '/home/details/42')).toHaveLength(2);
+  expect(calls.filter((c) => c.url.includes('section=runs'))).toHaveLength(1);
+  expect(calls.filter((c) => c.url.includes('section=listings'))).toHaveLength(2);
+  expect(calls.filter((c) => c.path.endsWith('runs/any'))).toHaveLength(2);
+  expect(document.querySelector('iframe')).toBeNull();
+});
+
+it('respects the provider cooldown and lets a user retry just the failed panel', async () => {
+  let listings = 0;
+  open('/home/details/42', (path, options, url) => {
+    if (url.includes('section=listings') && ++listings === 1)
+      return { ...response({}, 503), headers: new Headers({ 'Retry-After': '20' }) };
+  });
+  const retry = await screen.findByRole('button', { name: /Try again in/ });
+  expect(retry).toBeDisabled();
+  expect(listings).toBe(1);
+  const now = Date.now();
+  vi.spyOn(Date, 'now').mockReturnValue(now + 21000);
+  await waitFor(() => expect(retry).toBeEnabled(), { timeout: 2000 });
+  fireEvent.click(retry);
+  expect(await screen.findByText('No listings available.')).toBeVisible();
+  expect(listings).toBe(2);
+  expect(calls.filter((c) => c.url.includes('section=runs'))).toHaveLength(1);
 });
 
 it('displays missing-game errors instead of an empty page', async () => {
@@ -255,7 +300,9 @@ it('uses the existing artwork response for the banner without moving the gallery
 it('keeps a screenshot behind failed artwork and falls back to the cover if needed', async () => {
   open('/home/details/42', (path) => {
     if (path === '/home/details/42')
-      return response({ game: { ...game, coverUrl: '/cover.jpg', screenshots: [{ url: '/only.jpg' }] } });
+      return response({
+        game: { ...game, coverUrl: '/cover.jpg', screenshots: [{ url: '/only.jpg' }] },
+      });
     if (path === '/home/details/data/42') return response({ ...extra, artwork: ['/broken.jpg'] });
   });
   await screen.findByAltText('Enlarge artwork 1');

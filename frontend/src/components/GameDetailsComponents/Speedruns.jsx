@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronDown, Timer } from 'lucide-react';
 import PropTypes from 'prop-types';
-import { api } from '../../api';
+import { detailsRead } from './detailsRead';
+import LoadError from '../LoadError';
 import { replaySource } from './videoSource';
 import useMediaSection from './useMediaSection';
 import Video from './Youtube';
@@ -15,6 +16,7 @@ export default function Speedruns({ id }) {
   const [records, setRecords] = useState(null);
   const [rank, setRank] = useState(0);
   const [error, setError] = useState(false);
+  const boards = useRef(new Map());
 
   useEffect(() => {
     if (!active || records || error) return;
@@ -23,7 +25,7 @@ export default function Speedruns({ id }) {
     async function load() {
       const path = '/home/details/data/';
       if (!categories) {
-        const { runs } = await api(path + id + '?section=runs', { signal });
+        const { runs } = await detailsRead(path + id + '?section=runs', signal);
         if (!signal.aborted) setCategories(runs);
         return;
       }
@@ -33,15 +35,19 @@ export default function Speedruns({ id }) {
       for (const item of categories) {
         const categoryId = String(item.id);
         if (category && category !== categoryId) continue;
-        let result;
+        // Resume after a failed category instead of spending the next quota on the same boards.
+        let result = boards.current.get(categoryId);
         try {
-          result = await api(path + 'runs/' + encodeURIComponent(categoryId), { signal });
+          if (!result) {
+            result = await detailsRead(path + 'runs/' + encodeURIComponent(categoryId), signal);
+            if (signal.aborted) return;
+            boards.current.set(categoryId, result);
+          }
         } catch (error) {
           // Keep the leaderboard already found if a later category is unavailable.
           if (signal.aborted || !fallback) throw error;
           break;
         }
-        if (signal.aborted) return;
         const { records } = result;
         const index = records.findIndex((run) => replaySource(run.videoLink));
         if (index !== -1 || category) {
@@ -55,8 +61,8 @@ export default function Speedruns({ id }) {
       setCategory(fallback?.categoryId ?? String(categories[0]?.id ?? ''));
       setRecords(fallback?.records ?? []);
     }
-    load().catch(() => {
-      if (!signal.aborted) setError(true);
+    load().catch((error) => {
+      if (!signal.aborted) setError(error);
     });
     return () => controller.abort();
   }, [active, id, category, categories, records, error]);
@@ -106,12 +112,11 @@ export default function Speedruns({ id }) {
               </label>
             )}
             {error ? (
-              <p role="alert">
-                We couldn’t load these records.{' '}
-                <button className="font-bold text-blue-300" onClick={() => setError(false)}>
-                  Try again
-                </button>
-              </p>
+              <LoadError
+                message="We couldn’t load these records."
+                retryAt={error.retryAt}
+                onRetry={() => setError(false)}
+              />
             ) : !records ? (
               <p role="status">Loading records…</p>
             ) : !run ? (

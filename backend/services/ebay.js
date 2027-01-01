@@ -1,3 +1,4 @@
+const { providerRead, providerError } = require('./providerRead');
 const { providerCache } = require('./providerCache');
 const minute = 60000;
 const day = 1440 * minute;
@@ -13,30 +14,38 @@ async function authorize() {
   if (!id || !secret) throw new Error('Marketplace unavailable');
   const res = await fetch('https://api.ebay.com/identity/v1/oauth2/token', {
     method: 'POST',
-    signal: AbortSignal.timeout(3500),
+    signal: AbortSignal.timeout(6000),
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
       Authorization: 'Basic ' + Buffer.from(id + ':' + secret).toString('base64'),
     },
     body: 'grant_type=client_credentials&scope=https://api.ebay.com/oauth/api_scope',
   });
-  if (!res.ok) throw new Error('Marketplace authorization failed');
+  if (!res.ok) throw providerError('Marketplace authorization failed', res);
   const data = await res.json();
   if (!data.access_token) throw new Error('Missing marketplace token');
   token = { value: data.access_token, expires: Date.now() + data.expires_in * 1000 - minute };
   return token.value;
 }
 
-async function browse(path) {
+function checkBudget() {
   const now = Date.now();
   while (requests.length && requests[0] <= now - day) requests.shift();
-  if (now < cooldown || requests.length >= dailyLimit || requests.at(-60) > now - minute)
-    throw new Error('Marketplace rate limit');
-  requests.push(now);
-  if (!token || token.expires <= now) {
-    pending ??= authorize()
+  const retryAt = Math.max(
+    cooldown,
+    requests.length >= dailyLimit ? requests[0] + day : 0,
+    requests.length >= 60 ? requests.at(-60) + minute : 0,
+  );
+  if (now < retryAt) throw Object.assign(new Error('Marketplace rate limit'), { retryAt });
+}
+
+async function browse(path) {
+  checkBudget();
+  if (!token || token.expires <= Date.now()) {
+    pending ??= providerRead(authorize)
       .catch((error) => {
-        cooldown = Date.now() + minute;
+        cooldown = Math.max(cooldown, Date.now() + minute, error.retryAt || 0);
+        error.retryAt = cooldown;
         throw error;
       })
       .finally(() => {
@@ -44,18 +53,27 @@ async function browse(path) {
       });
     await pending;
   }
+  const accessToken = token;
+  return providerRead(() => browseOnce(path, accessToken));
+}
+
+async function browseOnce(path, accessToken) {
+  checkBudget();
+  requests.push(Date.now());
   const response = await fetch('https://api.ebay.com/buy/browse/v1/' + path, {
-    headers: { Authorization: 'Bearer ' + token.value, 'X-EBAY-C-MARKETPLACE-ID': 'EBAY_US' },
-    signal: AbortSignal.timeout(4500),
+    headers: { Authorization: 'Bearer ' + accessToken.value, 'X-EBAY-C-MARKETPLACE-ID': 'EBAY_US' },
+    signal: AbortSignal.timeout(6000),
   });
-  if (response.status === 401) token = null;
-  if (response.status === 429) {
-    const retry = response.headers?.get('retry-after');
-    cooldown =
-      Date.now() + Math.max(minute, Number(retry) * 1000 || Date.parse(retry) - Date.now() || 0);
-  }
+  if (response.status === 401 && token === accessToken) token = null;
   if (path.startsWith('item/') && [404, 410].includes(response.status)) return null;
-  if (!response.ok) throw new Error('Marketplace unavailable');
+  if (!response.ok) {
+    const error = providerError('Marketplace unavailable', response);
+    if (response.status === 429) {
+      cooldown = Math.max(cooldown, Date.now() + minute, error.retryAt || 0);
+      error.retryAt = cooldown;
+    }
+    throw error;
+  }
   return response.json();
 }
 

@@ -13,8 +13,11 @@ function providerCache(ttl, limit = 300) {
     entry.promise = Promise.resolve()
       .then(load)
       .catch((error) => {
-        entry.expires = Date.now() + 20000;
-        throw error;
+        entry.expires = Math.max(Date.now() + 20000, error.retryAt || 0);
+        // A retry during this interval would just replay the same rejected promise.
+        throw Object.assign(new Error('Provider unavailable', { cause: error }), {
+          retryAt: entry.expires,
+        });
       });
     entries.set(key, entry);
     return entry.promise;

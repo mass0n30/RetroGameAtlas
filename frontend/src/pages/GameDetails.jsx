@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { GameImage } from '../components/GameCard';
 import Platform from '../components/Platform';
+import { detailsRead } from '../components/GameDetailsComponents/detailsRead';
 import Rating from '../components/GameDetailsComponents/Rating';
 import Storyline from '../components/GameDetailsComponents/Storyline';
 import { image, year } from '../helpers';
@@ -46,7 +47,7 @@ function Details() {
   useEffect(() => {
     const controller = new AbortController();
     setError('');
-    request('/home/details/' + encodeURIComponent(gameIgdbId), { signal: controller.signal })
+    detailsRead('/home/details/' + encodeURIComponent(gameIgdbId), controller.signal, request)
       .then(({ game }) => {
         if (!controller.signal.aborted) setGame(game);
       })

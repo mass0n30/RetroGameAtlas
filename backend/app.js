@@ -21,6 +21,7 @@ app.use(
         ? 'https://retro-game-atlas.vercel.app'
         : 'http://localhost:5175'),
     methods: ['GET', 'POST', 'PUT'],
+    exposedHeaders: ['Retry-After'],
   }),
 );
 app.use(express.json({ limit: '16kb' }));
@@ -50,7 +51,13 @@ app.get('/health', (req, res) => res.json({ ok: true }));
 app.post(['/', '/sign-up'], rateLimit(20, 60000));
 app.use('/', indexRouter);
 app.use('/sign-up', signupRouter);
-app.use('/home/details/data', rateLimit(30, 60000));
+// Probing leaderboards for a playable run must not exhaust the budget for other panels.
+const recordsLimit = rateLimit(30, 60000);
+const mediaLimit = rateLimit(30, 60000);
+app.use('/home/details/data', (req, res, next) => {
+  const limit = req.path.startsWith('/runs/') ? recordsLimit : mediaLimit;
+  limit(req, res, next);
+});
 app.use('/home/marketplace', rateLimit(15, 60000));
 app.use('/home/library', rateLimit(40, 60000));
 app.use('/home/games', rateLimit(120, 60000));
@@ -60,6 +67,10 @@ app.use((err, req, res, next) => {
   if (res.headersSent) return next(err);
   if (err.type === 'entity.parse.failed') return res.status(400).json({ message: 'Invalid JSON' });
   if (err.type === 'entity.too.large') return res.status(413).json({ message: 'Request too large' });
+  if (err.retryAt) {
+    res.set('Retry-After', String(Math.max(1, Math.ceil((err.retryAt - Date.now()) / 1000))));
+    return res.status(503).json({ message: 'This service is temporarily unavailable.' });
+  }
   console.error('Request failed', req.method, req.route?.path, err.name);
   res.status(500).json({ message: 'Unable to complete this request' });
 });

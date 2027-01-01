@@ -1,12 +1,23 @@
+const { providerRead, providerError } = require('./providerRead');
 const { providerCache } = require('./providerCache');
 const cached = providerCache(10 * 60000);
-const get = (path) => cached(path, () => load(path));
+const get = (path) => cached(path, () => providerRead(() => load(path)));
+let cooldown = 0;
 
 async function load(path) {
+  if (Date.now() < cooldown)
+    throw Object.assign(new Error('Speedrun rate limit'), { retryAt: cooldown });
   const res = await fetch('https://www.speedrun.com/api/v1/' + path, {
-    signal: AbortSignal.timeout(4000),
+    signal: AbortSignal.timeout(6000),
   });
-  if (!res.ok) throw new Error('Speedrun data unavailable');
+  if (!res.ok) {
+    const error = providerError('Speedrun data unavailable', res);
+    if (res.status === 429) {
+      cooldown = Math.max(cooldown, error.retryAt || Date.now() + 60000);
+      error.retryAt = cooldown;
+    }
+    throw error;
+  }
   return (await res.json()).data;
 }
 

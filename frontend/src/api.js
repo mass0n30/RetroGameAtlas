@@ -17,6 +17,11 @@ export async function api(path, { token, body, signal, method = 'GET' } = {}) {
   if (!response.ok || !data) {
     const error = new Error('We couldn’t complete your request. Please try again.');
     error.status = response.status;
+    const retry = response.headers?.get('Retry-After');
+    if (retry) {
+      const until = /^\d+$/.test(retry) ? Date.now() + Number(retry) * 1000 : Date.parse(retry);
+      if (Number.isFinite(until)) error.retryAt = until;
+    }
     if (response.status === 400) error.field = data?.errors?.[0]?.path;
     throw error;
   }

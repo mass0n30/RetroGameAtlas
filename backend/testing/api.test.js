@@ -423,6 +423,42 @@ test('asking price comparisons require permission and fresh comparable observati
   assert.equal(listing(null, id).status, 'ended');
 });
 
+test('a speedrun timeout retries only the failed provider call, shared across visitors', async (t) => {
+  const speedrun = require('../services/speedrun');
+  const signals = [];
+  t.mock.method(global, 'fetch', async (url, { signal }) => {
+    signals.push(signal);
+    if (url.includes('games?')) return Response.json({ data: [{ id: 'late' }] });
+    if (signals.length === 2) throw new DOMException('Timed out', 'TimeoutError');
+    return Response.json({ data: [{ id: 'finished', name: 'Any%' }] });
+  });
+  const lookup = () => speedrun.categories('Slow Racing');
+  const results = await Promise.all([lookup(), lookup()]);
+  assert.equal(results[0][0].id, 'finished');
+  assert.deepEqual(results[0], results[1]);
+  assert.deepEqual(await lookup(), results[0]);
+  assert.equal(new Set(signals).size, 3);
+  assert.equal(signals.length, 3);
+});
+
+test('simultaneous eBay searches recover from a temporary 502 with one shared retry', async (t) => {
+  const { getGamePrice } = require('../services/ebay');
+  let calls = 0;
+  t.mock.method(global, 'fetch', async (url) => {
+    if (url.includes('oauth2')) return Response.json({ access_token: 'mock', expires_in: 3600 });
+    if (++calls === 1) return Response.json({}, { status: 502 });
+    return Response.json({ itemSummaries: [
+      { itemId: 'v1|400|0', title: 'Sky', itemWebUrl: 'https://www.ebay.com/itm/400' },
+    ] });
+  });
+  const lookup = () => getGamePrice('Delayed Sky', 'SNES');
+  const results = await Promise.all([lookup(), lookup()]);
+  assert.equal(results[0][0].itemId, 'v1|400|0');
+  assert.deepEqual(results[0], results[1]);
+  assert.deepEqual(await lookup(), results[0]);
+  assert.equal(calls, 2);
+});
+
 test('eBay distinguishes a missing listing from an outage and caches failed requests', async (t) => {
   const { getListing } = require('../services/ebay');
   let calls = 0;
@@ -434,7 +470,27 @@ test('eBay distinguishes a missing listing from an outage and caches failed requ
   assert.equal((await getListing('v1|222|0')).status, 'ended');
   await assert.rejects(getListing('v1|333|0'));
   await assert.rejects(getListing('v1|333|0'));
-  assert.equal(calls, 2);
+  assert.equal(calls, 3); // One 404, two attempts for the 503, then the cached error.
+});
+
+test('a burst of leaderboard reads cannot lock out listings or artwork', async (t) => {
+  const speedrun = require('../services/speedrun');
+  t.mock.method(speedrun, 'records', async () => []);
+  delete process.env.CLIENT_ID;
+  process.env.EBAY_APP_ID = 'mock';
+  process.env.EBAY_APP_SECRET = 'mock';
+  prisma.game.findUnique = async () => ({ name: 'Test burst', originalPlatform: 'PS2' });
+  const network = global.fetch;
+  t.mock.method(global, 'fetch', async (url, options) => {
+    if (url.startsWith('http://127.0.0.1:')) return network(url, options);
+    if (url.includes('oauth2')) return Response.json({ access_token: 'mock', expires_in: 3600 });
+    return Response.json({ itemSummaries: [] });
+  });
+  const recordsPath = '/home/details/data/runs/popular';
+  for (let i = 0; i < 30; i++) await request(recordsPath);
+  assert.equal((await request(recordsPath)).status, 429);
+  assert.equal((await request('/home/details/data/42?section=artwork')).status, 200);
+  assert.equal((await request('/home/details/data/42?section=listings')).status, 200);
 });
 
 test('eBay rate limiting pauses additional lookups across listing IDs', async (t) => {
@@ -514,4 +570,24 @@ test('Discover filters by rating confidence before shuffle and keeps the full ca
   assert.doesNotMatch(queries[2], /count\(\*\)/);
   await request('/home/games?feed=all&search=obscure');
   assert.doesNotMatch(queries[3], /g.rating >=|count\(\*\)/);
+});
+
+test('media tells the browser when to retry and respects provider cooldowns across requests', async (t) => {
+  const network = global.fetch;
+  let calls = 0;
+  t.mock.method(global, 'fetch', async (url, options) => {
+    if (url.startsWith('http://127.0.0.1:')) return network(url, options);
+    calls++;
+    return Response.json({}, { status: 429, headers: { 'Retry-After': '120' } });
+  });
+  for (const id of [111, 222]) {
+    prisma.game.findUnique = async () => ({ name: 'Limited ' + id });
+    const url = 'http://127.0.0.1:' + server.address().port + '/home/details/data/' + id;
+    const response = await fetch(url + '?section=runs');
+    assert.equal(response.status, 503);
+    assert.ok(Number(response.headers.get('retry-after')) >= 119);
+    assert.match(response.headers.get('access-control-expose-headers'), /Retry-After/i);
+    assert.doesNotMatch(await response.text(), /Speedrun rate limit/);
+  }
+  assert.equal(calls, 1);
 });

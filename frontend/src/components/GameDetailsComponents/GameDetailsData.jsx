@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
-import { api } from '../../api';
+import { detailsRead } from './detailsRead';
+import LoadError from '../LoadError';
 import GameGrid from '../GameCard';
 import { ChevronDown, Film, Play, ShoppingBag } from 'lucide-react';
 import useMediaSection from './useMediaSection';
@@ -13,7 +14,7 @@ import Listing from '../library/Listing';
 import { refreshWhileVisible, useMinute } from '../library/useItems';
 
 export default function GameDetailsData({ id, game, enlarge, onArtwork }) {
-  const data = useMedia('/home/details/data/' + id);
+  const { data, error, retry } = useMedia('/home/details/data/' + id);
   const [clip, setClip] = useState(0);
   const { related = {}, artwork = [] } = data || {};
   const videos = related.gameVideos || [];
@@ -24,8 +25,15 @@ export default function GameDetailsData({ id, game, enlarge, onArtwork }) {
 
   return (
     <>
-      {data === null && <p role="status">Loading related media…</p>}
-      {data === false && <p>Extra media is unavailable right now.</p>}
+      {error ? (
+        <LoadError
+          message="Extra media is unavailable right now."
+          retryAt={error.retryAt}
+          onRetry={retry}
+        />
+      ) : (
+        !data && <p role="status">Loading related media…</p>
+      )}
       {artwork.length > 0 && (
         <section>
           <h2>Artwork</h2>
@@ -110,17 +118,18 @@ GameDetailsData.propTypes = {
 };
 
 function useMedia(path, refresh = false) {
-  const [result, setResult] = useState(null);
+  const [result, setResult] = useState({});
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (!path) return;
     const controller = new AbortController();
     function load() {
-      api(path, { signal: controller.signal })
+      detailsRead(path, controller.signal)
         .then((data) => {
-          if (!controller.signal.aborted) setResult(data);
+          if (!controller.signal.aborted) setResult({ data });
         })
-        .catch(() => {
-          if (!controller.signal.aborted) setResult(false);
+        .catch((error) => {
+          if (!controller.signal.aborted) setResult({ error });
         });
     }
     load();
@@ -129,13 +138,22 @@ function useMedia(path, refresh = false) {
       stop?.();
       controller.abort();
     };
-  }, [path, refresh]);
-  return result;
+  }, [path, refresh, attempt]);
+  return {
+    ...result,
+    retry() {
+      setResult({});
+      setAttempt((n) => n + 1);
+    },
+  };
 }
 
 function Listings({ game, enlarge }) {
   const { active, details } = useMediaSection();
-  const data = useMedia(active ? '/home/details/data/' + game.igdbId + '?section=listings' : null, true);
+  const { data, error, retry } = useMedia(
+    active ? '/home/details/data/' + game.igdbId + '?section=listings' : null,
+    true,
+  );
   const now = useMinute();
   return (
     <details {...details} className="group/listings min-w-0 border-t border-border">
@@ -152,8 +170,8 @@ function Listings({ game, enlarge }) {
       </summary>
       {details.open && (
         <div className="mt-3 divide-y divide-border">
-          {data === false ? (
-            <p>We couldn’t reach eBay. Please try again later.</p>
+          {error ? (
+            <LoadError message="We couldn’t reach eBay." retryAt={error.retryAt} onRetry={retry} />
           ) : !data ? (
             <p>Loading listings…</p>
           ) : data.listings.length ? (
