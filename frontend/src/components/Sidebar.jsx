@@ -13,7 +13,7 @@ export default function Sidebar({ profile }) {
   return (
     <aside className="sidebar">
       <Link className="brand max-md:hidden" to="/home">
-        <img src="/logo/originallogo.png" alt="" />
+        <span className="brand-mark" aria-hidden />
         RetroGameAtlas
       </Link>
       <nav aria-label="Main" className="flex flex-1 md:flex-col md:gap-2">

@@ -2,16 +2,19 @@ import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Link, useOutletContext, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
+  Check,
   ChevronLeft,
   ChevronRight,
   Expand,
   Heart,
   LibraryBig,
+  Layers,
   Share2,
   Trophy,
   X,
 } from 'lucide-react';
 import { GameImage } from '../components/GameCard';
+import Platform from '../components/Platform';
 import Rating from '../components/GameDetailsComponents/Rating';
 import Storyline from '../components/GameDetailsComponents/Storyline';
 import { image, year } from '../helpers';
@@ -165,8 +168,10 @@ function Details() {
           <GameImage eager src={game.coverUrl} className="aspect-[3/4]" alt={game.name + ' cover'} />
         </button>
         <div className="hero-copy transition-opacity group-has-[[aria-expanded=true]]/story:invisible group-has-[[aria-expanded=true]]/story:opacity-0">
-          <div className="eyebrow">
-            {[game.originalPlatform, year(game)].filter(Boolean).join(' · ')}
+          <div className="eyebrow flex items-center gap-2">
+            <Platform name={game.originalPlatform} />
+            {game.originalPlatform && year(game) && ' · '}
+            {year(game)}
           </div>
           <h1>{game.name}</h1>
           <div className="flex items-center gap-3 text-sm">
@@ -185,36 +190,38 @@ function Details() {
               ))}
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-2 pt-2 max-sm:[&>button]:gap-1 max-sm:[&>button]:px-1 max-sm:[&>button]:text-xs sm:flex sm:flex-wrap">
+          <div className="grid grid-cols-2 gap-2 pt-2 max-sm:[&>button]:min-h-11 max-sm:[&>button]:gap-1 max-sm:[&>button]:px-1 max-sm:[&>button]:text-xs sm:flex sm:flex-wrap">
             {signedIn ? (
               <>
                 <button
-                  className="primary"
+                  className="primary library-action border border-transparent"
                   disabled={!profile || busy}
                   aria-pressed={saved}
                   onClick={() => change('isSaved', !saved)}
                 >
-                  <Heart size={16} fill={saved ? 'currentColor' : 'none'} />
+                  <Heart size={18} aria-hidden />
                   {saved ? 'Saved' : 'Save game'}
                 </button>
                 <button
-                  className="secondary"
+                  className="secondary library-action"
                   disabled={!profile || busy}
                   aria-pressed={completed}
                   onClick={() => change('isCompleted', !completed)}
                 >
-                  <Trophy size={16} />
+                  <Trophy size={18} aria-hidden />
                   {completed ? 'Completed' : 'Mark complete'}
+                  {completed && <Check size={15} strokeWidth={3} aria-hidden />}
                 </button>
                 <button
-                  className="secondary"
+                  className="secondary library-action"
                   disabled={!profile || busy}
                   aria-pressed={owned}
                   title={owned ? 'Remove from owned games' : 'Mark this game as owned'}
                   onClick={() => change('inCollection', !owned)}
                 >
-                  <LibraryBig size={16} />
+                  {owned ? <Layers size={18} aria-hidden /> : <LibraryBig size={18} aria-hidden />}
                   {owned ? 'In collection' : 'Add to collection'}
+                  {owned && <Check size={15} strokeWidth={3} aria-hidden />}
                 </button>
               </>
             ) : (
@@ -276,9 +283,11 @@ function Details() {
           <h2>About the game</h2>
           <p>{game.summary || 'No description available.'}</p>
           {game.platforms.length > 0 && (
-            <p className="text-sm">
-              <strong className="text-white">Platforms </strong>
-              {game.platforms.map((p) => p.displayabbrev || p.name).join(', ')}
+            <p className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+              <strong className="text-white">Platforms</strong>
+              {game.platforms.map((p) => (
+                <Platform key={p.id ?? p.name} name={p.name} label={p.displayabbrev} />
+              ))}
             </p>
           )}
         </article>

@@ -1,6 +1,7 @@
 import { Link, useOutletContext } from 'react-router-dom';
 import { ArrowRight, Bell, ChevronRight, History, ShoppingBag } from 'lucide-react';
 import { GameImage } from '../GameCard';
+import Platform from '../Platform';
 import LoadError from '../LoadError';
 import Listing from './Listing';
 import { EBAY, relativeTime } from './library';
@@ -74,10 +75,10 @@ export default function DashboardPanels() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="line-clamp-2 font-bold leading-5">{game.name}</span>
-                  <span className="block truncate text-xs text-muted">
-                    {[game.originalPlatform, relativeTime(game.lastViewedAt, now)]
-                      .filter(Boolean)
-                      .join(' · ')}
+                  <span className="mt-1 flex items-center gap-1.5 text-xs text-muted">
+                    <Platform name={game.originalPlatform} />
+                    {game.originalPlatform && ' · '}
+                    <span className="shrink-0">{relativeTime(game.lastViewedAt, now)}</span>
                   </span>
                 </span>
                 <ChevronRight aria-hidden size={16} className="shrink-0 text-muted" />

@@ -1,6 +1,7 @@
 import { ArrowUpRight, ShoppingBag } from 'lucide-react';
 import PropTypes from 'prop-types';
 import { Link } from 'react-router-dom';
+import Platform from '../Platform';
 import Bookmark from './Bookmark';
 import { EBAY, relativeTime } from './library';
 
@@ -31,11 +32,8 @@ export default function Listing({ entry, now, compact = false, enlarge }) {
     ? indicator(item, now)
     : [ended ? 'No longer available' : 'Status unavailable', 'text-muted bg-white/5'];
   const title = item?.title || game.name;
-  const meta = item
-    ? [item.platform, item.condition].filter(Boolean)
-    : [game.originalPlatform, externalId?.split('|')[1] && '#' + externalId.split('|')[1]].filter(
-        Boolean,
-      );
+  const platform = item ? item.platform : game.originalPlatform;
+  const detail = item ? item.condition : externalId?.split('|')[1] && '#' + externalId.split('|')[1];
   const image = item ? item.imageUrl : game.coverUrl;
   const thumb = (
     <span
@@ -74,7 +72,11 @@ export default function Listing({ entry, now, compact = false, enlarge }) {
       <span className="line-clamp-2 font-bold leading-5 [overflow-wrap:anywhere]" title={title}>
         {title}
       </span>
-      <span className="block truncate text-xs text-muted">{meta.join(' · ')}</span>
+      <span className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted">
+        <Platform name={platform} />
+        {platform && detail && ' · '}
+        {detail}
+      </span>
     </>
   );
   const url = item?.itemWebUrl;

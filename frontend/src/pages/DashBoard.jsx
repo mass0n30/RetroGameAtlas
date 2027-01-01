@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { ArrowRight, Shuffle, Play, Sparkles } from 'lucide-react';
 import GameGrid, { GameImage } from '../components/GameCard';
+import Platform from '../components/Platform';
 import DashboardPanels from '../components/library/DashboardPanels';
 import LoadError from '../components/LoadError';
 import { api } from '../api';
@@ -74,8 +75,16 @@ export default function Dashboard() {
                 Featured classic
               </div>
               <h1>{game.name}</h1>
-              <div className="flex flex-wrap gap-2 text-sm font-semibold text-blue-100">
-                {[year(game), game.originalPlatform, game.developer?.name].filter(Boolean).join('  •  ')}
+              <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-blue-100">
+                {year(game)}
+                {year(game) && game.originalPlatform && ' • '}
+                <Platform name={game.originalPlatform} />
+                {game.developer?.name && (
+                  <span>
+                    {(year(game) || game.originalPlatform) && '• '}
+                    {game.developer.name}
+                  </span>
+                )}
               </div>
               {game.summary && (
                 <p className="line-clamp-2 max-w-[32rem] text-slate-200">{game.summary}</p>
@@ -114,7 +123,7 @@ export default function Dashboard() {
                     className="flex items-center gap-2 text-sm font-bold text-blue-300"
                     onClick={() => {
                       if (href.endsWith('discover'))
-                        setFilters({ ...freshFilters(), order: 'Popularity' });
+                        setFilters({ ...freshFilters(), feed: 'all', order: 'Popularity' });
                     }}
                   >
                     View all <ArrowRight size={16} />

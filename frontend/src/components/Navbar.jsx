@@ -9,7 +9,7 @@ export default function Navbar({ search, setFilters, session, signOut, signedIn 
     <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-[1600px] items-center gap-3 px-4 sm:h-20 sm:gap-6 sm:px-7 lg:px-10">
         <Link to="/home" className="shrink-0 md:hidden">
-          <img src="/logo/originallogo.png" alt="RetroGameAtlas home" className="size-9" />
+          <span className="brand-mark" role="img" aria-label="RetroGameAtlas home" />
         </Link>
         <form
           role="search"

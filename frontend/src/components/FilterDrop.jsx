@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { api } from '../api';
 import { freshFilters } from '../helpers';
+import Platform from './Platform';
 import LoadError from './LoadError';
 
 const keys = { Consoles: 'platform', Developers: 'developer', Genres: 'genre' };
@@ -25,15 +26,16 @@ export default function FilterDrop() {
   function toggle(key, id) {
     setFilters((prev) => {
       const values = prev[key];
-      return { ...prev, [key]: values.includes(id) ? values.filter((v) => v !== id) : [...values, id] };
+      return {
+        ...prev,
+        [key]: values.includes(id) ? values.filter((v) => v !== id) : [...values, id],
+      };
     });
   }
 
   return (
     <section className="panel max-h-[60dvh] space-y-3 overflow-auto p-4" aria-label="Game filters">
-      {error && (
-        <LoadError message="We couldn’t load the filters." onRetry={() => setError(false)} />
-      )}
+      {error && <LoadError message="We couldn’t load the filters." onRetry={() => setError(false)} />}
       {categories?.map(({ category, array }) => {
         const key = keys[category];
         return (
@@ -49,7 +51,11 @@ export default function FilterDrop() {
                   aria-pressed={filters[key].includes(item.id)}
                   onClick={() => toggle(key, item.id)}
                 >
-                  {item.displayabbrev || item.name}
+                  {key === 'platform' ? (
+                    <Platform name={item.name} label={item.displayabbrev} />
+                  ) : (
+                    item.name
+                  )}
                 </button>
               ))}
             </div>

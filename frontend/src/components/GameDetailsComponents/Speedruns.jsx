@@ -3,12 +3,13 @@ import { ArrowUpRight, ChevronDown, Timer } from 'lucide-react';
 import PropTypes from 'prop-types';
 import { api } from '../../api';
 import { replaySource } from './videoSource';
+import useMediaSection from './useMediaSection';
 import Video from './Youtube';
 import Bookmark from '../library/Bookmark';
 import { RUN } from '../library/library';
 
 export default function Speedruns({ id }) {
-  const [open, setOpen] = useState(false);
+  const { active, details } = useMediaSection();
   const [categories, setCategories] = useState(null);
   const [category, setCategory] = useState('');
   const [records, setRecords] = useState(null);
@@ -16,7 +17,7 @@ export default function Speedruns({ id }) {
   const [error, setError] = useState(false);
 
   useEffect(() => {
-    if (!open || records || error) return;
+    if (!active || records || error) return;
     const controller = new AbortController();
     const { signal } = controller;
     async function load() {
@@ -58,21 +59,18 @@ export default function Speedruns({ id }) {
       if (!signal.aborted) setError(true);
     });
     return () => controller.abort();
-  }, [open, id, category, categories, records, error]);
+  }, [active, id, category, categories, records, error]);
 
   const run = records?.[rank];
   return (
-    <details
-      className="group/runs border-t border-border"
-      onToggle={(event) => setOpen(event.currentTarget.open)}
-    >
+    <details className="group/runs border-t border-border" {...details}>
       <summary className="flex list-none items-center justify-between gap-3 pt-6 hover:text-blue-300 [&::-webkit-details-marker]:hidden">
         <h2 className="flex items-center gap-3">
           <Timer className="text-blue-300" size={22} aria-hidden /> Speedrun records
         </h2>
         <ChevronDown className="transition-transform group-open/runs:rotate-180" size={20} aria-hidden />
       </summary>
-      {open && (
+      {details.open && (
         <div className="mt-5 grid items-start gap-5 min-[800px]:grid-cols-[1.55fr_1fr] min-[800px]:gap-8">
           {!records && !error && (
             <div className="skeleton aspect-video rounded-xl bg-surface" aria-hidden />

@@ -19,7 +19,14 @@ export default function Collection() {
             aria-pressed={tab.key === key}
             onClick={() => setParams({ tab: key })}
           >
-            <Icon size={16} aria-hidden />
+            <Icon
+              size={16}
+              className="shrink-0"
+              fill={
+                tab.key === key && (key === 'saved' || key === 'completed') ? 'currentColor' : 'none'
+              }
+              aria-hidden
+            />
             {title}
             {session && ' (' + count + ')'}
           </button>
@@ -44,9 +51,9 @@ export default function Collection() {
             {
               {
                 ebay: 'Open eBay listings on a game page and tap the heart to watch a listing.',
-                speedruns: 'Tap the heart beside a speedrun to keep it here.',
+                speedruns: 'Tap the bookmark beside a speedrun to keep it here.',
                 owned: 'Choose “Add to collection” on a game page to track games you own.',
-                videos: 'Tap the heart beside a video in the video archive to save it here.',
+                videos: 'Tap the bookmark beside a video in the video archive to save it here.',
                 completed: 'Mark a game as completed on its details page.',
                 saved: 'Tap the heart on a game page to add it here.',
               }[tab.key]

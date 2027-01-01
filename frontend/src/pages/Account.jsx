@@ -82,8 +82,8 @@ export default function Account({ signup = false }) {
           className={`grid min-w-0 content-center px-5 py-6 sm:px-10 lg:px-14 ${signup ? 'gap-3' : 'gap-5'}`}
           onSubmit={submit}
         >
-          <Link className="brand -ml-2 w-fit gap-0 text-xl" to="/home">
-            <img className="size-12" src="/logo/originallogo.png" alt="" />
+          <Link className="brand w-fit text-xl" to="/home">
+            <span className="brand-mark size-11" aria-hidden />
             RetroGameAtlas
           </Link>
           <div className="space-y-2">

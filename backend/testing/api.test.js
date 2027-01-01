@@ -493,3 +493,25 @@ test('archive videos use YouTube IDs and reject client-supplied library previews
   assert.equal(prisma.userContent.upsert.mock.callCount(), 1);
   assert.equal(prisma.userContent.findMany.mock.callCount(), 1);
 });
+
+test('Discover filters by rating confidence before shuffle and keeps the full catalog searchable', async () => {
+  const queries = [];
+  prisma.$queryRaw = async (query) => {
+    queries.push(query.text);
+    return query.text.includes('AS "catalogSize"')
+      ? [{ id: 1, rating: 87.2, catalogSize: 24567 }]
+      : [];
+  };
+  assert.equal((await request('/home/games?feed=unknown')).status, 400);
+  assert.equal(queries.length, 0);
+  const result = await request('/home/games?feed=recommended&discover=true&includeSize=true');
+  assert.equal(result.data.catalogSize, 24567);
+  assert.deepEqual(result.data.games, [{ id: 1, rating: 87.2, screenshot: null }]);
+  assert.match(queries[0], /g.rating >= 70 AND g."totalRatingCount" >= 20[\s\S]*ORDER BY md5/);
+  assert.match(queries[1], /width::bigint \* height\) DESC NULLS LAST/);
+  await request('/home/games?feed=gems&offset=1&includeSize=true');
+  assert.match(queries[2], /g.rating >= 75 AND g."totalRatingCount" BETWEEN 3 AND 19/);
+  assert.doesNotMatch(queries[2], /count\(\*\)/);
+  await request('/home/games?feed=all&search=obscure');
+  assert.doesNotMatch(queries[3], /g.rating >=|count\(\*\)/);
+});

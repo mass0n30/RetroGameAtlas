@@ -92,8 +92,10 @@
   .brand {
     @apply flex items-center gap-2 font-black tracking-tight text-lg;
   }
-  .brand img {
-    @apply size-9;
+  .brand-mark {
+    @apply block size-10 shrink-0 md:size-9;
+    /* The square app icon includes padding for maskable launchers. */
+    background: url('/logo/favicon/android-chrome-512x512.png') center / 155% no-repeat;
   }
   .sidebar {
     @apply fixed inset-x-0 bottom-0 z-40 flex border-t border-border bg-background-alt md:inset-y-0 md:right-auto md:w-60 md:flex-col md:gap-10 md:border-t-0 md:border-r md:px-5 md:py-6 md:overflow-auto;
@@ -130,6 +132,39 @@
   .mode[aria-pressed='true'] {
     @apply bg-blue-600 text-white;
   }
+  .library-action[aria-pressed='true'] {
+    @apply border-blue-400/40 bg-blue-950/95 text-white;
+  }
+  .mode[aria-pressed='true'] svg,
+  .sidebar nav a.active svg {
+    @apply stroke-[2.5];
+  }
+  .mode[aria-pressed='true'] .lucide-image path,
+  .mode[aria-pressed='true'] .lucide-image circle,
+  .sidebar nav a.active .lucide-compass path,
+  .sidebar nav a.active .lucide-house path:last-child {
+    fill: currentColor;
+  }
+  .library-action[aria-pressed='true'] svg,
+  .bookmark[aria-pressed='true'] svg {
+    @apply fill-current text-blue-400;
+    animation: pop 180ms ease-out;
+  }
+  [aria-pressed='true'] svg.lucide-heart {
+    @apply fill-current text-red-400;
+  }
+  [aria-pressed='true'] svg.lucide-trophy {
+    @apply fill-current text-amber-300;
+  }
+  .library-action svg.lucide-layers path:not(:first-child) {
+    fill: none;
+  }
+  .library-action[aria-pressed='true'] svg.lucide-check {
+    @apply fill-none text-white;
+  }
+  .library-action svg {
+    @apply shrink-0;
+  }
   .game-grid,
   .shot-grid {
     @apply grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-5;
@@ -146,7 +181,7 @@
   .media img {
     @apply absolute inset-0 size-full object-cover transition-transform duration-300;
   }
-  .game-card:hover img {
+  .game-card:hover .media img {
     transform: scale(1.04);
   }
   .game-card .media {
@@ -209,6 +244,9 @@
     padding-bottom: 2rem;
   }
 }
+@keyframes pop {
+  50% { transform: scale(1.2); }
+}
 @keyframes reveal {
   from {
     opacity: 0.5;
@@ -227,8 +265,15 @@
   .mode {
     padding-inline: 0.4rem;
   }
-  .mode svg {
-    display: none;
+  .hero-copy .library-action[aria-pressed='true'] {
+    padding-inline: 0.15rem;
+    gap: 0.2rem;
+  }
+  .library-action svg {
+    width: 16px;
+  }
+  .library-action .lucide-check {
+    width: 13px;
   }
   .hero {
     padding: 1rem;

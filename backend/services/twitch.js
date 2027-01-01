@@ -438,7 +438,7 @@ async function getGameArtwork(igdbId) {
 }
 
 async function getRelatedGames(igdbId, platforms, genres) {
-  const select = { id: true, igdbId: true, name: true, coverUrl: true, originalPlatform: true, firstReleaseDate: true };
+  const select = { id: true, igdbId: true, name: true, coverUrl: true, rating: true, originalPlatform: true, firstReleaseDate: true };
   const genreIds = genres.map(g => g.id);
   const local = genreIds.length ? await prisma.game.findMany({
     where: {

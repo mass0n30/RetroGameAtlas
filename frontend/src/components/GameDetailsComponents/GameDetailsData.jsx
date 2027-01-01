@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { api } from '../../api';
 import GameGrid from '../GameCard';
 import { ChevronDown, Film, Play, ShoppingBag } from 'lucide-react';
+import useMediaSection from './useMediaSection';
 import Video from './Youtube';
 import { youtubeSource } from './videoSource';
 import Speedruns from './Speedruns';
@@ -97,7 +98,11 @@ export default function GameDetailsData({ id, game, enlarge }) {
     </>
   );
 }
-GameDetailsData.propTypes = { id: PropTypes.number, game: PropTypes.object, enlarge: PropTypes.func };
+GameDetailsData.propTypes = {
+  id: PropTypes.number,
+  game: PropTypes.object,
+  enlarge: PropTypes.func,
+};
 
 function useMedia(path, refresh = false) {
   const [result, setResult] = useState(null);
@@ -124,14 +129,11 @@ function useMedia(path, refresh = false) {
 }
 
 function Listings({ game, enlarge }) {
-  const [open, setOpen] = useState(false);
-  const data = useMedia(open ? '/home/details/data/' + game.igdbId + '?section=listings' : null, true);
+  const { active, details } = useMediaSection();
+  const data = useMedia(active ? '/home/details/data/' + game.igdbId + '?section=listings' : null, true);
   const now = useMinute();
   return (
-    <details
-      onToggle={(e) => setOpen(e.currentTarget.open)}
-      className="group/listings min-w-0 border-t border-border"
-    >
+    <details {...details} className="group/listings min-w-0 border-t border-border">
       <summary className="flex list-none items-center justify-between gap-3 pt-6 hover:text-blue-300 [&::-webkit-details-marker]:hidden">
         <h2 className="flex items-center gap-3">
           <ShoppingBag size={22} className="shrink-0 text-blue-300" aria-hidden />
@@ -143,7 +145,7 @@ function Listings({ game, enlarge }) {
           aria-hidden
         />
       </summary>
-      {open && (
+      {details.open && (
         <div className="mt-3 divide-y divide-border">
           {data === false ? (
             <p>We couldn’t reach eBay. Please try again later.</p>

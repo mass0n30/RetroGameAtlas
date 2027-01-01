@@ -10,6 +10,7 @@ const card = {
   coverUrl: true,
   firstReleaseDate: true,
   originalPlatform: true,
+  rating: true,
 };
 
 async function getUserProfile(userId) {

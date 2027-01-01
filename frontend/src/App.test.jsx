@@ -1,6 +1,6 @@
 import { beforeEach, afterEach, expect, it, vi } from 'vitest';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
-import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
+import { act, render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
 import routes from './routes';
 
 const game = {
@@ -55,7 +55,11 @@ it('opens guest game deep links without loading an unrelated catalog or requirin
   expect(await screen.findByRole('heading', { name: game.name })).toBeVisible();
   expect(screen.getByText('Sign in to save')).toBeVisible();
   expect(await screen.findByText(/Extra media is unavailable/)).toBeVisible();
-  expect(calls.map((c) => c.path)).toEqual(['/home/details/42', '/home/details/data/42']);
+  expect(calls.filter((c) => !c.url.includes('section=')).map((c) => c.path)).toEqual([
+    '/home/details/42',
+    '/home/details/data/42',
+  ]);
+  expect(await screen.findByText(/couldn’t reach eBay/)).toBeVisible();
 });
 
 it('displays missing-game errors instead of an empty page', async () => {
@@ -224,7 +228,20 @@ it('lets users retry a failed game search', async () => {
   expect(await screen.findByText(game.name)).toBeVisible();
 });
 
-it('loads marketplace listings on demand and allows screenshot navigation', async () => {
+it('expands both sections but defers requests until nearby and allows screenshot navigation', async () => {
+  const observers = new Map();
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      constructor(callback) {
+        this.callback = callback;
+      }
+      observe(element) {
+        observers.set(element, this.callback);
+      }
+      disconnect() {}
+    },
+  );
   open('/home/details/42', (path, options, url) => {
     if (url.includes('section=listings')) return response({ listings: [] });
     if (path === '/home/details/42')
@@ -242,8 +259,14 @@ it('loads marketplace listings on demand and allows screenshot navigation', asyn
     'src',
     'https://images.example/second',
   );
-  fireEvent.click(listings);
+  const section = listings.closest('details');
+  expect(section.open).toBe(true);
+  expect(screen.getByText('Speedrun records').closest('details').open).toBe(true);
+  act(() => observers.get(section)([{ isIntersecting: true }]));
   expect(await screen.findByText('No listings available.')).toBeVisible();
+  expect(calls.some((c) => c.url.includes('section=runs'))).toBe(false);
+  fireEvent.click(listings);
+  await waitFor(() => expect(section.open).toBe(false));
 });
 
 it('keeps a guest’s game destination through registration and login', async () => {
@@ -293,7 +316,6 @@ it('posts one view for a visible game and saves a listing independently of its g
       return response({ items: [{ game, externalId: listing.itemId, listing }] });
     if (path === '/home/featured') return response({ game });
   });
-  fireEvent.click(await screen.findByText(/physical copy/));
   fireEvent.click(await screen.findByRole('button', { name: 'Save listing' }));
   await screen.findByRole('button', { name: 'Remove listing' });
   expect(button('Save game')).toHaveAttribute('aria-pressed', 'false');
@@ -360,8 +382,9 @@ it('keeps owned, saved and completed independent and bookmarks individual archiv
   localStorage.setItem('usertoken', 'mock');
   const flags = { isSaved: false, isCompleted: false, inCollection: false };
   const video = { id: 1, name: 'Teaser', video_id: 'abc-_123456' };
-  open('/home/details/42', (path, options) => {
-    if (path === '/home/details/data/42') return response({ related: { gameVideos: [video] } });
+  open('/home/details/42', (path, options, url) => {
+    if (path === '/home/details/data/42' && !url.includes('section='))
+      return response({ related: { gameVideos: [video] } });
     if (path === '/home/details/42' && options.method === 'PUT') {
       const { field, value } = JSON.parse(options.body);
       flags[field] = value;
@@ -398,10 +421,13 @@ it('keeps owned, saved and completed independent and bookmarks individual archiv
 
 it('restores authenticated flags and videos from the server, ignoring obsolete browser previews', async () => {
   localStorage.setItem('usertoken', 'mock');
-  const preview = JSON.stringify({ games: [{ game, field: 'isSaved', value: true }], bookmarks: [] });
+  const preview = JSON.stringify({
+    games: [{ game, field: 'isSaved', value: true }],
+    bookmarks: [],
+  });
   localStorage.setItem('rga.preview.1', preview);
   const account = session();
-  const handler = (path, options) => {
+  const handler = (path, options, url) => {
     if (path === '/home') return response(structuredClone(account));
     if (options.method === 'PUT') {
       const body = JSON.parse(options.body);
@@ -409,13 +435,15 @@ it('restores authenticated flags and videos from the server, ignoring obsolete b
         account.userProfile.bookmarks = [{ type: body.type, externalId: body.externalId }];
         return response(body);
       }
-      const list = { isSaved: 'savedGames', isCompleted: 'completedGames', inCollection: 'ownedGames' }[
-        body.field
-      ];
+      const list = {
+        isSaved: 'savedGames',
+        isCompleted: 'completedGames',
+        inCollection: 'ownedGames',
+      }[body.field];
       account.userProfile[list] = body.value ? [game] : [];
       return response({ [body.field]: body.value });
     }
-    if (path === '/home/details/data/42')
+    if (path === '/home/details/data/42' && !url.includes('section='))
       return response({
         related: { gameVideos: [{ id: 1, video_id: 'abcdefghijk', name: 'Trailer' }] },
       });
@@ -442,4 +470,46 @@ it('restores authenticated flags and videos from the server, ignoring obsolete b
   expect(calls.filter((c) => c.options.method === 'PUT')).toHaveLength(5);
   expect(calls.filter((c) => c.path.endsWith('/view') && c.options.method === 'POST')).toHaveLength(2);
   expect(localStorage.getItem('rga.preview.1')).toBe(preview);
+});
+
+it('shows real scores and console artwork, and keeps console shortcuts in sync with filters', async () => {
+  const snes = { id: 19, name: 'Super Nintendo Entertainment System', displayabbrev: 'SNES' };
+  const games = [
+    { ...game, originalPlatform: snes.name, rating: 91.7 },
+    { ...game, name: 'Unrated', igdbId: 43, originalPlatform: 'Other console', rating: null },
+  ];
+  open('/home/discover', (path) => {
+    if (path === '/home/guest')
+      return response({ categoryData: { allData: [{ category: 'Consoles', array: [snes] }] } });
+    return response({ games, catalogSize: 25678, hasMore: false });
+  });
+  expect(await screen.findByText('Explore 25,678 games across generations.')).toBeVisible();
+  expect(calls[0].url).toContain('feed=recommended');
+  expect(calls[0].url).toContain('includeSize=true');
+  const card = screen.getByRole('link', { name: /Rating 92 out of 100 Sky Racer/ });
+  expect(card.querySelector('img')).toHaveAttribute('src', '/consoles/snes.png');
+  expect(screen.getByRole('link', { name: /Unrated Other console/ })).not.toHaveTextContent('Rating');
+  fireEvent.click(button('16-bit'));
+  await waitFor(() => expect(calls.at(-1).url).toContain('platform=19&platform=29'));
+  expect(calls.at(-1).url).not.toContain('includeSize');
+  fireEvent.click(button('Filters 2'));
+  fireEvent.click(await screen.findByText(/Original console/));
+  expect(button('SNES')).toHaveAttribute('aria-pressed', 'true');
+  expect(button('SNES').querySelector('img')).toHaveAttribute('src', '/consoles/snes.png');
+  await act(async () => fireEvent.click(button('SNES')));
+  expect(button('16-bit')).toHaveAttribute('aria-pressed', 'false');
+});
+
+it('shuffles within Hidden Gems but starts a fresh title search across all games', async () => {
+  open('/home/discover');
+  const feed = await screen.findByLabelText('Game selection');
+  fireEvent.change(feed, { target: { value: 'gems' } });
+  fireEvent.click(button('Shuffle'));
+  await waitFor(() => expect(calls.at(-1).url).toContain('discover=true'));
+  expect(calls.at(-1).url).toContain('feed=gems');
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'sky' } });
+  fireEvent.submit(screen.getByRole('search'));
+  await waitFor(() => expect(calls.at(-1).url).toContain('search=sky'));
+  expect(calls.at(-1).url).toContain('feed=all');
+  expect(calls.at(-1).url).not.toContain('discover=true');
 });

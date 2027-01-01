@@ -10,6 +10,7 @@ export function year(game) {
 export function freshFilters(search = '') {
   return {
     search,
+    feed: search ? 'all' : 'recommended',
     order: 'Rating',
     descending: true,
     mode: 'covers',
@@ -24,7 +25,13 @@ export function freshFilters(search = '') {
 
 export function queryString(filters) {
   const { order, descending, search, mode, seed } = filters;
-  const params = new URLSearchParams({ order, dir: String(descending), search, limit: '20' });
+  const params = new URLSearchParams({
+    feed: filters.feed,
+    order,
+    dir: String(descending),
+    search,
+    limit: '20',
+  });
   for (const key of ['minyear', 'maxyear']) if (filters[key]) params.set(key, filters[key]);
   for (const key of ['genre', 'developer', 'platform']) {
     filters[key].forEach((id) => params.append(key, id));

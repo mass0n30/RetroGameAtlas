@@ -7,7 +7,9 @@ import Storyline from './Storyline';
 import Speedruns from './Speedruns';
 
 vi.mock('../../api', () => ({ api: vi.fn() }));
-afterEach(() => vi.resetAllMocks());
+afterEach(() => {
+  vi.resetAllMocks();
+});
 
 it.each([
   ['C', 'Crating.png'],
@@ -50,13 +52,17 @@ it('keeps storyline open while reading, and closes on toggle, outside click or E
 });
 
 it('loads a YouTube frame only on request and clears it on switching clips', async () => {
-  api.mockResolvedValueOnce({
-    related: {
-      gameVideos: [
-        { id: 1, name: 'Trailer', video_id: 'abcdefghijk' },
-        { id: 2, name: 'Gameplay', video_id: 'lmnopqrstuv' },
-      ],
-    },
+  api.mockImplementation(async (path) => {
+    if (path.endsWith('section=listings')) return { listings: [] };
+    if (path.endsWith('section=runs')) return { runs: [] };
+    return {
+      related: {
+        gameVideos: [
+          { id: 1, name: 'Trailer', video_id: 'abcdefghijk' },
+          { id: 2, name: 'Gameplay', video_id: 'lmnopqrstuv' },
+        ],
+      },
+    };
   });
   render(<GameDetailsData id={42} />);
   const play = await screen.findByRole('button', { name: 'Play YouTube video: Trailer' });
@@ -96,8 +102,7 @@ it('opens on the first supported replay, keeps other ranks accessible and respec
     .mockResolvedValueOnce({ records: [noVideo, youtube, twitch] })
     .mockResolvedValueOnce({ records: [noVideo] });
   render(<Speedruns id={42} />);
-  expect(api).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByText('Speedrun records'));
+  expect(screen.getByText('Speedrun records').closest('details')).toHaveAttribute('open');
   expect(await screen.findByRole('button', { name: /Play YouTube video/ })).toBeVisible();
   expect(api).toHaveBeenCalledTimes(2);
   expect(screen.getByRole('button', { name: /#2 Sam/ })).toHaveAttribute('aria-pressed', 'true');
@@ -117,7 +122,6 @@ it('continues past an empty category and stops searching once a replay is found'
     .mockResolvedValueOnce({ records: [] })
     .mockResolvedValueOnce({ records: [youtube] });
   render(<Speedruns id={42} />);
-  fireEvent.click(screen.getByText('Speedrun records'));
   expect(await screen.findByText('Sam')).toBeVisible();
   expect(screen.getByLabelText('Run category')).toHaveValue('all');
 });
@@ -125,7 +129,6 @@ it('continues past an empty category and stops searching once a replay is found'
 it('handles no available speedrun categories', async () => {
   api.mockResolvedValueOnce({ runs: [] });
   render(<Speedruns id={42} />);
-  fireEvent.click(screen.getByText('Speedrun records'));
   expect(await screen.findByText('No records available.')).toBeVisible();
 });
 
@@ -135,7 +138,6 @@ it('keeps the first leaderboard when a later category fails to load', async () =
     .mockResolvedValueOnce({ records: [noVideo] })
     .mockRejectedValueOnce(new Error('Unavailable'));
   render(<Speedruns id={42} />);
-  fireEvent.click(screen.getByText('Speedrun records'));
   expect(await screen.findByText('Alex')).toBeVisible();
   expect(screen.getByText('Video unavailable')).toBeVisible();
 });
